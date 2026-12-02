@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "tertiary-fixed-dim": "#ffb877", "surface-container-high": "#f5e5dd", "inverse-surface": "#372f29", "surface-container-lowest": "#ffffff", "on-secondary-container": "#536942", "on-error-container": "#93000a", "secondary-container": "#cfe8b7", "primary-container": "#9e432a", "inverse-on-surface": "#feeee5", "primary": "#7f2c15", "surface-container-highest": "#efe0d7", "surface-variant": "#efe0d7", "tertiary-fixed": "#ffdcc1", "surface-dim": "#e6d7cf", "surface-container-low": "#fff1ea", "surface-container": "#fbebe3", "tertiary": "#6d3b00", "primary-fixed-dim": "#ffb5a1", "background": "#fff8f5", "on-primary-fixed-variant": "#7e2b14", "primary-fixed": "#ffdbd1", "tertiary-container": "#8f4f00", "outline-variant": "#dcc0ba", "on-primary-container": "#ffcfc3", "secondary": "#4f653e", "error": "#ba1a1a", "on-secondary-fixed-variant": "#384c29", "on-secondary": "#ffffff", "on-background": "#221a15", "on-surface-variant": "#56423d", "on-error": "#ffffff", "on-secondary-fixed": "#0e2003", "on-primary": "#ffffff", "inverse-primary": "#ffb5a1", "outline": "#89726c", "surface": "#fff8f5", "surface-bright": "#fff8f5", "on-tertiary-container": "#ffd1ab", "on-primary-fixed": "#3b0800", "on-tertiary": "#ffffff", "error-container": "#ffdad6", "secondary-fixed-dim": "#b6cea0", "surface-tint": "#9d4229", "on-tertiary-fixed": "#2e1600", "on-surface": "#221a15", "secondary-fixed": "#d2eaba", "on-tertiary-fixed-variant": "#6c3a00" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-lg": "1.25rem", "margin-tablet": "1.5rem", "space-xl": "1.75rem", "space-2xl": "2.5rem", "margin": "1rem", "margin-desktop": "2.5rem", "gutter-sm": "0.75rem", "space-sm": "0.5rem", "gutter": "1rem", "space-md": "1rem", "space-xs": "0.25rem" }, "fontFamily": { "label-sm": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "display-lg-mobile": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "display-lg": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "title-md": ["Plus Jakarta Sans"] }, "fontSize": { "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "display-lg-mobile": ["26px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }], "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "label-lg": ["14px", { "lineHeight": "18px", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }] } } } };</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col"><div class="h-16 px-space-lg flex items-center gap-space-sm bg-surface-container-low"><div class="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center text-on-primary-container shadow-sm"><span class="material-symbols-outlined text-xl">bakery_dining</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary font-bold tracking-tight">Sisarasa</span><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Portal Mitra &amp; Admin</span></div></div><div class="px-space-md py-space-sm"><div class="p-space-sm bg-surface-container rounded-xl flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="w-2.5 h-2.5 rounded-full bg-secondary"></span><span class="font-label-md text-label-md text-on-surface">Toko Buka</span></div><div class="inline-flex items-center bg-surface-container-lowest px-2 py-0.5 rounded-full shadow-[0_1px_4px_rgba(0,0,0,0.05)]"><span class="font-label-sm text-label-sm text-secondary font-bold">Aktif</span></div></div></div><div class="px-space-md py-space-xs"><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline px-space-sm">Mitra UMKM F&amp;B</span></div><nav class="px-space-md space-y-1 mb-space-md" data-active-classes="bg-primary-container text-on-primary-container font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="mitra-ringkasan-operasional" href="#"><span class="material-symbols-outlined text-lg">space_dashboard</span>Ringkasan Toko</a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="mitra-kelola-stok-surplus" href="#"><span class="material-symbols-outlined text-lg">inventory_2</span>Kelola Stok Surplus</a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="mitra-verifikasi-pesanan" href="#"><span class="material-symbols-outlined text-lg">qr_code_scanner</span>Verifikasi &amp; PIN</a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="mitra-jadwal-pickup" href="#"><span class="material-symbols-outlined text-lg">schedule</span>Jadwal Pick-Up</a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="mitra-pendapatan-saldo" href="#"><span class="material-symbols-outlined text-lg">account_balance_wallet</span>Pendapatan Mitra</a></nav><div class="px-space-md py-space-xs"><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline px-space-sm">Super Admin Pusat</span></div><nav class="px-space-md space-y-1" data-active-classes="bg-primary-container text-on-primary-container font-semibold shadow-sm"><a aria-current="page" class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl transition-all bg-primary-container text-on-primary-container font-semibold shadow-sm" data-path="admin-analitik-transaksi" href="#"><span class="material-symbols-outlined text-lg">monitoring</span>Analitik &amp; Transaksi</a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="admin-metrik-dampak-lingkungan" href="#"><span class="material-symbols-outlined text-lg">eco</span>Dampak CO2 &amp; Rescue</a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="admin-verifikasi-kemitraan" href="#"><span class="material-symbols-outlined text-lg">storefront</span>Verifikasi Outlet</a></nav></div><div class="p-space-md bg-surface-container-low"><div class="p-space-sm rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-lg text-secondary">eco</span><span class="font-label-sm text-label-sm">Impact Score</span></div><span class="font-label-sm text-label-sm font-bold text-secondary">A+ Level</span></div></div></aside><div class="pl-72 flex flex-col min-h-screen"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 px-space-2xl flex items-center justify-between"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs text-on-surface-variant font-label-md text-label-md"><span class="hover:text-on-surface transition-colors cursor-pointer">Sisarasa Portal</span><span class="text-outline-variant">/</span><span class="text-primary font-semibold">Dashboard</span></div></div><div class="flex items-center gap-space-md"><div class="hidden md:flex items-center bg-surface-container px-space-md py-1.5 rounded-full"><span class="material-symbols-outlined text-lg text-outline mr-2">search</span><input class="bg-transparent border-0 outline-none text-body-sm font-body-sm text-on-surface placeholder:text-outline w-56" placeholder="Cari pesanan, SKU, atau outlet..." type="text"/></div><button aria-label="Pemberitahuan" class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-surface-container-high transition-colors relative text-on-surface-variant"><span class="material-symbols-outlined">notifications</span><span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-primary"></span></button><div class="h-6 w-px bg-outline-variant"></div><div class="flex items-center gap-space-sm"><div class="flex flex-col text-right hidden sm:flex"><span class="font-label-md text-label-md text-on-surface">Artisan Bakehouse</span><span class="font-body-sm text-body-sm text-on-surface-variant">Mitra Terverifikasi</span></div><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCKjCnzopAwxA4DJg4NIRdwihVctN3EkFgwGYObbBrS481hbabwjtEelu2smB998ILVml-7c_vhB7Gg9N5muakrgKYAHOHanIfh7QUvWTrOSTj3rlKuT3IQ4xXfDi28jeVyf9lGBoR7gUId_wZdvmgvZdEUTh23RkoUzWI6WMaq_83Y0ru9nPqTkxaD0MXjyQ8AHdnvxaR11NqF9o2LH5EgOgNeAU4rKF8uP0_IybDL"/></div></div></header><main class="w-full pt-16 bg-surface flex-1"><div class="flex flex-col w-full">
+<!-- Top Command & Filter Banner -->
+<section class="p-space-2xl pb-space-lg flex flex-col xl:flex-row xl:items-end justify-between gap-space-lg">
+<div class="space-y-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+          Data Real-Time Nasional
+        </span>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Pemantauan Terpadu</span>
+</div>
+<h1 class="font-display-lg text-display-lg text-on-surface tracking-tight font-bold">
+        Ikhtisar Performa Platform Nasional
+      </h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">
+        Konsolidasi metrik operasional harian, valuasi perputaran pangan surplus mitra UMKM, dan ekuivalensi reduksi jejak karbon per Mei 2025.
+      </p>
+</div>
+<!-- Controls Toolbar -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<!-- Wilayah Selector -->
+<div class="relative inline-flex items-center">
+<div class="bg-surface-container-high px-space-md py-2.5 rounded-xl flex items-center gap-2 text-on-surface hover:bg-surface-variant transition-colors cursor-pointer shadow-sm">
+<span class="material-symbols-outlined text-lg text-primary">location_on</span>
+<span class="font-label-lg text-label-lg font-medium">DKI Jakarta &amp; Sekitarnya</span>
+<span class="material-symbols-outlined text-base text-outline ml-1">expand_more</span>
+</div>
+</div>
+<!-- Date Range Selector -->
+<div class="relative inline-flex items-center">
+<div class="bg-surface-container-high px-space-md py-2.5 rounded-xl flex items-center gap-2 text-on-surface hover:bg-surface-variant transition-colors cursor-pointer shadow-sm">
+<span class="material-symbols-outlined text-lg text-primary">calendar_today</span>
+<span class="font-label-lg text-label-lg font-medium">Bulan Ini • Mei 2025</span>
+<span class="material-symbols-outlined text-base text-outline ml-1">expand_more</span>
+</div>
+</div>
+<!-- Export Action Button -->
+<button class="bg-primary text-on-primary hover:bg-primary-container px-space-lg py-2.5 rounded-xl font-label-lg text-label-lg flex items-center gap-2 shadow-sm transition-all duration-200">
+<span class="material-symbols-outlined text-lg">download</span>
+<span>Ekspor Laporan (PDF/Excel)</span>
+</button>
+</div>
+</section>
+<!-- 4 Executive KPI Cards -->
+<section class="px-space-2xl grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-space-md">
+<!-- Card 1: Porsi Makanan -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl shadow-sm relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="w-11 h-11 rounded-xl bg-primary-container/15 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-2xl">restaurant</span>
+</div>
+<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-xs">trending_up</span>
+          +24.5% MoM
+        </span>
+</div>
+<div class="mt-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider block">Porsi Terselamatkan</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display-lg text-display-lg font-bold text-on-surface">14.280</span>
+<span class="font-title-md text-title-md text-on-surface-variant">Porsi</span>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Target tercapai 118%</span>
+<span class="font-label-sm text-label-sm font-semibold text-secondary">Optimal</span>
+</div>
+</div>
+<!-- Card 2: Reduksi CO2e -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl shadow-sm relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="w-11 h-11 rounded-xl bg-secondary-container/30 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-2xl">eco</span>
+</div>
+<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-xs">forest</span>
+          Net Positif
+        </span>
+</div>
+<div class="mt-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider block">Total Reduksi Emisi</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display-lg text-display-lg font-bold text-secondary">31.8</span>
+<span class="font-title-md text-title-md text-on-surface-variant">Ton CO₂e</span>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center gap-1.5 text-on-surface-variant font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-sm text-secondary">park</span>
+<span>Setara penanaman <strong>1.450 pohon</strong></span>
+</div>
+</div>
+<!-- Card 3: GMV Platform -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl shadow-sm relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="w-11 h-11 rounded-xl bg-tertiary-fixed/40 flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-2xl">payments</span>
+</div>
+<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-xs">trending_up</span>
+          +18.2% MoM
+        </span>
+</div>
+<div class="mt-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider block">Gross Merchandise Value</span>
+<div class="flex items-baseline gap-1 mt-1">
+<span class="font-label-lg text-label-lg font-bold text-on-surface-variant">Rp</span>
+<span class="font-headline-md text-headline-md font-bold text-on-surface">385.600.000</span>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between text-on-surface-variant font-body-sm text-body-sm">
+<span>Rata-rata Order: Rp 38.500</span>
+<span class="font-label-sm text-label-sm font-semibold text-primary">Surplus Box</span>
+</div>
+</div>
+<!-- Card 4: Mitra F&B Aktif -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl shadow-sm relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="w-11 h-11 rounded-xl bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-2xl">storefront</span>
+</div>
+<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary mr-1"></span>
+          100% Verified
+        </span>
+</div>
+<div class="mt-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider block">Mitra UMKM Aktif</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display-lg text-display-lg font-bold text-on-surface">148</span>
+<span class="font-title-md text-title-md text-on-surface-variant">Outlet</span>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between font-label-sm text-label-sm text-outline">
+<span class="text-on-surface">98 Bakery</span>
+<span>•</span>
+<span class="text-on-surface">32 Cafe</span>
+<span>•</span>
+<span class="text-on-surface">18 Lainnya</span>
+</div>
+</div>
+</section>
+<!-- Interactive Visualizations Grid (2 Columns) -->
+<section class="p-space-2xl grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Left Column: Weekly Trends Chart (7 cols) -->
+<div class="lg:col-span-7 bg-surface-container-lowest p-space-xl rounded-2xl shadow-sm flex flex-col justify-between">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm mb-space-lg">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Analitik Volume Harian</span>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Tren Penyelamatan Makanan &amp; Transaksi</h2>
+</div>
+<div class="flex items-center gap-space-sm bg-surface-container-low px-3 py-1.5 rounded-full">
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded-full bg-primary-container"></span>
+<span class="font-label-sm text-label-sm text-on-surface">Porsi (Qty)</span>
+</div>
+<div class="flex items-center gap-1.5 ml-2">
+<span class="w-3 h-3 rounded-full bg-secondary"></span>
+<span class="font-label-sm text-label-sm text-on-surface">Transaksi</span>
+</div>
+</div>
+</div>
+<!-- Weekly SVG Bar Chart Visualization -->
+<div class="w-full h-64 flex flex-col justify-end pt-4">
+<div class="h-48 w-full flex items-end justify-between gap-3 px-2">
+<!-- Week 1 -->
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end group cursor-pointer">
+<div class="w-full flex items-end justify-center gap-1.5 h-full max-w-[56px]">
+<div class="w-1/2 bg-primary-container/80 rounded-t-md transition-all duration-300 group-hover:bg-primary" style="height: 65%;"></div>
+<div class="w-1/2 bg-secondary/80 rounded-t-md transition-all duration-300 group-hover:bg-secondary" style="height: 52%;"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Minggu 1</span>
+</div>
+<!-- Week 2 -->
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end group cursor-pointer">
+<div class="w-full flex items-end justify-center gap-1.5 h-full max-w-[56px]">
+<div class="w-1/2 bg-primary-container/80 rounded-t-md transition-all duration-300 group-hover:bg-primary" style="height: 74%;"></div>
+<div class="w-1/2 bg-secondary/80 rounded-t-md transition-all duration-300 group-hover:bg-secondary" style="height: 62%;"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Minggu 2</span>
+</div>
+<!-- Week 3 -->
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end group cursor-pointer">
+<div class="w-full flex items-end justify-center gap-1.5 h-full max-w-[56px]">
+<div class="w-1/2 bg-primary-container/80 rounded-t-md transition-all duration-300 group-hover:bg-primary" style="height: 82%;"></div>
+<div class="w-1/2 bg-secondary/80 rounded-t-md transition-all duration-300 group-hover:bg-secondary" style="height: 76%;"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Minggu 3</span>
+</div>
+<!-- Week 4 (Current) -->
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end group cursor-pointer">
+<div class="w-full flex items-end justify-center gap-1.5 h-full max-w-[56px]">
+<div class="w-1/2 bg-primary rounded-t-md shadow-sm" style="height: 96%;"></div>
+<div class="w-1/2 bg-secondary rounded-t-md shadow-sm" style="height: 88%;"></div>
+</div>
+<span class="font-label-sm text-label-sm font-bold text-primary">Minggu 4 (Aktif)</span>
+</div>
+</div>
+</div>
+<!-- Quick Chart Footnote Summary -->
+<div class="mt-space-md pt-space-sm bg-surface-container-low rounded-xl p-space-md flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-xl">verified</span>
+<span class="font-body-sm text-body-sm text-on-surface">Puncak order harian tercatat pada pukul <strong>19:30 - 21:00 WIB</strong> menjelang tutup toko.</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-semibold">Tingkat Klaim 96.2%</span>
+</div>
+</div>
+<!-- Right Column: Category Distribution & Rescue Performance (5 cols) -->
+<div class="lg:col-span-5 bg-surface-container-lowest p-space-xl rounded-2xl shadow-sm flex flex-col justify-between">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Komposisi Pangan Surplus</span>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-space-md">Distribusi Kategori Surplus</h2>
+<!-- Circular Donut Visual & Percentage Breakdown -->
+<div class="flex items-center justify-center gap-space-lg py-space-sm">
+<!-- Mini Clean Donut Chart (SVG) -->
+<div class="relative w-36 h-36 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90 transform" viewbox="0 0 36 36">
+<!-- Background Ring -->
+<path class="text-surface-container-high" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4.5"></path>
+<!-- Bakery: 54% -->
+<path class="text-primary-container" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="54, 100" stroke-width="4.5"></path>
+<!-- Meals: 26% -->
+<path class="text-secondary" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="26, 100" stroke-dashoffset="-54" stroke-width="4.5"></path>
+<!-- Pastry & Dessert: 20% -->
+<path class="text-tertiary-fixed-dim" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="20, 100" stroke-dashoffset="-80" stroke-width="4.5"></path>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">54%</span>
+<span class="font-label-sm text-label-sm text-outline">Bakery</span>
+</div>
+</div>
+<!-- Category Legend Details -->
+<div class="flex flex-col gap-space-sm flex-1">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-md bg-primary-container"></span>
+<span class="font-label-md text-label-md text-on-surface">Artisan Bakery</span>
+</div>
+<span class="font-label-md text-label-md font-bold text-on-surface">54%</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-md bg-secondary"></span>
+<span class="font-label-md text-label-md text-on-surface">Rice &amp; Meals</span>
+</div>
+<span class="font-label-md text-label-md font-bold text-on-surface">26%</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-md bg-tertiary-fixed-dim"></span>
+<span class="font-label-md text-label-md text-on-surface">Pastry &amp; Dessert</span>
+</div>
+<span class="font-label-md text-label-md font-bold text-on-surface">20%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Waste Prevention Efficiency KPI -->
+<div class="mt-space-md p-space-md bg-surface-container-low rounded-xl">
+<div class="flex justify-between items-center mb-1.5">
+<span class="font-label-md text-label-md text-on-surface">Tingkat Efisiensi Food Waste</span>
+<span class="font-label-md text-label-md font-bold text-secondary">91.4% Berhasil Diselamatkan</span>
+</div>
+<div class="w-full bg-surface-container-high h-2.5 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 91.4%;"></div>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant block mt-2">Hanya 8.6% sisa pangan dialihkan ke pengolahan pupuk organik mitra B2B.</span>
+</div>
+</div>
+</section>
+<!-- Best Performing Outlets Table -->
+<section class="px-space-2xl pb-space-2xl">
+<div class="bg-surface-container-lowest rounded-2xl p-space-xl shadow-sm">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm mb-space-lg">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Peringkat &amp; Standar Layanan</span>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Performa Outlet Terbaik Minggu Ini</h2>
+</div>
+<a class="font-label-md text-label-md font-bold text-primary hover:text-primary-container flex items-center gap-1 transition-colors" href="#">
+          Lihat Semua 148 Mitra
+          <span class="material-symbols-outlined text-base">arrow_forward</span>
+</a>
+</div>
+<!-- Clean Data Table (No Borders, Using Background Alternation & Padding) -->
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="bg-surface-container-high/60 text-on-surface-variant font-label-md text-label-md rounded-xl">
+<th class="py-3 px-4 rounded-l-xl">Nama Mitra UMKM</th>
+<th class="py-3 px-4">Rating Kepuasan</th>
+<th class="py-3 px-4">Porsi Terselamatkan</th>
+<th class="py-3 px-4">Tingkat Keberhasilan</th>
+<th class="py-3 px-4 rounded-r-xl">Status Kemitraan</th>
+</tr>
+</thead>
+<tbody class="divide-y-0">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low transition-colors rounded-xl">
+<td class="py-4 px-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-primary font-bold">
+<span class="material-symbols-outlined">bakery_dining</span>
+</div>
+<div>
+<span class="font-title-md text-title-md text-on-surface font-semibold block">Artisan Sourdough Senopati</span>
+<span class="font-body-sm text-body-sm text-outline">Jakarta Selatan • Pastry &amp; Sourdough</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex items-center gap-1 text-on-surface">
+<span class="material-symbols-outlined text-lg text-tertiary-container" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-lg text-label-lg font-bold">4.95</span>
+<span class="font-body-sm text-body-sm text-outline">(1.240 ulasan)</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg font-bold text-on-surface">1.820 Porsi</span>
+<span class="font-body-sm text-body-sm text-secondary font-medium">4.2 Ton CO₂e terselamatkan</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-md font-bold text-on-surface">98.2%</span>
+<div class="w-16 bg-surface-container-high h-2 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 98.2%;"></div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-xs">workspace_premium</span>
+                  Terverifikasi Gold
+                </span>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low transition-colors rounded-xl">
+<td class="py-4 px-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-primary font-bold">
+<span class="material-symbols-outlined">coffee</span>
+</div>
+<div>
+<span class="font-title-md text-title-md text-on-surface font-semibold block">Kenangan Croissant SCBD</span>
+<span class="font-body-sm text-body-sm text-outline">Jakarta Selatan • Viennoiserie &amp; Coffee</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex items-center gap-1 text-on-surface">
+<span class="material-symbols-outlined text-lg text-tertiary-container" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-lg text-label-lg font-bold">4.92</span>
+<span class="font-body-sm text-body-sm text-outline">(980 ulasan)</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg font-bold text-on-surface">1.450 Porsi</span>
+<span class="font-body-sm text-body-sm text-secondary font-medium">3.1 Ton CO₂e terselamatkan</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-md font-bold text-on-surface">96.5%</span>
+<div class="w-16 bg-surface-container-high h-2 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 96.5%;"></div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-xs">workspace_premium</span>
+                  Terverifikasi Gold
+                </span>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low transition-colors rounded-xl">
+<td class="py-4 px-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-primary font-bold">
+<span class="material-symbols-outlined">soup_kitchen</span>
+</div>
+<div>
+<span class="font-title-md text-title-md text-on-surface font-semibold block">Dapoer Nusantara Blok M</span>
+<span class="font-body-sm text-body-sm text-outline">Jakarta Selatan • Ready-to-Eat Rice Box</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex items-center gap-1 text-on-surface">
+<span class="material-symbols-outlined text-lg text-tertiary-container" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-lg text-label-lg font-bold">4.88</span>
+<span class="font-body-sm text-body-sm text-outline">(830 ulasan)</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg font-bold text-on-surface">1.210 Porsi</span>
+<span class="font-body-sm text-body-sm text-secondary font-medium">2.8 Ton CO₂e terselamatkan</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-md font-bold text-on-surface">94.0%</span>
+<div class="w-16 bg-surface-container-high h-2 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 94.0%;"></div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-xs">workspace_premium</span>
+                  Terverifikasi Gold
+                </span>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container-low transition-colors rounded-xl">
+<td class="py-4 px-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-primary font-bold">
+<span class="material-symbols-outlined">cake</span>
+</div>
+<div>
+<span class="font-title-md text-title-md text-on-surface font-semibold block">Maison Bakehouse Menteng</span>
+<span class="font-body-sm text-body-sm text-outline">Jakarta Pusat • French Desserts &amp; Breads</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex items-center gap-1 text-on-surface">
+<span class="material-symbols-outlined text-lg text-tertiary-container" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-lg text-label-lg font-bold">4.91</span>
+<span class="font-body-sm text-body-sm text-outline">(640 ulasan)</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg font-bold text-on-surface">990 Porsi</span>
+<span class="font-body-sm text-body-sm text-secondary font-medium">2.2 Ton CO₂e terselamatkan</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-md font-bold text-on-surface">94.8%</span>
+<div class="w-16 bg-surface-container-high h-2 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 94.8%;"></div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-xs">workspace_premium</span>
+                  Terverifikasi Gold
+                </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</div></main></div></body></html>

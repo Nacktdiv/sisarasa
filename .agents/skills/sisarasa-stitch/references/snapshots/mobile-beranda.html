@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+
+<html class="h-full bg-background" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+<meta content="mobile_tab" name="shell-type"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    @layer base {
+      html, body {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        overscroll-behavior-y: none;
+      }
+      .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+      .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#9E432A',
+            'primary-dark': '#7F2C15',
+            'surface': '#FFFFFF',
+            'background': '#FFF8F5',
+            'surface-container-low': '#FFF1EA',
+            'surface-container': '#FBEBE3',
+            'surface-container-high': '#F5E5DD',
+            'on-surface': '#221A15',
+            'on-surface-variant': '#73605B',
+            'outline-light': '#EFE0D7',
+            'secondary-green': '#4F653E',
+            'secondary-container': '#E7F2DD'
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-background text-on-surface min-h-screen flex flex-col antialiased">
+<!-- Clean Top App Bar -->
+<header class="sticky top-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-b border-outline-light/60 pt-safe">
+<div class="h-16 px-4 flex items-center justify-between gap-3 max-w-lg mx-auto w-full">
+<!-- Logo + Outlet Picker -->
+<div class="flex items-center gap-3 min-w-0">
+<img alt="Sisarasa" class="w-9 h-9 rounded-full object-cover shrink-0 ring-1 ring-outline-light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCx0YzEusyi60Ok_wQNHGZwaum8p-6fdQLGI3GbBIq7gOV6lqAPpgDXYywmiC4AKsUgZKR5yjws5QF1OUd2np2bccbaYVoWx4G4cBzv1ZbCbeY2yjp2q41fI2b2qG4_JJdtaV-gdz0pOt1j82sfOW52gmd_VN951lCvlVI-MqlqO3Dnw0Ipl0EH5fc5B__Q6BXTbXjD-Z_3A8rRHGhyYZgWVzqM2GGd4uJSLkeI_tRtWg7m7lz2r9p7TQ"/>
+<button class="flex flex-col text-left min-w-0 group" type="button">
+<span class="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider leading-none">Outlet Ambil</span>
+<div class="flex items-center gap-1 mt-0.5 min-w-0">
+<span class="text-sm font-bold text-on-surface truncate group-hover:text-primary transition-colors">Senopati Bakery Hub</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0">expand_more</span>
+</div>
+</button>
+</div>
+<!-- Notification Action -->
+<button aria-label="Notifikasi" class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface hover:bg-background transition-colors relative" type="button">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+<span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-primary ring-2 ring-white"></span>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 flex flex-col w-full max-w-lg mx-auto pb-28">
+<!-- Segmented Fulfillment Switch (Ambil Sendiri / Pesan Antar) -->
+<div class="px-4 pt-3.5 pb-2">
+<div class="p-1 rounded-xl bg-surface-container flex items-center">
+<button class="flex-1 py-2 px-3 rounded-lg bg-primary text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all" id="btn-pickup" type="button">
+<span class="material-symbols-outlined text-[17px]">shopping_bag</span>
+<span>Ambil Sendiri</span>
+</button>
+<button class="flex-1 py-2 px-3 rounded-lg text-on-surface-variant hover:text-on-surface text-xs font-semibold flex items-center justify-center gap-1.5 transition-all" id="btn-delivery" type="button">
+<span class="material-symbols-outlined text-[17px]">moped</span>
+<span>Pesan Antar</span>
+</button>
+</div>
+</div>
+<!-- Ringkas 1-Baris Membership & Saldo Card -->
+<section class="px-4 py-2">
+<div class="bg-white rounded-2xl p-3.5 border border-outline-light/70 shadow-sm flex items-center justify-between gap-3">
+<!-- Saldo SisarasaPay -->
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-9 h-9 rounded-xl bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+</div>
+<div class="min-w-0">
+<span class="text-[11px] text-on-surface-variant uppercase tracking-wider block font-medium leading-tight">SisarasaPay</span>
+<span class="text-sm font-bold text-on-surface truncate block leading-tight">Rp 85.000</span>
+</div>
+</div>
+<div class="h-7 w-px bg-outline-light shrink-0"></div>
+<!-- Poin -->
+<div class="flex items-center gap-2 min-w-0">
+<div class="w-9 h-9 rounded-xl bg-surface-container-low flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[20px]">stars</span>
+</div>
+<div class="min-w-0">
+<span class="text-[11px] text-on-surface-variant uppercase tracking-wider block font-medium leading-tight">Poin</span>
+<span class="text-sm font-bold text-on-surface truncate block leading-tight">2.450</span>
+</div>
+</div>
+<!-- Action / QR -->
+<div class="flex items-center gap-1.5 shrink-0 pl-1">
+<button aria-label="Isi Saldo" class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary text-xs font-bold transition-colors" type="button">
+            Top Up
+          </button>
+<button aria-label="QR Member" class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">qr_code_2</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Clean Banner Promo -->
+<section class="px-4 py-2">
+<div class="rounded-2xl overflow-hidden relative shadow-sm h-36 bg-surface-container-high">
+<img class="w-full h-full object-cover" data-alt="Warm artisan bakery display with fresh golden sourdough bread, baguettes, and flaky croissants" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAkwYogR4QgHooJ9Nh6DcH-NodEE-FpEIQXzZWHkEAqBZhDoOkhm_GQt0-j_WFVfq7JOdZe0sb1C-yaNcBviHtrloinkqy8dnMqRipMdB_f60EC4IJPaF65jnvIUqdwhx-rlhXtS18jtMhVxwzd4GAs0fjqlyT8V8ewV6WWCaxpu0VFaGi1Cd4tTLX8H2Wr1eU91SZ8g_QioLSOg0j4ipPG7yVhJXvknQsDzVbY3rr8"/>
+<div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-transparent flex flex-col justify-center px-4">
+<span class="inline-block px-2.5 py-0.5 rounded-md bg-primary text-white text-[11px] font-bold uppercase tracking-wider w-max mb-1.5 shadow-sm">
+            Flash Surplus
+          </span>
+<h2 class="text-lg font-bold text-white leading-tight">Diskon s/d 70%</h2>
+<p class="text-xs text-white/90 mt-0.5">Ambil roti &amp; pastry lezat sebelum toko tutup</p>
+</div>
+</div>
+</section>
+<!-- Kategori Minimalis (4 Icon) -->
+<section class="px-4 py-3">
+<div class="grid grid-cols-4 gap-2.5">
+<!-- Roti -->
+<button class="flex flex-col items-center gap-1.5 p-2.5 rounded-xl bg-white border border-outline-light/60 hover:border-primary/40 transition-colors" type="button">
+<div class="w-11 h-11 rounded-full bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">bakery_dining</span>
+</div>
+<span class="text-xs font-semibold text-on-surface">Roti</span>
+</button>
+<!-- Pastry -->
+<button class="flex flex-col items-center gap-1.5 p-2.5 rounded-xl bg-white border border-outline-light/60 hover:border-primary/40 transition-colors" type="button">
+<div class="w-11 h-11 rounded-full bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">cake</span>
+</div>
+<span class="text-xs font-semibold text-on-surface">Pastry</span>
+</button>
+<!-- Makanan -->
+<button class="flex flex-col items-center gap-1.5 p-2.5 rounded-xl bg-white border border-outline-light/60 hover:border-primary/40 transition-colors" type="button">
+<div class="w-11 h-11 rounded-full bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">lunch_dining</span>
+</div>
+<span class="text-xs font-semibold text-on-surface">Makanan</span>
+</button>
+<!-- Minuman -->
+<button class="flex flex-col items-center gap-1.5 p-2.5 rounded-xl bg-white border border-outline-light/60 hover:border-primary/40 transition-colors" type="button">
+<div class="w-11 h-11 rounded-full bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">coffee</span>
+</div>
+<span class="text-xs font-semibold text-on-surface">Minuman</span>
+</button>
+</div>
+</section>
+<!-- Daftar Outlet Terdekat -->
+<section class="px-4 pt-2 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div>
+<h3 class="text-base font-bold text-on-surface">Outlet Penyelamat Terdekat</h3>
+<p class="text-xs text-on-surface-variant">Surplus segar yang siap kamu selamatkan</p>
+</div>
+<button class="text-xs font-bold text-primary hover:underline" type="button">Lihat Semua</button>
+</div>
+<!-- Outlet Card 1 -->
+<div class="bg-white rounded-2xl p-3 border border-outline-light/70 shadow-sm flex flex-col gap-3 hover:border-primary/30 transition-all">
+<div class="flex gap-3">
+<div class="relative w-20 h-20 rounded-xl overflow-hidden shrink-0 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Artisanal sourdough and croissants" src="https://lh3.googleusercontent.com/aida-public/AB6AXuARZMFaioO1K_b7VsQAAkHZI5wpIs9WydPsM4h8GWWB2qjwlyFc2YRUT7q8Gbsr-E9Wym58Xnd-EINVYwnA5yzLfJyuLllqxTk9x0h9c0-6e1KfThaJlVLt4hRrmRX-YuEzbhKc41FtkUmBvC7TICd8AwxRfodaNFTtDHLjZi_mEFXGphEGfzXfMtb-zCZRRokbbXHWzkfmlcwI9ljz0yA7E-8lBF_1L3AHgr0-7bUH"/>
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+<div>
+<div class="flex items-center justify-between gap-1">
+<h4 class="text-sm font-bold text-on-surface truncate">Artisan Sourdough &amp; Bakes</h4>
+<div class="flex items-center gap-0.5 text-xs text-on-surface shrink-0 font-semibold">
+<span class="material-symbols-outlined text-[15px] text-amber-500" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.9</span>
+</div>
+</div>
+<p class="text-xs text-on-surface-variant truncate mt-0.5">Senopati • 0.4 km</p>
+</div>
+<div class="flex items-center gap-2 text-xs">
+<span class="px-2 py-0.5 rounded-md bg-secondary-container text-secondary-green font-semibold">
+                Sisa 3 Surprise Bag
+              </span>
+<span class="text-on-surface-variant">19:30 - 21:00</span>
+</div>
+</div>
+</div>
+<div class="pt-2 border-t border-outline-light/60 flex items-center justify-between">
+<div class="flex items-baseline gap-1.5">
+<span class="text-xs text-on-surface-variant">Mulai</span>
+<span class="text-sm font-bold text-primary">Rp 25.000</span>
+<span class="text-[11px] text-on-surface-variant/70 line-through">Rp 75.000</span>
+</div>
+<button class="h-8 px-4 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-bold transition-colors shadow-sm" type="button">
+            Pilih
+          </button>
+</div>
+</div>
+<!-- Outlet Card 2 -->
+<div class="bg-white rounded-2xl p-3 border border-outline-light/70 shadow-sm flex flex-col gap-3 hover:border-primary/30 transition-all">
+<div class="flex gap-3">
+<div class="relative w-20 h-20 rounded-xl overflow-hidden shrink-0 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Fresh pain au chocolat and almond croissants" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBf2yRrqN_J732ZW_qhnZ8XVjx4viYGbeUbwkhrueL9Urc2ptpLyPUhYD00biSsqpOQbYqYViIwmOluILYyhIB2drvr6lrHMbY3eQjkVuNdRPaZLM3W0RJUcSmsoY4ctNC7AAorj8Zkn8EmZ4Li6DQI6CtY0Ky3ZVm-MTEhhhvSUcCmRJfMUExagHe6bAIX4L7EgLIfWHRbbXP7kS1Ofvg8J3oJqq6z6diwhrOMugqt"/>
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+<div>
+<div class="flex items-center justify-between gap-1">
+<h4 class="text-sm font-bold text-on-surface truncate">Kenangan Croissant Cafe</h4>
+<div class="flex items-center gap-0.5 text-xs text-on-surface shrink-0 font-semibold">
+<span class="material-symbols-outlined text-[15px] text-amber-500" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.8</span>
+</div>
+</div>
+<p class="text-xs text-on-surface-variant truncate mt-0.5">SCBD • 1.1 km</p>
+</div>
+<div class="flex items-center gap-2 text-xs">
+<span class="px-2 py-0.5 rounded-md bg-secondary-container text-secondary-green font-semibold">
+                Sisa 5 Paket Pastry
+              </span>
+<span class="text-on-surface-variant">20:00 - 21:30</span>
+</div>
+</div>
+</div>
+<div class="pt-2 border-t border-outline-light/60 flex items-center justify-between">
+<div class="flex items-baseline gap-1.5">
+<span class="text-xs text-on-surface-variant">Mulai</span>
+<span class="text-sm font-bold text-primary">Rp 20.000</span>
+<span class="text-[11px] text-on-surface-variant/70 line-through">Rp 60.000</span>
+</div>
+<button class="h-8 px-4 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-bold transition-colors shadow-sm" type="button">
+            Pilih
+          </button>
+</div>
+</div>
+<!-- Outlet Card 3 -->
+<div class="bg-white rounded-2xl p-3 border border-outline-light/70 shadow-sm flex flex-col gap-3 hover:border-primary/30 transition-all">
+<div class="flex gap-3">
+<div class="relative w-20 h-20 rounded-xl overflow-hidden shrink-0 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Box meal rendang and rice" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYf5-Zogz4uzBdUL7r9tAjZKBA1r9odl6r-4tm-2Y7z5J8rBsFsGB8C7_wi7_mNW4vM_mCg3dJby6lPWAhPg8_S6zhJkF6aW6LK7fzlZKX7O2KNXI6SgtzF3MU9pjlTr7Buoi_E8-4IktPPY1Q259E7S2gjKM5iqz2HnwQlR2FbMNTsddEKAFjoGdTVPhKnlBgm7UTRNER0AqBsXtr_VaDgtNTRxd_Kmf_edutQ3uD"/>
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+<div>
+<div class="flex items-center justify-between gap-1">
+<h4 class="text-sm font-bold text-on-surface truncate">Dapoer Nusantara</h4>
+<div class="flex items-center gap-0.5 text-xs text-on-surface shrink-0 font-semibold">
+<span class="material-symbols-outlined text-[15px] text-amber-500" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.7</span>
+</div>
+</div>
+<p class="text-xs text-on-surface-variant truncate mt-0.5">Blok M • 1.8 km</p>
+</div>
+<div class="flex items-center gap-2 text-xs">
+<span class="px-2 py-0.5 rounded-md bg-secondary-container text-secondary-green font-semibold">
+                Sisa 2 Box Makan
+              </span>
+<span class="text-on-surface-variant">18:30 - 20:00</span>
+</div>
+</div>
+</div>
+<div class="pt-2 border-t border-outline-light/60 flex items-center justify-between">
+<div class="flex items-baseline gap-1.5">
+<span class="text-xs text-on-surface-variant">Mulai</span>
+<span class="text-sm font-bold text-primary">Rp 18.000</span>
+<span class="text-[11px] text-on-surface-variant/70 line-through">Rp 45.000</span>
+</div>
+<button class="h-8 px-4 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-bold transition-colors shadow-sm" type="button">
+            Pilih
+          </button>
+</div>
+</div>
+</section>
+</main>
+<!-- Clean Bottom Navigation Bar (Beranda, Pesanan, Akun) -->
+<nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-white border-t border-outline-light/70 shadow-sm">
+<div class="max-w-lg mx-auto flex justify-around items-center h-16 px-4">
+<!-- Beranda -->
+<a aria-current="page" class="flex flex-col items-center justify-center gap-1 min-w-[70px] text-primary font-bold transition-all" data-path="beranda" href="#">
+<span class="material-symbols-outlined text-[22px]">storefront</span>
+<span class="text-[11px] leading-none">Beranda</span>
+</a>
+<!-- Pesanan -->
+<a class="flex flex-col items-center justify-center gap-1 min-w-[70px] text-on-surface-variant hover:text-on-surface transition-all" data-path="pesanan" href="#">
+<span class="material-symbols-outlined text-[22px]">receipt_long</span>
+<span class="text-[11px] leading-none">Pesanan</span>
+</a>
+<!-- Akun / Bantuan -->
+<a class="flex flex-col items-center justify-center gap-1 min-w-[70px] text-on-surface-variant hover:text-on-surface transition-all" data-path="akun" href="#">
+<span class="material-symbols-outlined text-[22px]">person</span>
+<span class="text-[11px] leading-none">Akun</span>
+</a>
+</div>
+</nav>
+<script>
+    (function() {
+      const pickupBtn = document.getElementById('btn-pickup');
+      const deliveryBtn = document.getElementById('btn-delivery');
+
+      if (pickupBtn && deliveryBtn) {
+        pickupBtn.addEventListener('click', function() {
+          pickupBtn.className = "flex-1 py-2 px-3 rounded-lg bg-primary text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all";
+          deliveryBtn.className = "flex-1 py-2 px-3 rounded-lg text-on-surface-variant hover:text-on-surface text-xs font-semibold flex items-center justify-center gap-1.5 transition-all";
+        });
+
+        deliveryBtn.addEventListener('click', function() {
+          deliveryBtn.className = "flex-1 py-2 px-3 rounded-lg bg-primary text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all";
+          pickupBtn.className = "flex-1 py-2 px-3 rounded-lg text-on-surface-variant hover:text-on-surface text-xs font-semibold flex items-center justify-center gap-1.5 transition-all";
+        });
+      }
+    })();
+  </script>
+</body></html>

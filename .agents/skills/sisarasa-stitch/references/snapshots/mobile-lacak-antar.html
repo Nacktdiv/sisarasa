@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#fff8f5;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-tertiary":"#ffffff","secondary":"#4f653e","on-secondary-container":"#536942","inverse-surface":"#372f29","on-error":"#ffffff","outline":"#89726c","surface-tint":"#9d4229","on-secondary":"#ffffff","inverse-primary":"#ffb5a1","on-primary-fixed":"#3b0800","surface-container-lowest":"#ffffff","secondary-fixed-dim":"#b6cea0","on-tertiary-fixed-variant":"#6c3a00","surface-dim":"#e6d7cf","primary-fixed":"#ffdbd1","surface-container":"#fbebe3","tertiary-fixed-dim":"#ffb877","surface":"#fff8f5","outline-variant":"#dcc0ba","surface-container-highest":"#efe0d7","on-error-container":"#93000a","on-surface":"#221a15","on-primary-container":"#ffcfc3","error-container":"#ffdad6","error":"#ba1a1a","surface-variant":"#efe0d7","on-primary-fixed-variant":"#7e2b14","tertiary-container":"#8f4f00","tertiary-fixed":"#ffdcc1","on-tertiary-container":"#ffd1ab","on-background":"#221a15","primary-container":"#9e432a","background":"#fff8f5","secondary-fixed":"#d2eaba","on-secondary-fixed":"#0e2003","primary":"#7f2c15","on-tertiary-fixed":"#2e1600","primary-fixed-dim":"#ffb5a1","on-secondary-fixed-variant":"#384c29","secondary-container":"#cfe8b7","on-primary":"#ffffff","on-surface-variant":"#56423d","inverse-on-surface":"#feeee5","surface-bright":"#fff8f5","surface-container-high":"#f5e5dd","tertiary":"#6d3b00","surface-container-low":"#fff1ea"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-xl":"1.75rem","space-2xl":"2.5rem","margin":"1rem","margin-desktop":"2.5rem","space-xs":"0.25rem","gutter":"1rem","margin-tablet":"1.5rem","space-sm":"0.5rem","gutter-sm":"0.75rem","space-md":"1rem","space-lg":"1.25rem"},"fontFamily":{"label-lg":["Plus Jakarta Sans"],"label-md":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"display-lg":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"title-md":["Plus Jakarta Sans"],"display-lg-mobile":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"]},"fontSize":{"label-lg":["14px",{"lineHeight":"18px","fontWeight":"600"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"600"}],"headline-md":["22px",{"lineHeight":"28px","letterSpacing":"-0.01em","fontWeight":"700"}],"headline-sm":["18px",{"lineHeight":"24px","fontWeight":"600"}],"display-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"700"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"title-md":["16px",{"lineHeight":"22px","fontWeight":"600"}],"display-lg-mobile":["26px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"700"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}]}}}};</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-gutter flex items-center justify-between"><button aria-label="Kembali" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container active:bg-surface-container-high transition-colors" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><h1 class="font-title-md text-title-md text-on-surface font-semibold text-center flex-1 mx-space-sm truncate">Lacak Pesan Antar</h1><div class="flex items-center gap-space-xs"><button aria-label="Bantuan Pesanan" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-primary hover:bg-surface-container active:bg-surface-container-high transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">support_agent</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center ml-space-xs flex-shrink-0 shadow-[0_2px_8px_rgba(127,44,21,0.2)]"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 bg-surface pb-safe flex-1"><div class="flex flex-col w-full relative">
+<!-- Interactive Live Map Canvas Container -->
+<div class="relative w-full h-[310px] overflow-hidden bg-surface-container-high select-none">
+<!-- Map Canvas Simulation with Warm Cream & Oat Tones -->
+<div class="absolute inset-0 w-full h-full bg-cover bg-center brightness-[0.98] contrast-[1.02]" data-alt="Artistic minimalist vector street map of South Jakarta around Senopati and Gandaria with warm oat cream land background, soft terracotta route tracing, muted sage green parks, and warm coffee street outlines, high-end editorial cartography style." data-location="Senopati to Gandaria Tengah, Jakarta Selatan" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCJtR3Ga90XNvYkPg_JMvV8ZF9OH4iOCHiOUz-BmkL7mSWWEcT7qYmKvonb2eZ_5cYrJg3oCD9bJi07-TnRDqBwxLPA2knIoHErlY3rgWwhAU3Msow5XnjPj4By3UbhcDKQr_9INiTf7oH3uTunf9gQPr-h9T6IXRveJoV5qNbyQmlKDXX7jqUVv_JslLgf5935PO0G7tOKt9CYKb4X1PlwwnkWM5WO6QHfHcNRDAfof3DNoM57t3ma2rSlBAKGfNw');"></div>
+<!-- Soft Ambient Sunlight Scrim for Warm Organic Feel -->
+<div class="absolute inset-0 bg-gradient-to-b from-surface/40 via-transparent to-surface/70 pointer-events-none"></div>
+<!-- SVG Route Overlay: Dashed Terracotta Path connecting Bakery -> Courier -> House -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none" preserveaspectratio="none" viewbox="0 0 390 310" xmlns="http://www.w3.org/2000/svg">
+<!-- Route shadow -->
+<path d="M 68 85 Q 140 100, 195 155 T 320 235" fill="none" stroke="#221a15" stroke-linecap="round" stroke-opacity="0.08" stroke-width="6"></path>
+<!-- Traveled Route (Solid Olive Sage) -->
+<path d="M 68 85 Q 140 100, 195 155" fill="none" stroke="#4f653e" stroke-linecap="round" stroke-width="4.5"></path>
+<!-- Remaining Route (Dashed Terracotta) -->
+<path class="animate-pulse" d="M 195 155 T 320 235" fill="none" stroke="#9e432a" stroke-dasharray="6,7" stroke-linecap="round" stroke-width="4"></path>
+</svg>
+<!-- Origin Bakery Marker -->
+<div class="absolute left-[54px] top-[70px] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+<div class="w-10 h-10 rounded-full bg-surface-container-lowest shadow-md flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">bakery_dining</span>
+</div>
+<div class="mt-1 px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm shadow-sm">
+<span class="font-label-sm text-label-sm text-on-surface">Artisan Senopati</span>
+</div>
+</div>
+<!-- Moving Courier Marker (Midpoint of Route) -->
+<div class="absolute left-[195px] top-[155px] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center z-10">
+<!-- Radar Pulse Waves -->
+<div class="absolute w-12 h-12 rounded-full bg-primary-container/20 animate-ping pointer-events-none"></div>
+<div class="relative w-11 h-11 rounded-full bg-primary-container shadow-lg flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">two_wheeler</span>
+</div>
+<!-- Floating Micro ETA Badge -->
+<div class="mt-1.5 px-2.5 py-1 rounded-full bg-inverse-surface text-inverse-on-surface shadow-md flex items-center gap-1 whitespace-nowrap">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-fixed animate-pulse"></span>
+<span class="font-label-sm text-label-sm">2.4 km • 12 mnt</span>
+</div>
+</div>
+<!-- Destination Pin (Consumer Home) -->
+<div class="absolute left-[320px] top-[235px] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+<div class="w-10 h-10 rounded-full bg-secondary shadow-md flex items-center justify-center text-on-secondary">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">home_pin</span>
+</div>
+<div class="mt-1 px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm shadow-sm">
+<span class="font-label-sm text-label-sm text-on-surface">Rumah Kamu</span>
+</div>
+</div>
+<!-- Floating Map Controls: Top Left Badge & Top Right Recenter -->
+<div class="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none">
+<div class="pointer-events-auto px-3 py-1.5 rounded-full bg-surface-container-lowest/95 backdrop-blur-md shadow-md flex items-center gap-2">
+<span class="flex h-2 w-2 relative">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-container opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-primary-container"></span>
+</span>
+<span class="font-label-md text-label-md text-on-surface">Live Tracking GPS</span>
+</div>
+<button aria-label="Pusatkan Peta" class="pointer-events-auto w-10 h-10 rounded-full bg-surface-container-lowest/95 backdrop-blur-md shadow-md flex items-center justify-center text-on-surface transition-transform active:scale-95" onclick="this.classList.add('rotate-45'); setTimeout(() =&gt; this.classList.remove('rotate-45'), 300)" type="button">
+<span class="material-symbols-outlined text-[20px]">near_me</span>
+</button>
+</div>
+</div>
+<!-- Bottom Sheet Card Container with Smooth Pull Feel -->
+<div class="relative -mt-6 bg-surface-container-lowest rounded-t-[28px] shadow-[0_-6px_28px_rgba(34,26,21,0.08)] px-gutter pt-3 pb-8 flex flex-col gap-space-md z-20">
+<!-- Visual Grab Pill -->
+<div class="w-10 h-1 rounded-full bg-surface-container-highest mx-auto"></div>
+<!-- ETA & Live Status Header -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between gap-2">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Perkiraan Tiba</span>
+<h2 class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight">19:42 WIB</h2>
+</div>
+<div class="px-3 py-1.5 rounded-full bg-surface-container-low flex items-center gap-1.5 text-primary-container">
+<span class="material-symbols-outlined text-[18px] animate-spin" style="animation-duration: 4s;">sync</span>
+<span class="font-label-md text-label-md font-semibold">Tepat Waktu</span>
+</div>
+</div>
+<div class="inline-flex items-center gap-2 mt-1 px-3 py-1 rounded-xl bg-surface-container-high/60 self-start">
+<span class="material-symbols-outlined text-primary-container text-[18px]">moped</span>
+<span class="font-body-md text-body-md text-on-surface font-medium">Kurir sedang meluncur ke lokasimu</span>
+</div>
+</div>
+<!-- 5-Step Order Fulfillment Stepper -->
+<div class="bg-surface-container-low rounded-2xl p-space-md flex flex-col gap-space-sm">
+<div class="flex items-center justify-between w-full relative">
+<!-- Connecting Track Line -->
+<div class="absolute left-3 right-3 top-3.5 h-0.5 bg-surface-container-highest z-0"></div>
+<div class="absolute left-3 w-3/4 top-3.5 h-0.5 bg-secondary z-0"></div>
+<!-- Step 1: Diterima -->
+<div class="relative z-10 flex flex-col items-center">
+<div class="w-7 h-7 rounded-full bg-secondary text-on-secondary flex items-center justify-center shadow-xs">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface mt-1.5">Mencari</span>
+</div>
+<!-- Step 2: Ke Outlet -->
+<div class="relative z-10 flex flex-col items-center">
+<div class="w-7 h-7 rounded-full bg-secondary text-on-secondary flex items-center justify-center shadow-xs">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface mt-1.5">Ke Outlet</span>
+</div>
+<!-- Step 3: Diambil -->
+<div class="relative z-10 flex flex-col items-center">
+<div class="w-7 h-7 rounded-full bg-secondary text-on-secondary flex items-center justify-center shadow-xs">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface mt-1.5">Diambil</span>
+</div>
+<!-- Step 4: Diantar (Active) -->
+<div class="relative z-10 flex flex-col items-center">
+<div class="w-7 h-7 rounded-full bg-primary-container text-on-primary flex items-center justify-center shadow-md ring-4 ring-primary-fixed">
+<span class="w-2 h-2 rounded-full bg-on-primary animate-pulse"></span>
+</div>
+<span class="font-label-sm text-label-sm text-primary-container font-bold mt-1.5">Diantar</span>
+</div>
+<!-- Step 5: Tiba (Upcoming) -->
+<div class="relative z-10 flex flex-col items-center">
+<div class="w-7 h-7 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center">
+<span class="w-2 h-2 rounded-full bg-outline-variant"></span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-1.5">Tiba</span>
+</div>
+</div>
+</div>
+<!-- Status Kondisi Makanan Card -->
+<div class="bg-surface rounded-2xl p-space-md flex flex-col gap-space-sm shadow-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[22px]">eco</span>
+<span class="font-title-md text-title-md text-on-surface font-semibold">Kondisi Makanan</span>
+</div>
+<div class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+<span class="font-label-sm text-label-sm font-semibold">Kemasan Utuh &amp; Aman</span>
+</div>
+</div>
+<div class="flex items-start gap-space-sm mt-1">
+<div class="w-14 h-14 rounded-xl overflow-hidden bg-surface-container flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="Rustic sourdough bread and golden flaky pastries wrapped in artisanal kraft paper bag with natural cotton string ribbon, warm studio backlight, food photography aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBeABEEVVKihv83k-ErsLEF8szwtQLa4K0zxsuonDfe9imebBZUDwCKpxo-6AzvCS4TMNP22yLK4QwVQSaJ-CoFqIRGE0D0Esg_qPk36Yzx5SCDvfw0XmQLArBAfFTIYkUeI2Ux9FntDRPkyV_FWbYNNLjExqidomSUDqwPnbSsN9viIZqreefRtoY-WFTsguT775vNt0mhfiBhCZ2HCKS_muY_jl2gQ0o3OvGo1vvswRQPuG73G3iQkuCH1-gDp8U"/>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<h4 class="font-title-md text-title-md text-on-surface font-semibold truncate">1x Surprise Bread &amp; Pastry Bag L</h4>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Artisan Sourdough Senopati</span>
+<div class="flex items-center gap-1.5 mt-1 text-secondary">
+<span class="material-symbols-outlined text-[16px]">energy_savings_leaf</span>
+<span class="font-label-sm text-label-sm">Menyelamatkan 1.4 kg jejak karbon</span>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-xl p-2.5 flex items-start gap-2 mt-1">
+<span class="material-symbols-outlined text-primary-container text-[18px] flex-shrink-0 mt-0.5">heat_pump</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+          Disimpan dalam <span class="font-medium text-on-surface">thermal delivery bag khusus</span> untuk menjaga kehangatan serta kerenyahan kulit roti artisan hingga ke tanganmu.
+        </p>
+</div>
+</div>
+<!-- Informasi Kurir Card -->
+<div class="bg-surface rounded-2xl p-space-md flex flex-col gap-space-md shadow-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="relative w-12 h-12 rounded-full overflow-hidden bg-surface-container flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="Friendly Indonesian male courier driver smiling warmly wearing safe olive riding jacket and neat helmet, natural outdoor daylight, genuine portrait." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBd-ckaycRJDyCfhcgOf668xtLZ54d0xBGLA5XSZcrvRu5hXkLQlTlYEJT2721soFjqTc0Dmz9VPlnQo0_F2sbBLlT71O2ke5XnZDdMkrqnkmn56cY_kGekyoIvpOTJtVbnMKnfHISChnS1tOcKH4cs0JmAlk2SvZIa5yaNUPFLa6F5cUUmpUodrlb1IvOgekKwNWCf43EmBUQX03FaY87h286PkZ5jPKbZWJn8SWdrvD0yuml1UA1whoQboo45jEE"/>
+<div class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-secondary ring-2 ring-surface-container-lowest"></div>
+</div>
+<div class="flex flex-col">
+<h4 class="font-title-md text-title-md text-on-surface font-semibold">Bambang Setiawan</h4>
+<div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm">
+<span class="flex items-center gap-0.5 text-tertiary font-semibold">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">star</span>
+                4.9
+              </span>
+<span>•</span>
+<span>1.420 antar</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="px-2.5 py-1 rounded-lg bg-surface-container-high font-label-md text-label-md text-on-surface font-mono tracking-wider font-bold">B 4821 SKA</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Vario Hitam</span>
+</div>
+</div>
+<!-- Quick Contact Actions -->
+<div class="grid grid-cols-2 gap-space-sm pt-1">
+<button class="h-11 rounded-full bg-surface-container-high text-on-surface font-label-lg text-label-lg font-semibold flex items-center justify-center gap-2 active:bg-surface-container-highest transition-colors" onclick="alert('Membuka panggilan langsung ke kurir Bambang...')" type="button">
+<span class="material-symbols-outlined text-[18px]">call</span>
+          Telepon
+        </button>
+<button class="h-11 rounded-full bg-primary-container text-on-primary font-label-lg text-label-lg font-semibold flex items-center justify-center gap-2 active:opacity-90 transition-opacity shadow-sm" onclick="alert('Membuka ruang chat bersama kurir Bambang...')" type="button">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+          Kirim Pesan
+        </button>
+</div>
+</div>
+<!-- Alamat Pengantaran Card -->
+<div class="bg-surface rounded-2xl p-space-md flex flex-col gap-space-xs shadow-xs">
+<div class="flex items-center gap-2 text-on-surface">
+<span class="material-symbols-outlined text-primary-container text-[20px]">location_on</span>
+<span class="font-title-md text-title-md font-semibold">Alamat Pengantaran</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface mt-1 pl-7 leading-snug">
+        Jl. Gandaria Tengah III No. 14, RT 02 / RW 03, Kebayoran Baru, Jakarta Selatan
+      </p>
+<div class="mt-2 ml-7 p-2 rounded-xl bg-surface-container-low flex items-start gap-2">
+<span class="material-symbols-outlined text-on-surface-variant text-[16px] mt-0.5">sticky_note_2</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Catatan: <span class="text-on-surface">"Titip di pos satpam bila tidak ada orang di teras depan."</span>
+</p>
+</div>
+</div>
+<!-- Bottom Secondary Actions -->
+<div class="flex items-center justify-between pt-1">
+<button class="font-label-lg text-label-lg text-on-surface-variant hover:text-primary-container transition-colors flex items-center gap-1.5 py-2" onclick="alert('Nomor Pesanan: SSR-8821\nMetode: Sisarasa Food Rescue Delivery')" type="button">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+        Rincian Pesanan #SSR-8821
+      </button>
+<button class="font-label-lg text-label-lg text-primary-container hover:underline flex items-center gap-1 py-2" onclick="alert('Pusat Bantuan Sisarasa siap 24/7 untuk kendala pengantaran.')" type="button">
+<span>Bantuan</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div></main></body></html>

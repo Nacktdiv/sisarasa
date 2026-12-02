@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "tertiary-fixed-dim": "#ffb877", "surface-container-high": "#f5e5dd", "inverse-surface": "#372f29", "surface-container-lowest": "#ffffff", "on-secondary-container": "#536942", "on-error-container": "#93000a", "secondary-container": "#cfe8b7", "primary-container": "#9e432a", "inverse-on-surface": "#feeee5", "primary": "#7f2c15", "surface-container-highest": "#efe0d7", "surface-variant": "#efe0d7", "tertiary-fixed": "#ffdcc1", "surface-dim": "#e6d7cf", "surface-container-low": "#fff1ea", "surface-container": "#fbebe3", "tertiary": "#6d3b00", "primary-fixed-dim": "#ffb5a1", "background": "#fff8f5", "on-primary-fixed-variant": "#7e2b14", "primary-fixed": "#ffdbd1", "tertiary-container": "#8f4f00", "outline-variant": "#dcc0ba", "on-primary-container": "#ffcfc3", "secondary": "#4f653e", "error": "#ba1a1a", "on-secondary-fixed-variant": "#384c29", "on-secondary": "#ffffff", "on-background": "#221a15", "on-surface-variant": "#56423d", "on-error": "#ffffff", "on-secondary-fixed": "#0e2003", "on-primary": "#ffffff", "inverse-primary": "#ffb5a1", "outline": "#89726c", "surface": "#fff8f5", "surface-bright": "#fff8f5", "on-tertiary-container": "#ffd1ab", "on-primary-fixed": "#3b0800", "on-tertiary": "#ffffff", "error-container": "#ffdad6", "secondary-fixed-dim": "#b6cea0", "surface-tint": "#9d4229", "on-tertiary-fixed": "#2e1600", "on-surface": "#221a15", "secondary-fixed": "#d2eaba", "on-tertiary-fixed-variant": "#6c3a00" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-lg": "1.25rem", "margin-tablet": "1.5rem", "space-xl": "1.75rem", "space-2xl": "2.5rem", "margin": "1rem", "margin-desktop": "2.5rem", "gutter-sm": "0.75rem", "space-sm": "0.5rem", "gutter": "1rem", "space-md": "1rem", "space-xs": "0.25rem" }, "fontFamily": { "label-sm": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "display-lg-mobile": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "display-lg": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "title-md": ["Plus Jakarta Sans"] }, "fontSize": { "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "display-lg-mobile": ["26px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }], "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "label-lg": ["14px", { "lineHeight": "18px", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }] } } } };</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col"><div class="h-16 px-space-lg flex items-center gap-space-sm bg-surface-container-low"><div class="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center text-on-primary-container shadow-sm"><span class="material-symbols-outlined text-xl">bakery_dining</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary font-bold tracking-tight">Sisarasa</span><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Portal Mitra &amp; Admin</span></div></div><div class="px-space-md py-space-sm"><div class="p-space-sm bg-surface-container rounded-xl flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="w-2.5 h-2.5 rounded-full bg-secondary"></span><span class="font-label-md text-label-md text-on-surface">Toko Buka</span></div><div class="inline-flex items-center bg-surface-container-lowest px-2 py-0.5 rounded-full shadow-[0_1px_4px_rgba(0,0,0,0.05)]"><span class="font-label-sm text-label-sm text-secondary font-bold">Aktif</span></div></div></div><div class="px-space-md py-space-xs"><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline px-space-sm">Mitra UMKM F&amp;B</span></div><nav class="px-space-md space-y-1 mb-space-md" data-active-classes="bg-primary-container text-on-primary-container font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="mitra-ringkasan-operasional" href="#"><span class="material-symbols-outlined text-lg">space_dashboard</span>Ringkasan Toko</a><a aria-current="page" class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl transition-all bg-primary-container text-on-primary-container font-semibold shadow-sm" data-path="mitra-kelola-stok-surplus" href="#"><span class="material-symbols-outlined text-lg">inventory_2</span>Kelola Stok Surplus</a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="mitra-verifikasi-pesanan" href="#"><span class="material-symbols-outlined text-lg">qr_code_scanner</span>Verifikasi &amp; PIN</a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="mitra-jadwal-pickup" href="#"><span class="material-symbols-outlined text-lg">schedule</span>Jadwal Pick-Up</a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="mitra-pendapatan-saldo" href="#"><span class="material-symbols-outlined text-lg">account_balance_wallet</span>Pendapatan Mitra</a></nav><div class="px-space-md py-space-xs"><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline px-space-sm">Super Admin Pusat</span></div><nav class="px-space-md space-y-1" data-active-classes="bg-primary-container text-on-primary-container font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="admin-analitik-transaksi" href="#"><span class="material-symbols-outlined text-lg">monitoring</span>Analitik &amp; Transaksi</a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="admin-metrik-dampak-lingkungan" href="#"><span class="material-symbols-outlined text-lg">eco</span>Dampak CO2 &amp; Rescue</a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="admin-verifikasi-kemitraan" href="#"><span class="material-symbols-outlined text-lg">storefront</span>Verifikasi Outlet</a></nav></div><div class="p-space-md bg-surface-container-low"><div class="p-space-sm rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-lg text-secondary">eco</span><span class="font-label-sm text-label-sm">Impact Score</span></div><span class="font-label-sm text-label-sm font-bold text-secondary">A+ Level</span></div></div></aside><div class="pl-72 flex flex-col min-h-screen"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 px-space-2xl flex items-center justify-between"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs text-on-surface-variant font-label-md text-label-md"><span class="hover:text-on-surface transition-colors cursor-pointer">Sisarasa Portal</span><span class="text-outline-variant">/</span><span class="text-primary font-semibold">Dashboard</span></div></div><div class="flex items-center gap-space-md"><div class="hidden md:flex items-center bg-surface-container px-space-md py-1.5 rounded-full"><span class="material-symbols-outlined text-lg text-outline mr-2">search</span><input class="bg-transparent border-0 outline-none text-body-sm font-body-sm text-on-surface placeholder:text-outline w-56" placeholder="Cari pesanan, SKU, atau outlet..." type="text"/></div><button aria-label="Pemberitahuan" class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-surface-container-high transition-colors relative text-on-surface-variant"><span class="material-symbols-outlined">notifications</span><span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-primary"></span></button><div class="h-6 w-px bg-outline-variant"></div><div class="flex items-center gap-space-sm"><div class="flex flex-col text-right hidden sm:flex"><span class="font-label-md text-label-md text-on-surface">Artisan Bakehouse</span><span class="font-body-sm text-body-sm text-on-surface-variant">Mitra Terverifikasi</span></div><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCBgDaUrntLaMnkaLT7IJ0DTO3IFXcHzL2JwzcWJlzEo28hNb4SMdtq_xx8_x1yYCxW73w3zW1zgHBVesFGN2ffyctfZ1Yebp_7c0Fi7NGRXeUUarL-y5OYYzINvv0Vy5P3U8_4OlciUGdct8WS5tlYVhhUh8xxXVP9aNCJb9S-bdozfB64KAQ9AjeEh56JoTRUqwLwbeKrjGB8YnrLkEZJTL554NIqT_ZjzJzJnoc0"/></div></div></header><main class="w-full pt-16 bg-surface flex-1"><div class="flex flex-col w-full">
+<div class="px-space-2xl py-space-xl space-y-space-xl">
+<!-- Top Bar Control -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold bg-secondary-container/40 px-2.5 py-1 rounded-full inline-flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+            Sesi Pick-up Malam
+          </span>
+<span class="text-outline text-body-sm">•</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Batas Unggah: 17:00 WIB</span>
+</div>
+<h1 class="font-display-lg text-display-lg text-on-surface tracking-tight">Kelola Stok Surplus Harian</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Konfigurasi kuota rescue box, harga diskon etis, dan alokasi stok untuk toko Artisan Bakehouse.</p>
+</div>
+<div class="flex items-center gap-space-sm flex-wrap">
+<div class="inline-flex items-center gap-space-xs px-space-md py-2.5 bg-surface-container rounded-full text-on-surface font-label-md text-label-md shadow-sm">
+<span class="material-symbols-outlined text-base text-primary">calendar_today</span>
+<span>Hari Ini, 24 Mei 2025</span>
+<span class="material-symbols-outlined text-sm text-outline">expand_more</span>
+</div>
+<button class="inline-flex items-center gap-space-xs px-space-lg py-2.5 bg-primary-container text-on-primary-container hover:bg-primary transition-all duration-200 rounded-full font-label-lg text-label-lg shadow-sm" id="btnTambahPaket">
+<span class="material-symbols-outlined text-lg">add</span>
+<span>Tambah Paket Surplus Baru</span>
+</button>
+</div>
+</div>
+<!-- Quick Info Banner -->
+<div class="relative overflow-hidden rounded-2xl bg-surface-container-low p-space-lg flex flex-col md:flex-row md:items-center justify-between gap-space-md shadow-sm">
+<div class="flex items-start gap-space-md">
+<div class="w-11 h-11 rounded-xl bg-tertiary-fixed flex items-center justify-center text-tertiary shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">timer</span>
+</div>
+<div class="space-y-0.5">
+<div class="flex items-center gap-2">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Pengingat Jam Cut-Off Stok Sisa</h2>
+<span class="bg-tertiary-container text-on-tertiary-container font-label-sm text-label-sm px-2 py-0.5 rounded-full">Tersisa 1 Jam 40 Menit</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">
+            Harap input seluruh surplus roti &amp; viennoiserie sebelum pukul <strong class="text-on-surface font-semibold">17:00 WIB</strong>. Sistem akan otomatis mempublikasikan paket ke aplikasi pengguna Sisarasa untuk jadwal pengambilan mandiri pukul 19:00 - 21:00 WIB.
+          </p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm shrink-0 pl-14 md:pl-0">
+<div class="flex flex-col text-right">
+<span class="font-label-sm text-label-sm text-outline">Estimasi CO₂ Diselamatkan</span>
+<span class="font-title-md text-title-md text-secondary font-bold">~14.8 kg CO₂e</span>
+</div>
+<div class="w-9 h-9 rounded-full bg-secondary-container/50 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-lg">eco</span>
+</div>
+</div>
+</div>
+<!-- Metric Snapshot Micro-Cards -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-space-md">
+<div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-outline">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Total Paket Dialokasikan</span>
+<span class="material-symbols-outlined text-lg">inventory</span>
+</div>
+<div class="mt-2 flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg text-on-surface">29</span>
+<span class="font-label-sm text-label-sm text-secondary font-semibold">Paket Sesi 1</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-outline">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Terpesan Konsumen</span>
+<span class="material-symbols-outlined text-lg text-secondary">shopping_bag</span>
+</div>
+<div class="mt-2 flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg text-on-surface">22</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">/ 29 Kuota (76%)</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-outline">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Sisa Kuota Tersedia</span>
+<span class="material-symbols-outlined text-lg text-primary">hourglass_bottom</span>
+</div>
+<div class="mt-2 flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg text-primary">7</span>
+<span class="font-label-sm text-label-sm text-primary font-medium">Bisa Ditebus</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-outline">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Potensi Omzet Diselamatkan</span>
+<span class="material-symbols-outlined text-lg text-tertiary">payments</span>
+</div>
+<div class="mt-2 flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg text-on-surface">Rp 644rb</span>
+<span class="font-label-sm text-label-sm text-secondary font-semibold">+18% vs kemarin</span>
+</div>
+</div>
+</div>
+<!-- Filter Pills & Search Bar -->
+<div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-md">
+<!-- Capsule Filter Tabs -->
+<div class="inline-flex p-1 bg-surface-container rounded-full self-start shadow-sm">
+<button class="px-space-md py-1.5 rounded-full font-label-md text-label-md bg-surface-container-lowest text-primary shadow-sm transition-colors">
+          Semua <span class="ml-1 px-1.5 py-0.5 rounded-full bg-surface-container font-bold text-on-surface text-[10px]">6</span>
+</button>
+<button class="px-space-md py-1.5 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors">
+          Aktif Dijual <span class="ml-1 px-1.5 py-0.5 rounded-full bg-secondary-container/60 text-on-secondary-container font-bold text-[10px]">3</span>
+</button>
+<button class="px-space-md py-1.5 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors">
+          Menipis <span class="ml-1 px-1.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-bold text-[10px]">1</span>
+</button>
+<button class="px-space-md py-1.5 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors">
+          Habis Terjual <span class="ml-1 px-1.5 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-bold text-[10px]">2</span>
+</button>
+</div>
+<!-- Quick Search & Actions -->
+<div class="flex items-center gap-space-sm">
+<div class="relative flex-1 sm:w-72">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-lg">search</span>
+<input class="w-full bg-surface-container-lowest rounded-full pl-9 pr-4 py-2 font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary shadow-sm" placeholder="Cari nama pastry, roti..." type="text"/>
+</div>
+<button class="p-2 bg-surface-container-lowest rounded-full text-on-surface-variant hover:text-on-surface shadow-sm">
+<span class="material-symbols-outlined text-lg">filter_list</span>
+</button>
+</div>
+</div>
+<!-- Comprehensive Stock Inventory Table -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low/70 text-outline font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-space-md px-space-lg">Produk &amp; Konten Paket</th>
+<th class="py-space-md px-space-md">Kategori</th>
+<th class="py-space-md px-space-md">Harga Reguler</th>
+<th class="py-space-md px-space-md">Harga Rescue</th>
+<th class="py-space-md px-space-md text-center">Stok Awal</th>
+<th class="py-space-md px-space-md text-center">Terjual</th>
+<th class="py-space-md px-space-md text-center">Sisa Kuota Dapur</th>
+<th class="py-space-md px-space-md">Status</th>
+<th class="py-space-md px-space-lg text-center">Tayang</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container-low text-on-surface font-body-md text-body-md">
+<!-- Item 1: Surprise Bag -->
+<tr class="hover:bg-surface-container-low/30 transition-colors">
+<td class="py-space-md px-space-lg">
+<div class="flex items-center gap-space-md">
+<img class="w-14 h-14 rounded-xl object-cover shadow-sm shrink-0" data-alt="Artisan mystery bakery bag made of rustic brown craft paper filled with assorted flaky golden croissants and crusty rustic sourdough loaves warm ambient kitchen light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAUWjuNM34UdvXgnlit6YXtNQw4Bx-_-27l4KLeSPz0UVG0-poS0BzcEU-I1QposulB_d7wtoN31CgoGS-4WevAEEhD9IWfgMtm6-u3Z127LCuGuWmEBtd5yE_NIfXo7T54x-dUEM8uTmEXgJM1pUfMB3Ik07qUBEV7wic5ahYgnLWFSBFKDfyAsLNgHxvuOv5rzKN1nM4xqm9CtWqizvaBrp7Blxb57o54s3kpahH3"/>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate">Surprise Bread &amp; Pastry Bag (Size L)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Campuran 3-4 artisan pastry manis &amp; savory</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full font-label-sm text-label-sm bg-surface-container text-on-surface-variant font-medium">
+                  Mystery Box
+                </span>
+</td>
+<td class="py-space-md px-space-md">
+<span class="text-outline line-through font-body-sm text-body-sm">Rp 85.000</span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-primary font-bold">Rp 28.000</span>
+<span class="font-label-sm text-label-sm text-secondary font-bold">-67% OFF</span>
+</div>
+</td>
+<td class="py-space-md px-space-md text-center font-label-lg text-label-lg">10</td>
+<td class="py-space-md px-space-md text-center">
+<span class="font-label-lg text-label-lg text-secondary font-bold">7</span>
+<span class="text-outline text-body-sm font-normal"> / 10</span>
+</td>
+<td class="py-space-md px-space-md">
+<!-- Quick Inline Stepper -->
+<div class="inline-flex items-center justify-center gap-1.5 bg-surface-container px-2 py-1 rounded-full mx-auto">
+<button class="w-6 h-6 rounded-full bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition flex items-center justify-center shadow-xs">
+<span class="material-symbols-outlined text-sm font-bold">remove</span>
+</button>
+<span class="font-label-lg text-label-lg font-bold text-on-surface px-1 min-w-[20px] text-center">3</span>
+<button class="w-6 h-6 rounded-full bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition flex items-center justify-center shadow-xs">
+<span class="material-symbols-outlined text-sm font-bold">add</span>
+</button>
+</div>
+</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label-sm text-label-sm bg-secondary-container text-on-secondary-container font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                  Aktif
+                </span>
+</td>
+<td class="py-space-md px-space-lg text-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-container-lowest after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-secondary"></div>
+</label>
+</td>
+</tr>
+<!-- Item 2: Almond Croissant Duo -->
+<tr class="hover:bg-surface-container-low/30 transition-colors">
+<td class="py-space-md px-space-lg">
+<div class="flex items-center gap-space-md">
+<img class="w-14 h-14 rounded-xl object-cover shadow-sm shrink-0" data-alt="Two freshly baked golden toasted almond croissants generously covered with sliced roasted almonds and sprinkled with powdery powdered sugar on wooden bakery board" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBbcf7U9WpV6U01VmevCxrHqdmfTDq8THhjxAGgvBmrx6O-WPjUZsnWPpO9b_YiEveXCXXDDR7k_otQk_veR2UOqAOA8yu_XNotXU66HyA_fUpyUnAe9tNq0aft4sGPHsiHO0Wp6Lpjlr95pisFZBjnGFNYP7EZV9Q8UyKSxuVSbnEqb63ffD0E7fXmWMrtbE4j1H4PzWzNuCHb1erA50vqHdigdP5tapczNbKsuAOh"/>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate">Almond Croissant &amp; Danish Duo</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">1x Double baked almond, 1x berry danish</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full font-label-sm text-label-sm bg-surface-container text-on-surface-variant font-medium">
+                  Viennoiserie
+                </span>
+</td>
+<td class="py-space-md px-space-md">
+<span class="text-outline line-through font-body-sm text-body-sm">Rp 55.000</span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-primary font-bold">Rp 22.000</span>
+<span class="font-label-sm text-label-sm text-secondary font-bold">-60% OFF</span>
+</div>
+</td>
+<td class="py-space-md px-space-md text-center font-label-lg text-label-lg">5</td>
+<td class="py-space-md px-space-md text-center">
+<span class="font-label-lg text-label-lg text-secondary font-bold">4</span>
+<span class="text-outline text-body-sm font-normal"> / 5</span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="inline-flex items-center justify-center gap-1.5 bg-surface-container px-2 py-1 rounded-full mx-auto">
+<button class="w-6 h-6 rounded-full bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition flex items-center justify-center shadow-xs">
+<span class="material-symbols-outlined text-sm font-bold">remove</span>
+</button>
+<span class="font-label-lg text-label-lg font-bold text-tertiary px-1 min-w-[20px] text-center">1</span>
+<button class="w-6 h-6 rounded-full bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition flex items-center justify-center shadow-xs">
+<span class="material-symbols-outlined text-sm font-bold">add</span>
+</button>
+</div>
+</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label-sm text-label-sm bg-tertiary-fixed text-on-tertiary-fixed font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                  Sisa Sedikit
+                </span>
+</td>
+<td class="py-space-md px-space-lg text-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-container-lowest after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-secondary"></div>
+</label>
+</td>
+</tr>
+<!-- Item 3: Baguette & Ciabatta Pack -->
+<tr class="hover:bg-surface-container-low/30 transition-colors">
+<td class="py-space-md px-space-lg">
+<div class="flex items-center gap-space-md">
+<img class="w-14 h-14 rounded-xl object-cover shadow-sm shrink-0" data-alt="Traditional French crispy crust baguette and rustic Italian ciabatta loaf lightly dusted with organic flour on natural linen cloth warm bakery background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDJIjEwaX0NPsctzpkv4rei_uK5SJVWVqJV8P01y9kXX5j729PvSCd9qR1AvJG8L5Z9Py1HXs33IfeS06sN2-aEnwxzjGWRF591xudU6Ff7mDkMuREMX5J2CVDLbTg0EyEFio2j-DqheyZmeyC7oPCygdogwdGvYfo1_gbjGKkZ-c_LvsHLUc2KU7sLrHtiuGzhyPLtXZPXNVLcQEOkZRSYjsNaFRK4HXdxWmnFLCzU"/>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate">Baguette Tradisi &amp; Ciabatta Pack</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Roti meja ragi alami fermentasi 24 jam</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full font-label-sm text-label-sm bg-surface-container text-on-surface-variant font-medium">
+                  Roti
+                </span>
+</td>
+<td class="py-space-md px-space-md">
+<span class="text-outline line-through font-body-sm text-body-sm">Rp 45.000</span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-primary font-bold">Rp 18.000</span>
+<span class="font-label-sm text-label-sm text-secondary font-bold">-60% OFF</span>
+</div>
+</td>
+<td class="py-space-md px-space-md text-center font-label-lg text-label-lg">8</td>
+<td class="py-space-md px-space-md text-center">
+<span class="font-label-lg text-label-lg text-secondary font-bold">5</span>
+<span class="text-outline text-body-sm font-normal"> / 8</span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="inline-flex items-center justify-center gap-1.5 bg-surface-container px-2 py-1 rounded-full mx-auto">
+<button class="w-6 h-6 rounded-full bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition flex items-center justify-center shadow-xs">
+<span class="material-symbols-outlined text-sm font-bold">remove</span>
+</button>
+<span class="font-label-lg text-label-lg font-bold text-on-surface px-1 min-w-[20px] text-center">3</span>
+<button class="w-6 h-6 rounded-full bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition flex items-center justify-center shadow-xs">
+<span class="material-symbols-outlined text-sm font-bold">add</span>
+</button>
+</div>
+</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label-sm text-label-sm bg-secondary-container text-on-secondary-container font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                  Aktif
+                </span>
+</td>
+<td class="py-space-md px-space-lg text-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-container-lowest after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-secondary"></div>
+</label>
+</td>
+</tr>
+<!-- Item 4: Wholewheat Sourdough (Habis) -->
+<tr class="hover:bg-surface-container-low/30 transition-colors opacity-75">
+<td class="py-space-md px-space-lg">
+<div class="flex items-center gap-space-md">
+<img class="w-14 h-14 rounded-xl object-cover shadow-sm shrink-0 grayscale-[20%]" data-alt="Crusty wholewheat sourdough bread loaf sliced showing open honeycomb crumb airy texture warm artisan bakery kitchen counter natural organic mood" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDGdhQf_7AVpVon7IQEIQHDaQBIwefok8GKYa8QiPnrUsg75SWOAaS2QDCZyv_Sc_jtB2ZoUnkCKGnqXBrM1k6ZlLPoQ04EliQj6QJ0KDW0JDeF-DH9ECRgShZtTd86ckPZjOSvaBPTom4VDLwXLwMfqszTM1NIMUDQcPTD0QuiiRxosT797T2OLhN0Rz3H02o1iDYWuUxqGmMsOdETgCAOlDGLZEOXkXKwcV1bcxFb"/>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate line-through decoration-outline">Wholewheat Sourdough Loaf (500g)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Tepung gandum utuh organik &amp; garam laut</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full font-label-sm text-label-sm bg-surface-container text-on-surface-variant font-medium">
+                  Roti
+                </span>
+</td>
+<td class="py-space-md px-space-md">
+<span class="text-outline line-through font-body-sm text-body-sm">Rp 60.000</span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-outline font-bold">Rp 25.000</span>
+<span class="font-label-sm text-label-sm text-outline font-bold">-58% OFF</span>
+</div>
+</td>
+<td class="py-space-md px-space-md text-center font-label-lg text-label-lg text-outline">6</td>
+<td class="py-space-md px-space-md text-center">
+<span class="font-label-lg text-label-lg text-on-surface font-bold">6</span>
+<span class="text-outline text-body-sm font-normal"> / 6</span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="inline-flex items-center justify-center gap-1.5 bg-surface-container px-2 py-1 rounded-full mx-auto">
+<button class="w-6 h-6 rounded-full bg-surface-container-lowest text-outline flex items-center justify-center cursor-not-allowed">
+<span class="material-symbols-outlined text-sm">remove</span>
+</button>
+<span class="font-label-lg text-label-lg font-bold text-outline px-1 min-w-[20px] text-center">0</span>
+<button class="w-6 h-6 rounded-full bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition flex items-center justify-center shadow-xs">
+<span class="material-symbols-outlined text-sm font-bold">add</span>
+</button>
+</div>
+</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label-sm text-label-sm bg-surface-container-highest text-on-surface-variant font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+                  Habis
+                </span>
+</td>
+<td class="py-space-md px-space-lg text-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-container-lowest after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-secondary"></div>
+</label>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Quick Kitchen Note Footer -->
+<div class="px-space-lg py-space-md bg-surface-container-low/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-sm text-outline font-body-sm text-body-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-base">info</span>
+<span>Perubahan kuota langsung disinkronkan secara real-time ke aplikasi pembeli Sisarasa.</span>
+</div>
+<div class="flex items-center gap-4 text-on-surface-variant font-label-sm text-label-sm">
+<span>Menampilkan 4 dari 6 paket</span>
+<a class="text-primary font-bold hover:underline" href="#">Lihat Arsip Kemarin →</a>
+</div>
+</div>
+</div>
+<!-- Bottom Sticky Batch Actions Bar -->
+<div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-md flex flex-col md:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-full bg-secondary-container/60 text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-xl">check_circle</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface">Seluruh perubahan kuota dapur siap diterapkan</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Terakhir disimpan otomatis pada 15:18 WIB</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm w-full md:w-auto justify-end">
+<button class="inline-flex items-center gap-space-xs px-space-lg py-2.5 bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors rounded-full font-label-lg text-label-lg" id="btnCetakLabel">
+<span class="material-symbols-outlined text-lg">print</span>
+<span>Cetak Label Kantong Kertas</span>
+</button>
+<button class="inline-flex items-center gap-space-xs px-space-xl py-2.5 bg-primary-container text-on-primary-container hover:bg-primary transition-all rounded-full font-label-lg text-label-lg shadow-sm" id="btnSimpanStok">
+<span class="material-symbols-outlined text-lg">save</span>
+<span>Simpan Perubahan Stok</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Simple toast feedback for batch actions
+  const btnSimpan = document.getElementById('btnSimpanStok');
+  if (btnSimpan) {
+    btnSimpan.addEventListener('click', function() {
+      const originalText = this.innerHTML;
+      this.innerHTML = '<span class="material-symbols-outlined text-lg animate-spin">refresh</span><span>Menyimpan...</span>';
+      setTimeout(() => {
+        this.innerHTML = '<span class="material-symbols-outlined text-lg">done</span><span>Tersimpan!</span>';
+        setTimeout(() => {
+          this.innerHTML = originalText;
+        }, 1800);
+      }, 700);
+    });
+  }
+
+  const btnCetak = document.getElementById('btnCetakLabel');
+  if (btnCetak) {
+    btnCetak.addEventListener('click', function() {
+      alert('Menyiapkan 7 antrean label thermal surplus untuk kemasan kantong kertas Sisarasa.');
+    });
+  }
+</script></main></div></body></html>

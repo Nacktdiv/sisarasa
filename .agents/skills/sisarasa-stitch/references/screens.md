@@ -44,3 +44,10 @@
 | Logo Resmi Aplikasi (Sumber Utama) | File root repo | `sisarasa.png` (2048×2048) -> `backend/public/images/sisarasa-logo.png` & `frontend/assets/images/` |
 | Sisarasa Logo Refined | `539a149f326546dca670886918b9b548` | `projects/13011924737019683193/screens/539a149f326546dca670886918b9b548/fileEntries/screenshot` |
 | sisarasa.png (Stitch Upload) | `13300467073356305613` | `projects/13011924737019683193/files/13300467073356307902` |
+
+
+### Snapshot Tambahan Fase 8–9
+
+| Nama Layar | Device | Screen ID | Snapshot Lokal |
+| :--- | :--- | :--- | :--- |
+| Lacak Pesan Antar Live | Mobile | `a04a708e96084267ab9ad871bf75165d` | `.agents/skills/sisarasa-stitch/references/snapshots/mobile-lacak-antar.{html,png}` |
