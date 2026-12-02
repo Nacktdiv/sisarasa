@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import PortalLayout from '@/Layouts/PortalLayout';
 import { formatRupiah, getClaimStatusBadge } from '@/lib/format';
-import type { QualityClaimRow } from '@/types/portal';
+import type { InteractionRow, QualityClaimRow } from '@/types/portal';
 
 interface AnalyticsAndClaimsProps {
     metrics: {
@@ -18,6 +18,8 @@ interface AnalyticsAndClaimsProps {
         totalStockAvailable: number;
         totalOrders: number;
         pickedUpOrders: number;
+        totalBuyers?: number;
+        totalDrivers?: number;
         totalRevenue: number;
         totalCo2SavedKg: number;
         totalMoneySaved: number;
@@ -28,12 +30,14 @@ interface AnalyticsAndClaimsProps {
         non_halal: number;
     };
     claims: QualityClaimRow[];
+    interactions?: InteractionRow[];
 }
 
 export default function AnalyticsAndClaims({
     metrics,
     halalBreakdown,
     claims,
+    interactions = [],
 }: AnalyticsAndClaimsProps) {
 
     const totalHalalClassified = Math.max(
@@ -267,6 +271,75 @@ export default function AnalyticsAndClaims({
                         </ul>
                     )}
                 </div>
+            </section>
+
+            {/* Read-Only Monitoring of Buyer <-> Merchant <-> Driver Interactions */}
+            <section className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 className="text-base font-bold text-on-surface">
+                            Pantauan Interaksi Pembeli, Driver &amp; Mitra (Read-Only)
+                        </h2>
+                        <p className="text-xs text-on-surface-variant">
+                            Rekam jejak transaksi dan pengantaran aktif tanpa tombol intervensi operasional Admin.
+                        </p>
+                    </div>
+                    <span className="rounded-full bg-surface-container px-3 py-1 text-xs font-bold text-on-surface">
+                        {interactions.length} Transaksi Terbaru
+                    </span>
+                </div>
+
+                {interactions.length === 0 ? (
+                    <p className="mt-4 text-sm text-on-surface-variant">
+                        Belum ada interaksi pesanan yang tercatat.
+                    </p>
+                ) : (
+                    <div className="mt-4 overflow-x-auto">
+                        <table className="w-full text-left text-xs">
+                            <thead>
+                                <tr className="border-b border-outline-variant bg-surface-container-low text-muted">
+                                    <th className="px-3 py-2.5 font-semibold">Token</th>
+                                    <th className="px-3 py-2.5 font-semibold">Pembeli</th>
+                                    <th className="px-3 py-2.5 font-semibold">Mitra &amp; Paket</th>
+                                    <th className="px-3 py-2.5 font-semibold">Driver</th>
+                                    <th className="px-3 py-2.5 font-semibold">Status</th>
+                                    <th className="px-3 py-2.5 text-right font-semibold">Nilai</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-outline-variant/60">
+                                {interactions.map((row) => (
+                                    <tr key={row.id}>
+                                        <td className="px-3 py-2.5 font-mono font-bold text-primary">
+                                            {row.qr_token}
+                                        </td>
+                                        <td className="px-3 py-2.5 font-semibold text-on-surface">
+                                            {row.buyer_name}
+                                        </td>
+                                        <td className="px-3 py-2.5">
+                                            <p className="font-semibold text-on-surface">
+                                                {row.store_name}
+                                            </p>
+                                            <p className="text-on-surface-variant">{row.box_title}</p>
+                                        </td>
+                                        <td className="px-3 py-2.5 text-on-surface-variant">
+                                            {row.fulfillment_type === 'delivery'
+                                                ? row.driver_name ?? 'Menunggu Driver'
+                                                : 'Self Pick-Up'}
+                                        </td>
+                                        <td className="px-3 py-2.5">
+                                            <span className="rounded-full bg-surface-container-high px-2.5 py-0.5 font-semibold text-on-surface">
+                                                {row.lifecycle_status}
+                                            </span>
+                                        </td>
+                                        <td className="px-3 py-2.5 text-right font-bold text-on-surface">
+                                            {formatRupiah(row.total_paid)}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
             </section>
         </PortalLayout>
     );

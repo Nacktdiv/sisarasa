@@ -7,6 +7,7 @@ import {
     Leaf,
     LogOut,
     Menu,
+    MessageSquare,
     Package,
     ShieldCheck,
     X,
@@ -41,16 +42,28 @@ const NAV_ITEMS = [
         icon: ShieldCheck,
     },
     {
+        href: '/laporan-mitra',
+        label: 'Bantuan & Laporan',
+        group: 'mitra',
+        icon: MessageSquare,
+    },
+    {
         href: '/kemitraan',
-        label: 'Verifikasi Mitra & Halal',
+        label: 'Verifikasi Pendaftaran',
         group: 'admin',
         icon: ShieldCheck,
     },
     {
         href: '/analitik',
-        label: 'Analitik & Klaim',
+        label: 'Pantau Interaksi',
         group: 'admin',
         icon: BarChart3,
+    },
+    {
+        href: '/laporan',
+        label: 'Feedback & Laporan',
+        group: 'admin',
+        icon: MessageSquare,
     },
 ] as const;
 
@@ -101,12 +114,12 @@ export default function PortalLayout({
                     <div className="min-w-0">
                         <p className="text-base font-bold tracking-tight text-primary">SisaRasa</p>
                         <p className="truncate text-xs font-medium text-on-surface-variant">
-                            Portal Mitra &amp; Admin
+                            {isAdmin ? 'Portal Pengawas Admin' : 'Portal Mitra UMKM'}
                         </p>
                     </div>
                 </div>
 
-                {typeof merchantActive === 'boolean' && (
+                {!isAdmin && typeof merchantActive === 'boolean' && (
                     <div className="px-4 pt-4">
                         <div className="flex items-center justify-between rounded-xl border border-outline-variant/60 bg-surface-container px-3 py-2.5">
                             <div className="flex items-center gap-2">
@@ -133,35 +146,37 @@ export default function PortalLayout({
                     </div>
                 )}
 
-                <div className="px-4 pt-5">
-                    <p className="px-2 pb-2 text-xs font-semibold text-muted">Operasional Mitra</p>
-                    <nav aria-label="Navigasi Portal Mitra" className="space-y-1">
-                        {NAV_ITEMS.filter((item) => item.group === 'mitra').map((item) => {
-                            const Icon = item.icon;
-                            const active = currentPath === item.href;
-                            return (
-                                <Link
-                                    key={item.href}
-                                    href={item.href}
-                                    onClick={onNavigate}
-                                    aria-current={active ? 'page' : undefined}
-                                    className={`flex min-h-[44px] items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
-                                        active
-                                            ? 'bg-primary-container text-on-primary'
-                                            : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
-                                    }`}
-                                >
-                                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                    <span>{item.label}</span>
-                                </Link>
-                            );
-                        })}
-                    </nav>
-                </div>
+                {!isAdmin && (
+                    <div className="px-4 pt-5">
+                        <p className="px-2 pb-2 text-xs font-semibold text-muted">Operasional Mitra</p>
+                        <nav aria-label="Navigasi Portal Mitra" className="space-y-1">
+                            {NAV_ITEMS.filter((item) => item.group === 'mitra').map((item) => {
+                                const Icon = item.icon;
+                                const active = currentPath === item.href;
+                                return (
+                                    <Link
+                                        key={item.href}
+                                        href={item.href}
+                                        onClick={onNavigate}
+                                        aria-current={active ? 'page' : undefined}
+                                        className={`flex min-h-[44px] items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
+                                            active
+                                                ? 'bg-primary-container text-on-primary'
+                                                : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
+                                        }`}
+                                    >
+                                        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                        <span>{item.label}</span>
+                                    </Link>
+                                );
+                            })}
+                        </nav>
+                    </div>
+                )}
 
                 {isAdmin && (
                     <div className="px-4 pt-5">
-                        <p className="px-2 pb-2 text-xs font-semibold text-muted">Super Admin</p>
+                        <p className="px-2 pb-2 text-xs font-semibold text-muted">Pengawasan Admin</p>
                         <nav aria-label="Navigasi Super Admin" className="space-y-1">
                             {NAV_ITEMS.filter((item) => item.group === 'admin').map((item) => {
                                 const Icon = item.icon;

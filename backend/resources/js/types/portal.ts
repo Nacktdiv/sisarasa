@@ -145,3 +145,52 @@ export interface QualityClaimRow {
     claim_status: ClaimStatus;
     created_at: string | null;
 }
+
+export type FeedbackCategory = 'bug' | 'complaint' | 'suggestion' | 'fraud_report' | 'other';
+export type FeedbackStatus = 'open' | 'in_review' | 'resolved' | 'dismissed';
+
+export interface FeedbackReportRow {
+    id: number;
+    reporter_name?: string;
+    reporter_email?: string | null;
+    reporter_phone?: string | null;
+    reporter_role: 'buyer' | 'driver' | 'merchant';
+    category: FeedbackCategory;
+    subject: string;
+    message: string;
+    order_id?: number | null;
+    order_qr_token?: string | null;
+    status: FeedbackStatus;
+    admin_note: string | null;
+    resolved_at: string | null;
+    created_at: string | null;
+}
+
+export interface InteractionRow {
+    id: number;
+    qr_token: string;
+    buyer_name: string;
+    driver_name: string | null;
+    store_name: string;
+    box_title: string;
+    fulfillment_type: 'pickup' | 'delivery';
+    lifecycle_status: string;
+    total_paid: number;
+    created_at: string | null;
+}
+
+export interface RegisteredAccountRow {
+    id: number;
+    name: string;
+    email: string | null;
+    phone: string | null;
+    role: 'buyer' | 'driver' | 'merchant';
+    created_at: string | null;
+}
+
+export interface RegisteredAccountsSummary {
+    buyers_count: number;
+    drivers_count: number;
+    merchants_count: number;
+    accounts: RegisteredAccountRow[];
+}

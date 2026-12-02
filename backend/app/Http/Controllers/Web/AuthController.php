@@ -24,7 +24,7 @@ class AuthController extends Controller
         $user = $request->user();
         if ($user) {
             if (in_array($user->role, self::ALLOWED_ROLES, true)) {
-                return redirect()->route('dashboard');
+                return redirect()->route($this->portalHomeRoute($user->role));
             }
 
             $this->terminateSession($request);
@@ -67,7 +67,12 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard'));
+        return redirect()->intended(route($this->portalHomeRoute($user->role)));
+    }
+
+    private function portalHomeRoute(string $role): string
+    {
+        return $role === 'admin' ? 'merchants.index' : 'dashboard';
     }
 
     public function logout(Request $request): RedirectResponse

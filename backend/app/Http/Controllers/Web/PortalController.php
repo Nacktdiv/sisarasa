@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\FeedbackReport;
 use App\Models\Merchant;
 use App\Models\Order;
 use App\Models\QualityClaim;
@@ -16,6 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -439,8 +441,28 @@ class PortalController extends Controller
                 'owner_email' => $merchant->owner?->email,
             ]);
 
+        $recentUsers = User::query()
+            ->whereIn('role', ['buyer', 'driver', 'merchant'])
+            ->latest('id')
+            ->limit(20)
+            ->get(['id', 'name', 'email', 'phone', 'role', 'created_at'])
+            ->map(fn (User $account) => [
+                'id' => $account->id,
+                'name' => $account->name,
+                'email' => $account->email,
+                'phone' => $account->phone,
+                'role' => $account->role,
+                'created_at' => $account->created_at?->toIso8601String(),
+            ]);
+
         return Inertia::render('MerchantVerification', [
             'merchants' => $merchants,
+            'registeredAccounts' => [
+                'buyers_count' => User::where('role', 'buyer')->count(),
+                'drivers_count' => User::where('role', 'driver')->count(),
+                'merchants_count' => Merchant::count(),
+                'accounts' => $recentUsers,
+            ],
         ]);
     }
 
@@ -505,6 +527,29 @@ class PortalController extends Controller
                 'created_at' => $claim->created_at?->toIso8601String(),
             ]);
 
+        $interactions = Order::query()
+            ->with([
+                'buyer:id,name',
+                'driver:id,name',
+                'surpriseBox:id,merchant_id,title',
+                'surpriseBox.merchant:id,store_name',
+            ])
+            ->latest('id')
+            ->limit(25)
+            ->get()
+            ->map(fn (Order $order) => [
+                'id' => $order->id,
+                'qr_token' => $order->qr_token,
+                'buyer_name' => $order->buyer?->name ?? 'Pembeli',
+                'driver_name' => $order->driver?->name,
+                'store_name' => $order->surpriseBox?->merchant?->store_name ?? 'Mitra',
+                'box_title' => $order->surpriseBox?->title ?? 'Surprise Box',
+                'fulfillment_type' => $order->fulfillment_type ?? 'pickup',
+                'lifecycle_status' => $order->lifecycleStatus(),
+                'total_paid' => (float) $order->total_paid,
+                'created_at' => $order->created_at?->toIso8601String(),
+            ]);
+
         return Inertia::render('AnalyticsAndClaims', [
             'metrics' => [
                 'totalMerchants' => Merchant::count(),
@@ -513,6 +558,8 @@ class PortalController extends Controller
                 'totalStockAvailable' => (int) SurpriseBox::where('is_active', true)->sum('stock_available'),
                 'totalOrders' => Order::count(),
                 'pickedUpOrders' => Order::where('order_status', 'picked_up')->count(),
+                'totalBuyers' => User::where('role', 'buyer')->count(),
+                'totalDrivers' => User::where('role', 'driver')->count(),
                 'totalRevenue' => (float) Order::where('payment_status', 'paid')->sum('total_paid'),
                 'totalCo2SavedKg' => (float) User::sum('total_co2_saved'),
                 'totalMoneySaved' => (float) User::sum('total_money_saved'),
@@ -523,7 +570,113 @@ class PortalController extends Controller
                 'non_halal' => Merchant::where('halal_status', 'non_halal')->count(),
             ],
             'claims' => $claims,
+            'interactions' => $interactions,
         ]);
+    }
+
+    public function adminFeedbackIndex(): Response
+    {
+        $reports = FeedbackReport::query()
+            ->with([
+                'reporter:id,name,email,phone,role',
+                'order:id,qr_token',
+            ])
+            ->latest('id')
+            ->limit(100)
+            ->get()
+            ->map(fn (FeedbackReport $report) => [
+                'id' => $report->id,
+                'reporter_name' => $report->reporter?->name ?? 'Pengguna',
+                'reporter_email' => $report->reporter?->email,
+                'reporter_phone' => $report->reporter?->phone,
+                'reporter_role' => $report->reporter_role,
+                'category' => $report->category,
+                'subject' => $report->subject,
+                'message' => $report->message,
+                'order_id' => $report->order_id,
+                'order_qr_token' => $report->order?->qr_token,
+                'status' => $report->status,
+                'admin_note' => $report->admin_note,
+                'resolved_at' => $report->resolved_at?->toIso8601String(),
+                'created_at' => $report->created_at?->toIso8601String(),
+            ]);
+
+        return Inertia::render('AdminFeedback', [
+            'reports' => $reports,
+        ]);
+    }
+
+    public function updateFeedbackReport(Request $request, FeedbackReport $report): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', Rule::in(FeedbackReport::VALID_STATUSES)],
+            'admin_note' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        /** @var User $admin */
+        $admin = $request->user();
+        $isTerminal = in_array($validated['status'], ['resolved', 'dismissed'], true);
+
+        $report->update([
+            'status' => $validated['status'],
+            'admin_note' => isset($validated['admin_note']) && trim($validated['admin_note']) !== ''
+                ? trim($validated['admin_note'])
+                : null,
+            'resolved_by' => $isTerminal ? $admin->id : null,
+            'resolved_at' => $isTerminal ? now() : null,
+        ]);
+
+        return back()->with('success', "Laporan #{$report->id} berhasil diperbarui.");
+    }
+
+    public function merchantFeedbackIndex(Request $request): Response
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $reports = FeedbackReport::query()
+            ->where('user_id', $user->id)
+            ->latest('id')
+            ->limit(30)
+            ->get()
+            ->map(fn (FeedbackReport $report) => [
+                'id' => $report->id,
+                'reporter_role' => $report->reporter_role,
+                'category' => $report->category,
+                'subject' => $report->subject,
+                'message' => $report->message,
+                'status' => $report->status,
+                'admin_note' => $report->admin_note,
+                'resolved_at' => $report->resolved_at?->toIso8601String(),
+                'created_at' => $report->created_at?->toIso8601String(),
+            ]);
+
+        return Inertia::render('MerchantFeedback', [
+            'reports' => $reports,
+        ]);
+    }
+
+    public function storeMerchantFeedback(Request $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'category' => ['required', Rule::in(FeedbackReport::VALID_CATEGORIES)],
+            'subject' => ['required', 'string', 'min:4', 'max:140'],
+            'message' => ['required', 'string', 'min:10', 'max:2000'],
+        ]);
+
+        FeedbackReport::create([
+            'user_id' => $user->id,
+            'reporter_role' => 'merchant',
+            'category' => $validated['category'],
+            'subject' => trim($validated['subject']),
+            'message' => trim($validated['message']),
+            'status' => 'open',
+        ]);
+
+        return back()->with('success', 'Laporan & masukan Anda telah dikirim ke tim Admin SisaRasa.');
     }
 
     public function updateClaim(Request $request, QualityClaim $claim): RedirectResponse

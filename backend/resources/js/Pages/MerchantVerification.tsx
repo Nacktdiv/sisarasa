@@ -10,13 +10,17 @@ import {
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import PortalLayout from '@/Layouts/PortalLayout';
 import { formatPickupWindow, getHalalBadge } from '@/lib/format';
-import type { HalalStatus, MerchantRow } from '@/types/portal';
+import type { HalalStatus, MerchantRow, RegisteredAccountsSummary } from '@/types/portal';
 
 interface MerchantVerificationProps {
     merchants: MerchantRow[];
+    registeredAccounts?: RegisteredAccountsSummary;
 }
 
-export default function MerchantVerification({ merchants }: MerchantVerificationProps) {
+export default function MerchantVerification({
+    merchants,
+    registeredAccounts,
+}: MerchantVerificationProps) {
     const [searchQuery, setSearchQuery] = useState('');
     const [halalFilter, setHalalFilter] = useState<'all' | HalalStatus>('all');
     const [editingMerchant, setEditingMerchant] = useState<MerchantRow | null>(null);
@@ -130,6 +134,63 @@ export default function MerchantVerification({ merchants }: MerchantVerification
                     </div>
                 </div>
             </section>
+
+            {registeredAccounts && (
+                <section className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 className="text-base font-bold text-on-surface">
+                                Pantauan Pendaftaran Akun Platform
+                            </h2>
+                            <p className="text-xs text-on-surface-variant">
+                                Ringkasan registrasi Pembeli, Driver pengantar, dan Mitra UMKM terdaftar.
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap gap-2 text-xs font-bold">
+                            <span className="rounded-full bg-surface-container px-3 py-1 text-on-surface">
+                                Pembeli: {registeredAccounts.buyers_count}
+                            </span>
+                            <span className="rounded-full bg-surface-container px-3 py-1 text-on-surface">
+                                Driver: {registeredAccounts.drivers_count}
+                            </span>
+                            <span className="rounded-full bg-secondary-container px-3 py-1 text-on-secondary-container">
+                                Mitra: {registeredAccounts.merchants_count}
+                            </span>
+                        </div>
+                    </div>
+
+                    {registeredAccounts.accounts.length > 0 && (
+                        <div className="mt-4 overflow-x-auto">
+                            <table className="w-full text-left text-xs">
+                                <thead>
+                                    <tr className="border-b border-outline-variant bg-surface-container-low text-muted">
+                                        <th className="px-3 py-2 font-semibold">Nama</th>
+                                        <th className="px-3 py-2 font-semibold">Peran</th>
+                                        <th className="px-3 py-2 font-semibold">Email / Telepon</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-outline-variant/60">
+                                    {registeredAccounts.accounts.slice(0, 8).map((account) => (
+                                        <tr key={account.id}>
+                                            <td className="px-3 py-2 font-semibold text-on-surface">
+                                                {account.name}
+                                            </td>
+                                            <td className="px-3 py-2">
+                                                <span className="rounded-full bg-surface-container-high px-2 py-0.5 font-semibold text-on-surface-variant">
+                                                    {account.role}
+                                                </span>
+                                            </td>
+                                            <td className="px-3 py-2 text-on-surface-variant">
+                                                {account.email ?? account.phone ?? '-'}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </section>
+            )}
 
             {/* Filter Controls */}
             <section className="flex flex-col justify-between gap-3 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 sm:flex-row sm:items-center">
