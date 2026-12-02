@@ -4,6 +4,20 @@ Semua perubahan signifikan pada project **SisaRasa** dicatat di file ini berdasa
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-02
+
+### Added
+- **Logo Brand `sisarasa.png` (Fase 5)**: Turunan aset logo resmi SisaRasa dari root `sisarasa.png` di seluruh portal web Laravel (`favicon`, header/sidebar Sidebar, halaman Login) dan aplikasi mobile Expo (`icon`, `splash-icon`, `android-icon-foreground`, header Beranda & Login).
+- **Gemma 4 26B Vision Parser (Fase 5)**: `GemmaVisionClient` memakai model `gemma-4-26b-a4b-it` tanpa parameter JSON mode (`responseMimeType`/`responseSchema`), instruksi delimiter ketat `<SISARASA_OUTPUT>`, dan manual 5-stage parser + fallback key-value.
+- **Verifikasi Foto Sampel Penjual & Slider Harga AI (Fase 6)**: Endpoint `POST /api/v1/merchant/boxes/analyze-sample` & portal `POST /stok/analyze-sample` dengan `BoxSampleVerificationService`, klasifikasi `edible` (Layak Makan) vs `inedible_compost_feed` (Tidak Layak Makan untuk pakan ternak/kompos konsumen), rentang harga wajar (`ai_price_min`..`ai_price_max`), dan slider penentu harga penjual di `/stok`.
+- **Fulfillment Delivery, Ongkir, Role Driver & Live Tracking API (Fase 7)**: Pilihan `pickup` vs `delivery`, kalkulasi jarak & ongkir di `Geo::deliveryQuote`, akun `driver` (`driver@sisarasa.id`), `DeliveryService`, `DriverOrderController`, serta endpoint `GET /api/v1/boxes/{box}/delivery-quote`, `GET /api/v1/orders/{order}/tracking`, dan `/api/v1/driver/orders/*`.
+- **Peta Leaflet.js 3D & Workspace Kurir (Fase 8)**: Komponen `<LeafletMap />` (WebView Expo + web iframe) & `<DeliveryMap />` portal web menggunakan `Leaflet.js` OpenStreetMap + ikon 3D open-source MIT (FluentUI Emoji 3D lokal), pelacakan kurir live (polling 4 detik), status kondisi makanan, serta tab kerja khusus kurir `(driver)`.
+- **Penyelarasan UI/UX Stitch Warm Artisan & Halaman Konfirmasi Pesanan (Fase 9)**: Tipografi `Plus Jakarta Sans`, penyelarasan tab & layar Beranda, Detail Outlet, Checkout, serta Tiket QR/PIN `#FFF1EA` pada mobile, plus halaman portal `/pesanan` (`OrderConfirmation.tsx`) untuk verifikasi QR/PIN outlet dan pemantauan kurir aktif.
+
+### Changed
+- **QualityClaimService & Portal Validation**: Delegasi panggilan visi AI ke `GemmaVisionClient` serta penegakan rentang harga slider `[ai_price_min, ai_price_max]` saat penjual menyimpan Surprise Box di portal.
+- **Database Migrations & Seeders**: Penambahan kolom kualitas/slider pada `surprise_boxes` dan dukungan role `driver` serta pelacakan pengiriman pada `users` & `orders` (kompatibel PostgreSQL 16 + SQLite `:memory:`).
+
 ## [0.2.0] - 2026-12-02
 
 ### Added

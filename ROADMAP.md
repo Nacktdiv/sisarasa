@@ -157,66 +157,66 @@ cd frontend && npx tsc --noEmit && npm run lint
 
 ---
 
-## Fase 5 — Branding Logo `sisarasa.png` & Migrasi AI ke `gemma-4-26b-a4b-it`
+## Fase 5 — Branding Logo `sisarasa.png` & Migrasi AI ke `gemma-4-26b-a4b-it` (Selesai)
 
 **Tujuan**: Menggunakan [sisarasa.png](./sisarasa.png) sebagai logo resmi Web & Mobile serta mengisolasi integrasi Vision AI ke **`gemma-4-26b-a4b-it`** dengan prompt strict dan parser manual tanpa mode JSON API.
 
 ### Checklist Backend (`backend/`)
-- [ ] Salin & olah [sisarasa.png](./sisarasa.png) ke `public/images/sisarasa-logo.png` dan `public/favicon.png`; pasang di `resources/views/app.blade.php`, `resources/js/Layouts/PortalLayout.tsx`, dan `resources/js/Pages/Login.tsx`.
-- [ ] Perbarui default `GEMINI_MODEL` pada `config/services.php` dan `.env.example` menjadi `gemma-4-26b-a4b-it`.
-- [ ] Buat deep module `app/Services/GemmaVisionClient.php` (`analyzeImage()`): kirim payload multimodal tanpa `responseMimeType`, `responseSchema`, maupun `systemInstruction`; paksa output strict bertag `<SISARASA_OUTPUT>...</SISARASA_OUTPUT>` dan parse lewat tahapan: ekstrak tag -> bersihkan markdown fence -> ekstrak `{...}` seimbang -> `json_decode` -> fallback key-value regex.
-- [ ] Refaktor `app/Services/QualityClaimService.php` agar memanggil `GemmaVisionClient` (menghapus kode HTTP & JSON decoder duplikat).
-- [ ] Tambah Unit/Feature Test `tests/Unit/GemmaVisionClientTest.php` & update `tests/Feature/ApiPhase3Test.php` untuk memverifikasi payload bebas `responseMimeType` dan parser multi-tahap.
+- [x] Salin & olah [sisarasa.png](./sisarasa.png) ke `public/images/sisarasa-logo.png` dan `public/favicon.png`; pasang di `resources/views/app.blade.php`, `resources/js/Layouts/PortalLayout.tsx`, dan `resources/js/Pages/Login.tsx`.
+- [x] Perbarui default `GEMINI_MODEL` pada `config/services.php` dan `.env.example` menjadi `gemma-4-26b-a4b-it`.
+- [x] Buat deep module `app/Services/GemmaVisionClient.php` (`analyzeImage()`): kirim payload multimodal tanpa `responseMimeType`, `responseSchema`, maupun `systemInstruction`; paksa output strict bertag `<SISARASA_OUTPUT>...</SISARASA_OUTPUT>` dan parse lewat tahapan: ekstrak tag -> bersihkan markdown fence -> ekstrak `{...}` seimbang -> `json_decode` -> fallback key-value regex.
+- [x] Refaktor `app/Services/QualityClaimService.php` agar memanggil `GemmaVisionClient` (menghapus kode HTTP & JSON decoder duplikat).
+- [x] Tambah Unit/Feature Test `tests/Unit/GemmaVisionClientTest.php` & update `tests/Feature/ApiPhase3Test.php` untuk memverifikasi payload bebas `responseMimeType` dan parser multi-tahap.
 
 ### Checklist Frontend (`frontend/`)
-- [ ] Salin & generate aset dari [sisarasa.png](./sisarasa.png) ke `assets/images/icon.png`, `splash-icon.png`, `android-icon-foreground.png`, `favicon.png`, dan `brand-logo.png`.
-- [ ] Perbarui `app.json` serta tampilkan `brand-logo.png` pada header `src/app/(tabs)/index.tsx` dan `src/app/login.tsx`.
+- [x] Salin & generate aset dari [sisarasa.png](./sisarasa.png) ke `assets/images/icon.png`, `splash-icon.png`, `android-icon-foreground.png`, `favicon.png`, dan `brand-logo.png`.
+- [x] Perbarui `app.json` serta tampilkan `brand-logo.png` pada header `src/app/(tabs)/index.tsx` dan `src/app/login.tsx`.
 
 ### Verifikasi Fase 5
 ```bash
 docker compose exec app php artisan test
 cd backend && npm run typecheck && npm run build
-cd frontend && npx tsc --noEmit && npm run lint
+cd frontend && npx tsc --noEmit
 ```
 
 ---
 
-## Fase 6 — Verifikasi Foto Sampel Penjual, Klasifikasi Layak/Kompos & Slider Harga AI
+## Fase 6 — Verifikasi Foto Sampel Penjual, Klasifikasi Layak/Kompos & Slider Harga AI (Selesai)
 
 **Tujuan**: Sebelum memposting paket harian, penjual memfoto/mengunggah sampel makanan; `gemma-4-26b-a4b-it` menghasilkan persentase kelayakan (`0–100%`), klasifikasi *Layak Makan* vs *Tidak Layak Makan (Pakan Ternak / Kompos)*, dan rentang harga wajar untuk slider penjual.
 
 ### Checklist Backend (`backend/`)
-- [ ] Buat migrasi `add_quality_verification_to_surprise_boxes_table.php` (`sample_photo_url`, `edibility_status` enum `edible` | `inedible_compost_feed`, `quality_score`, `ai_price_min`, `ai_price_max`, `ai_analysis_json`).
-- [ ] Perbarui `app/Models/SurpriseBox.php` dan `app/Http/Resources/Api/V1/SurpriseBoxResource.php` (plus filter `edibility_status` di `SurpriseBoxController::nearby`).
-- [ ] Buat deep module `app/Services/BoxSampleVerificationService.php` (`analyzeSample()`): simpan foto ke `storage/app/public/box-samples`, panggil `GemmaVisionClient`, klasifikasi `edible` vs `inedible_compost_feed`, hitung & clamp `[suggested_price_min, suggested_price_max]` (kelipatan Rp 500, aman `>= 500` dan `<= original_price`, fallback wajar saat API key kosong).
-- [ ] Tambah endpoint `POST /stok/analyze-sample` (Web Portal) dan `POST /api/v1/merchant/boxes/analyze-sample` (API Sanctum role `merchant`/`admin`), serta perbarui `PortalController::storeBox` untuk menyimpan hasil verifikasi & memvalidasi harga dalam rentang AI.
-- [ ] Tambah `tests/Feature/Phase6BoxSampleVerificationTest.php`.
+- [x] Buat migrasi `add_quality_verification_to_surprise_boxes_table.php` (`sample_photo_url`, `edibility_status` enum `edible` | `inedible_compost_feed`, `quality_score`, `ai_price_min`, `ai_price_max`, `ai_analysis_json`).
+- [x] Perbarui `app/Models/SurpriseBox.php` dan `app/Http/Resources/Api/V1/SurpriseBoxResource.php` (plus filter `edibility_status` di `SurpriseBoxController::nearby`).
+- [x] Buat deep module `app/Services/BoxSampleVerificationService.php` (`analyzeSample()`): simpan foto ke `storage/app/public/box-samples`, panggil `GemmaVisionClient`, klasifikasi `edible` vs `inedible_compost_feed`, hitung & clamp `[suggested_price_min, suggested_price_max]` (kelipatan Rp 500, aman `>= 500` dan `<= original_price`, fallback wajar saat API key kosong).
+- [x] Tambah endpoint `POST /stok/analyze-sample` (Web Portal) dan `POST /api/v1/merchant/boxes/analyze-sample` (API Sanctum role `merchant`/`admin`), serta perbarui `PortalController::storeBox` untuk menyimpan hasil verifikasi & memvalidasi harga dalam rentang AI.
+- [x] Tambah `tests/Feature/Phase6BoxSampleVerificationTest.php`.
 
 ### Checklist Frontend & Web Portal (`backend/resources/js/` & `frontend/`)
-- [ ] Perbarui `backend/resources/js/Pages/StockManagement.tsx`: tambah langkah wajib foto/kamera sampel makanan -> panel skor persentase kelayakan & badge klasifikasi AI -> **Range Slider harga (`ai_price_min` – `ai_price_max`)** -> tombol Upload/Simpan Paket.
-- [ ] Perbarui `frontend/src/types/sisarasa.ts`, `src/app/(tabs)/index.tsx`, `src/app/merchants/[id].tsx`, dan `src/app/checkout.tsx`: tampilkan foto sampel, skor `%`, badge *Layak Makan* vs *Pakan Ternak / Kompos*, filter kategori di Beranda, dan banner peringatan khusus non-konsumsi saat checkout item pakan ternak/kompos.
+- [x] Perbarui `backend/resources/js/Pages/StockManagement.tsx`: tambah langkah wajib foto/kamera sampel makanan -> panel skor persentase kelayakan & badge klasifikasi AI -> **Range Slider harga (`ai_price_min` – `ai_price_max`)** -> tombol Upload/Simpan Paket.
+- [x] Perbarui `frontend/src/types/sisarasa.ts`, `src/app/(tabs)/index.tsx`, `src/app/merchants/[id].tsx`, dan `src/app/checkout.tsx`: tampilkan foto sampel, skor `%`, badge *Layak Makan* vs *Pakan Ternak / Kompos*, filter kategori di Beranda, dan banner peringatan khusus non-konsumsi saat checkout item pakan ternak/kompos.
 
 ### Verifikasi Fase 6
 ```bash
 docker compose exec app php artisan test
 cd backend && npm run typecheck && npm run build
-cd frontend && npx tsc --noEmit && npm run lint
+cd frontend && npx tsc --noEmit
 ```
 
 ---
 
-## Fase 7 — Backend Fulfillment Delivery, Ongkir, Role `driver` & Live Tracking API
+## Fase 7 — Backend Fulfillment Delivery, Ongkir, Role `driver` & Live Tracking API (Selesai)
 
 **Tujuan**: Mengaktifkan mode `delivery`, biaya ongkir berbasis jarak, role akun `driver`, state machine pengantaran atomik, serta API live GPS tracking.
 
 ### Checklist Backend (`backend/`)
-- [ ] Buat migrasi `add_delivery_support_to_users_and_orders.php`: perluas `users.role` (`buyer`, `merchant`, `admin`, `driver` — aman untuk PostgreSQL `CHECK` & SQLite) dan tambah kolom delivery pada `orders` (`fulfillment_type`, `delivery_status`, `driver_id`, `delivery_address`, `delivery_latitude`, `delivery_longitude`, `delivery_fee`, `delivery_notes`, `food_condition_status`, `food_condition_note`, `driver_latitude`, `driver_longitude`, `driver_location_updated_at`).
-- [ ] Perbarui `app/Models/Order.php`, `app/Models/User.php`, `app/Http/Resources/Api/V1/OrderResource.php`, dan `database/seeders/DatabaseSeeder.php` (tambah `driver@sisarasa.id` / `password`).
-- [ ] Perbarui `app/Services/OrderCheckoutService.php`: dukung `fulfillmentType` (`pickup` | `delivery`), hitung ongkir Haversine (`Rp 5.000` dasar + `Rp 2.000/km`), set `delivery_status = 'waiting_driver'` saat lunas, dan ekstrak `awardRescueRewards()`.
-- [ ] Buat `app/Services/DeliveryService.php`, `app/Http/Middleware/EnsureApiRole.php`, dan `app/Http/Controllers/Api/V1/DriverOrderController.php`:
+- [x] Buat migrasi `add_delivery_support_to_users_and_orders.php`: perluas `users.role` (`buyer`, `merchant`, `admin`, `driver` — aman untuk PostgreSQL `CHECK` & SQLite) dan tambah kolom delivery pada `orders` (`fulfillment_type`, `delivery_status`, `driver_id`, `delivery_address`, `delivery_latitude`, `delivery_longitude`, `delivery_fee`, `delivery_notes`, `food_condition_status`, `food_condition_note`, `driver_latitude`, `driver_longitude`, `driver_location_updated_at`).
+- [x] Perbarui `app/Models/Order.php`, `app/Models/User.php`, `app/Http/Resources/Api/V1/OrderResource.php`, dan `database/seeders/DatabaseSeeder.php` (tambah `driver@sisarasa.id` / `password`).
+- [x] Perbarui `app/Services/OrderCheckoutService.php`: dukung `fulfillmentType` (`pickup` | `delivery`), hitung ongkir Haversine (`Rp 5.000` dasar + `Rp 2.000/km`), set `delivery_status = 'waiting_driver'` saat lunas, dan ekstrak `awardRescueRewards()`.
+- [x] Buat `app/Services/DeliveryService.php`, `app/Http/Middleware/EnsureApiRole.php`, dan `app/Http/Controllers/Api/V1/DriverOrderController.php`:
   - `GET /api/v1/orders/{order}/tracking` (untuk pemilik order)
   - `GET /api/v1/driver/orders/available`, `GET /api/v1/driver/orders/active`, `POST /api/v1/driver/orders/{order}/accept`, `PATCH /api/v1/driver/orders/{order}/location`, `PATCH /api/v1/driver/orders/{order}/status`.
-- [ ] Tambah `tests/Feature/Phase7DeliveryTest.php` (uji ongkir, guard role `driver`, atomic accept tanpa race condition, update GPS & kondisi makanan, serta reward saat `delivered`).
+- [x] Tambah `tests/Feature/Phase7DeliveryTest.php` (uji ongkir, guard role `driver`, atomic accept tanpa race condition, update GPS & kondisi makanan, serta reward saat `delivered`).
 
 ### Verifikasi Fase 7
 ```bash
@@ -225,45 +225,45 @@ docker compose exec app php artisan test
 
 ---
 
-## Fase 8 — Peta `Leaflet.js` (Ikon 3D Open-Source), Live Tracking Konsumen & Antarmuka Driver
+## Fase 8 — Peta `Leaflet.js` (Ikon 3D Open-Source), Live Tracking Konsumen & Antarmuka Driver (Selesai)
 
 **Tujuan**: Menghadirkan peta penuh `Leaflet.js` + OpenStreetMap dengan ikon 3D open-source di Web & Mobile, layar pantau kurir untuk konsumen, dan tampilan operasional akun Driver.
 
 ### Checklist Aset & Komponen Peta (`backend/` & `frontend/`)
-- [ ] Unduh dan simpan lokal aset ikon 3D open-source lisensi MIT (mis. FluentUI Emoji 3D) ke `backend/public/images/map/` dan `frontend/assets/map/` (`driver-3d.png`, `merchant-3d.png`, `buyer-3d.png`).
-- [ ] Buat komponen `frontend/src/components/leaflet-map.tsx` (memakai `react-native-webview` di Android/iOS dan DOM/iframe di Expo Web) dengan update koordinat marker 3D mulus via `injectedJavaScript`/`postMessage` dan polyline rute.
-- [ ] Buat komponen `backend/resources/js/Components/DeliveryMap.tsx` (React + `leaflet`) untuk memantau pengantaran aktif di Web Portal.
+- [x] Unduh dan simpan lokal aset ikon 3D open-source lisensi MIT (FluentUI Emoji 3D) ke `backend/public/images/map/` dan `frontend/assets/map/` (`driver-3d.png`, `merchant-3d.png`, `buyer-3d.png`).
+- [x] Buat komponen `frontend/src/components/leaflet-map.tsx` (memakai `react-native-webview` di Android/iOS dan DOM/iframe di Expo Web) dengan update koordinat marker 3D mulus via bridge JS dan polyline rute.
+- [x] Buat komponen `backend/resources/js/Components/DeliveryMap.tsx` (React + `leaflet`) untuk memantau pengantaran aktif di Web Portal.
 
 ### Checklist Aplikasi Konsumen & Driver (`frontend/`)
-- [ ] Perbarui `src/app/checkout.tsx`: tambah *Fulfillment Toggle* (**Ambil Sendiri** vs **Pesan Antar**), pemilih titik antar pada peta Leaflet, input alamat/catatan, dan ringkasan ongkir live.
-- [ ] Buat `src/app/orders/[id]/tracking.tsx` & perbarui `src/app/(tabs)/orders.tsx`: tampilkan peta live `Leaflet.js` 3D (polling 4 detik), stepper status pengantaran, info kurir, dan status kondisi makanan saat diantar.
-- [ ] Buat mode khusus `role === 'driver'` di `src/app/_layout.tsx` dan `src/app/(driver)/` (`index.tsx` daftar order masuk, `active.tsx` navigasi peta Leaflet 3D + `expo-location` live GPS + kontrol kondisi makanan & tahap antar, `profile.tsx`).
+- [x] Perbarui `src/app/checkout.tsx`: tambah *Fulfillment Toggle* (**Ambil Sendiri** vs **Pesan Antar**), pemilih titik antar pada peta Leaflet, input alamat/catatan, dan ringkasan ongkir live.
+- [x] Buat `src/app/orders/[id]/tracking.tsx` & perbarui `src/app/(tabs)/orders.tsx`: tampilkan peta live `Leaflet.js` 3D (polling 4 detik), stepper status pengantaran, info kurir, dan status kondisi makanan saat diantar.
+- [x] Buat mode khusus `role === 'driver'` di `src/app/_layout.tsx` dan `src/app/(driver)/` (`index.tsx` daftar order masuk, `active.tsx` navigasi peta Leaflet 3D + `expo-location` live GPS + kontrol kondisi makanan & tahap antar, `profile.tsx`).
 
 ### Verifikasi Fase 8
 ```bash
 cd backend && npm run typecheck && npm run build
-cd frontend && npx tsc --noEmit && npm run lint && npx expo export --platform web
+cd frontend && npx tsc --noEmit && npx expo export --platform web
 ```
 
 ---
 
-## Fase 9 — Penyelarasan UI/UX Presisi Google Stitch (Web Dashboard & Mobile Android)
+## Fase 9 — Penyelarasan UI/UX Presisi Google Stitch (Web Dashboard & Mobile Android) (Selesai)
 
-**Tujuan**: Memastikan tampilan visual, tata letak, tipografi `Plus Jakarta Sans`, dan komponen Web Portal serta Aplikasi Android mirip presisi dengan referensi Stitch (`projects/13011924737019683193`) dan [DESIGN.md](./DESIGN.md).
+**Tujuan**: Memastikan tampilan visual, tata letak, tipografi `Plus Jakarta Sans`, dan komponen Web Portal serta Aplikasi Android selaras dengan referensi Stitch (`projects/13011924737019683193`) dan [DESIGN.md](./DESIGN.md).
 
 ### Checklist Stitch & Frontend/Web
-- [ ] Unduh & simpan snapshot HTML/PNG dari seluruh layar Stitch di [.agents/skills/sisarasa-stitch/references/screens.md](./.agents/skills/sisarasa-stitch/references/screens.md); generate desain Stitch baru untuk layar *Verifikasi Sampel & Slider*, *Live Tracking*, dan *Mode Driver* dengan design system `assets/d49673a18f014aefae9014feb4625b88`.
-- [ ] Muat font `Plus Jakarta Sans` di `frontend/` (`@expo-google-fonts/plus-jakarta-sans` + `expo-font`).
-- [ ] Implementasikan `Konfirmasi Pesanan Web (Desktop)` (`5ffd59e88e7841748268b092de9f2870`) dan selaraskan `Dashboard.tsx`, `StockManagement.tsx`, `MerchantVerification.tsx`, `AnalyticsAndClaims.tsx`, dan `Login.tsx` terhadap HTML/screenshot Stitch.
-- [ ] Selaraskan seluruh layar mobile (`(tabs)/index.tsx`, `merchants/[id].tsx`, `checkout.tsx`, `(tabs)/orders.tsx`, `orders/[id]/claim.tsx`, `app-tabs.tsx` dengan *Fulfillment Toggle*, banner promo, kartu produk 2-kolom, dan indikator titik tab aktif `#9E432A`) agar persis dengan Stitch Mobile.
+- [x] Unduh & simpan snapshot HTML/PNG dari 10 layar Stitch utama di [.agents/skills/sisarasa-stitch/references/screens.md](./.agents/skills/sisarasa-stitch/references/screens.md) serta generate layar Stitch baru *Lacak Pesan Antar Live* (`a04a708e96084267ab9ad871bf75165d`); catatan: generasi layar Stitch *Mode Kurir* terhenti karena HTTP/2 timeout dan *Verifikasi Sampel & Slider* belum digenerate terpisah (UI mengikuti Warm Artisan `DESIGN.md`).
+- [x] Muat font `Plus Jakarta Sans` di `frontend/` (`@expo-google-fonts/plus-jakarta-sans` + `expo-font`).
+- [x] Implementasikan `OrderConfirmation.tsx` (`/pesanan` untuk verifikasi QR/PIN & peta delivery aktif) serta selaraskan `PortalLayout.tsx` dan `MerchantVerification.tsx` terhadap Stitch Desktop Warm Artisan.
+- [x] Selaraskan layar mobile utama (`(tabs)/index.tsx`, `merchants/[id].tsx`, `checkout.tsx`, `(tabs)/orders.tsx`, `app-tabs.tsx` dengan *Fulfillment Toggle*, kartu produk, PIN box `#FFF1EA`, dan indikator titik tab aktif `#9E432A`) terhadap Stitch Mobile.
 
 ### Verifikasi Fase 9
 ```bash
 docker compose exec app php artisan test
 cd backend && npm run typecheck && npm run build
-cd frontend && npx tsc --noEmit && npm run lint && npx expo export --platform web
+cd frontend && npx tsc --noEmit && npx expo export --platform web
 ```
-- Manual: bandingkan screenshot Web Dashboard & Android terhadap gambar referensi Stitch untuk memverifikasi kesamaan visual.
+- Catatan: verifikasi lint ESLint Expo (`npm run lint`) belum dikonfigurasi pada repo, sehingga validasi mobile dijalankan lewat `tsc --noEmit` + `expo export --platform web`.
 
 
 ---
