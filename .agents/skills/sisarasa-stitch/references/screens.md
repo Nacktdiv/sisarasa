@@ -19,6 +19,7 @@
 | Menu Outlet (Clean & Minimalist) | `93c948ebb8f5408891fbee29f3bd39d9` | `projects/13011924737019683193/screens/93c948ebb8f5408891fbee29f3bd39d9/fileEntries/html` | Detail Outlet / Box |
 | Checkout (Clean & Minimalist) | `07d99992e21748a48bae9ed38c9f7493` | `projects/13011924737019683193/screens/07d99992e21748a48bae9ed38c9f7493/fileEntries/html` | Layar Checkout / Pembayaran |
 | Tiket Pengambilan (Clean & Minimalist) | `f61a51e383ab4507902359150722dce1` | `projects/13011924737019683193/screens/f61a51e383ab4507902359150722dce1/fileEntries/html` | `frontend/src/app/orders.tsx` |
+| Ajukan Klaim Kualitas | `7cda2346e19449eeb4a3486500903c9d` | `projects/13011924737019683193/screens/7cda2346e19449eeb4a3486500903c9d/fileEntries/html` | `frontend/src/app/orders/[id]/claim.tsx` |
 
 ---
 

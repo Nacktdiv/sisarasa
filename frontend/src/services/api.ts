@@ -11,6 +11,8 @@ import type {
   NearbyBoxesResponse,
   OrderDetailResponse,
   OrdersListResponse,
+  QualityClaim,
+  QualityClaimResponse,
   User,
 } from '@/types/sisarasa';
 
@@ -18,6 +20,20 @@ const TOKEN_KEY = 'sisarasa_auth_token';
 
 export const API_BASE_URL =
   process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000/api/v1';
+
+export function resolveApiMediaUrl(pathOrUrl: string | null | undefined): string | null {
+  if (!pathOrUrl) {
+    return null;
+  }
+  if (pathOrUrl.startsWith('https://') || pathOrUrl.startsWith('http://')) {
+    return pathOrUrl;
+  }
+  if (pathOrUrl.startsWith('/')) {
+    const origin = API_BASE_URL.replace(/\/api\/v1\/?$/, '');
+    return `${origin}${pathOrUrl}`;
+  }
+  return null;
+}
 
 export class ApiError extends Error {
   status: number;
@@ -85,30 +101,14 @@ interface RequestOptions extends Omit<RequestInit, 'headers'> {
   authenticated?: boolean;
 }
 
-export async function apiRequest<T>(
+async function executeFetchJson<T>(
   path: string,
-  options: RequestOptions = {},
+  init: RequestInit,
+  authenticated: boolean,
+  fallbackErrorMessage: string,
 ): Promise<T> {
-  const { headers = {}, authenticated = true, ...rest } = options;
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
-
-  const requestHeaders: Record<string, string> = {
-    Accept: 'application/json',
-    'Content-Type': 'application/json',
-    ...headers,
-  };
-
-  if (authenticated) {
-    const token = await getAuthToken();
-    if (token) {
-      requestHeaders.Authorization = `Bearer ${token}`;
-    }
-  }
-
-  const response = await fetch(`${API_BASE_URL}${normalizedPath}`, {
-    ...rest,
-    headers: requestHeaders,
-  });
+  const response = await fetch(`${API_BASE_URL}${normalizedPath}`, init);
 
   const text = await response.text();
   let data: unknown = null;
@@ -128,11 +128,38 @@ export async function apiRequest<T>(
     const message =
       typeof data === 'object' && data !== null && 'message' in data
         ? String((data as { message: unknown }).message)
-        : `Permintaan gagal dengan status ${response.status}`;
+        : `${fallbackErrorMessage} (${response.status})`;
     throw new ApiError(message, response.status, data);
   }
 
   return data as T;
+}
+
+export async function apiRequest<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
+  const { headers = {}, authenticated = true, ...rest } = options;
+
+  const requestHeaders: Record<string, string> = {
+    Accept: 'application/json',
+    'Content-Type': 'application/json',
+    ...headers,
+  };
+
+  if (authenticated) {
+    const token = await getAuthToken();
+    if (token) {
+      requestHeaders.Authorization = `Bearer ${token}`;
+    }
+  }
+
+  return executeFetchJson<T>(
+    path,
+    { ...rest, headers: requestHeaders },
+    authenticated,
+    'Permintaan gagal dengan status',
+  );
 }
 
 export function fetchApiHealth(): Promise<HealthResponse> {
@@ -242,4 +269,66 @@ export function fetchOrders(): Promise<OrdersListResponse> {
 
 export function fetchOrderDetail(orderId: number): Promise<OrderDetailResponse> {
   return apiRequest<OrderDetailResponse>(`/orders/${orderId}`);
+}
+
+export interface SubmitQualityClaimPayload {
+  photoUri: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  notes?: string;
+}
+
+export async function submitQualityClaim(
+  orderId: number,
+  payload: SubmitQualityClaimPayload,
+): Promise<QualityClaim> {
+  const formData = new FormData();
+
+  if (
+    Platform.OS === 'web' ||
+    payload.photoUri.startsWith('data:') ||
+    payload.photoUri.startsWith('blob:')
+  ) {
+    const fileResponse = await fetch(payload.photoUri);
+    const blob = await fileResponse.blob();
+    formData.append('photo', blob, 'claim.jpg');
+  } else {
+    formData.append('photo', {
+      uri: payload.photoUri,
+      name: 'claim.jpg',
+      type: 'image/jpeg',
+    } as unknown as Blob);
+  }
+
+  if (typeof payload.latitude === 'number' && Number.isFinite(payload.latitude)) {
+    formData.append('latitude', String(payload.latitude));
+  }
+  if (typeof payload.longitude === 'number' && Number.isFinite(payload.longitude)) {
+    formData.append('longitude', String(payload.longitude));
+  }
+  if (payload.notes && payload.notes.trim() !== '') {
+    formData.append('notes', payload.notes.trim());
+  }
+
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+  };
+  const token = await getAuthToken();
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  // Omit Content-Type so React Native / browser sets the multipart boundary automatically.
+  const response = await executeFetchJson<QualityClaimResponse>(
+    `/orders/${orderId}/claims`,
+    {
+      method: 'POST',
+      headers,
+      body: formData,
+    },
+    true,
+    'Pengajuan klaim gagal dengan status',
+  );
+
+  return response.data;
 }

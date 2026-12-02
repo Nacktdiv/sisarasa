@@ -39,6 +39,7 @@ export default function RootLayout() {
             <Stack.Screen name="login" />
             <Stack.Screen name="merchants/[id]" />
             <Stack.Screen name="checkout" />
+            <Stack.Screen name="orders/[id]/claim" />
           </Stack>
         </ThemeProvider>
       </AuthProvider>

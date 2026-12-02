@@ -60,6 +60,7 @@ export interface Order {
   coupon_id: number | null;
   locked_until: string | null;
   picked_up_at: string | null;
+  quality_claim?: QualityClaim | null;
   created_at: string | null;
 }
 
@@ -84,13 +85,29 @@ export interface OrderDetailResponse {
   data: Order;
 }
 
+export interface AiVerdictSummary {
+  status?: string;
+  source?: string;
+  model?: string;
+  condition?: 'spoiled' | 'damaged' | 'acceptable' | 'unclear' | string;
+  recommendation?: 'approve_refund' | 'manual_review' | 'reject' | string;
+  confidence?: number;
+  summary?: string;
+}
+
 export interface QualityClaim {
   id: number;
   order_id: number;
   photo_url: string;
-  ai_verdict_json: Record<string, unknown> | null;
+  latitude: number | null;
+  longitude: number | null;
+  ai_verdict_json: AiVerdictSummary | null;
   claim_status: ClaimStatus;
-  created_at: string;
+  created_at: string | null;
+}
+
+export interface QualityClaimResponse {
+  data: QualityClaim;
 }
 
 export interface HealthResponse {

@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Link, useFocusEffect } from 'expo-router';
+import { Link, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
@@ -23,6 +23,7 @@ import {
   formatDateTimeId,
   formatPickupWindow,
   formatRupiah,
+  getClaimStatusMeta,
   getOrderStatusMeta,
 } from '@/lib/format';
 import { extractApiErrorMessage, fetchOrders } from '@/services/api';
@@ -284,6 +285,86 @@ export default function OrdersScreen() {
                   </View>
                 )}
 
+                {order.quality_claim && (() => {
+                  const claimMeta = getClaimStatusMeta(order.quality_claim.claim_status, colors);
+                  const aiSummary =
+                    typeof order.quality_claim.ai_verdict_json?.summary === 'string'
+                      ? order.quality_claim.ai_verdict_json.summary
+                      : null;
+
+                  return (
+                    <View
+                      style={[
+                        styles.claimBox,
+                        {
+                          backgroundColor: colors.backgroundContainer,
+                          borderColor: colors.border,
+                        },
+                      ]}>
+                      <View style={styles.claimHeaderRow}>
+                        <Text style={[styles.claimTitle, { color: colors.text }]}>
+                          Klaim Kualitas
+                        </Text>
+                        <View
+                          style={[
+                            styles.statusPill,
+                            { backgroundColor: claimMeta.backgroundColor },
+                          ]}>
+                          <Text style={[styles.statusText, { color: claimMeta.textColor }]}>
+                            {claimMeta.label}
+                          </Text>
+                        </View>
+                      </View>
+                      <Text style={[styles.safetyDetail, { color: colors.textSecondary }]}>
+                        {aiSummary ?? 'Bukti foto diterima dan sedang dievaluasi AI.'}
+                      </Text>
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() =>
+                          router.push({
+                            pathname: '/orders/[id]/claim',
+                            params: { id: String(order.id) },
+                          })
+                        }
+                        style={[
+                          styles.claimActionBtn,
+                          {
+                            backgroundColor: colors.backgroundElement,
+                            borderColor: colors.border,
+                          },
+                        ]}>
+                        <Ionicons name="document-text-outline" size={15} color={colors.primary} />
+                        <Text style={[styles.mapBtnText, { color: colors.primary }]}>
+                          Lihat Detail Klaim
+                        </Text>
+                      </Pressable>
+                    </View>
+                  );
+                })()}
+
+                {order.order_status === 'picked_up' && !order.quality_claim && (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() =>
+                      router.push({
+                        pathname: '/orders/[id]/claim',
+                        params: { id: String(order.id) },
+                      })
+                    }
+                    style={[
+                      styles.claimTriggerBtn,
+                      {
+                        backgroundColor: colors.backgroundContainer,
+                        borderColor: colors.border,
+                      },
+                    ]}>
+                    <Ionicons name="camera-outline" size={16} color={colors.primary} />
+                    <Text style={[styles.claimTriggerText, { color: colors.primary }]}>
+                      Ajukan Klaim Kualitas (Kamera Langsung)
+                    </Text>
+                  </Pressable>
+                )}
+
                 {merchant && (
                   <View style={styles.footerActions}>
                     <Text style={[styles.pickupWindowText, { color: colors.textSecondary }]}>
@@ -474,6 +555,48 @@ const styles = StyleSheet.create({
   },
   mapBtnText: {
     fontSize: 12,
+    fontWeight: '700',
+  },
+  claimBox: {
+    width: '100%',
+    padding: 12,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    gap: Spacing.two,
+  },
+  claimHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  claimTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  claimActionBtn: {
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: Radius.pill,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  claimTriggerBtn: {
+    width: '100%',
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: Radius.pill,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  claimTriggerText: {
+    fontSize: 13,
     fontWeight: '700',
   },
 });

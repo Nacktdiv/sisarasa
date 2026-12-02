@@ -1,5 +1,5 @@
 import { Colors } from '@/constants/theme';
-import type { HalalStatus, OrderStatus } from '@/types/sisarasa';
+import type { ClaimStatus, HalalStatus, OrderStatus } from '@/types/sisarasa';
 
 type ThemePalette = (typeof Colors)['light'] | (typeof Colors)['dark'];
 
@@ -94,6 +94,32 @@ export function getOrderStatusMeta(
     case 'refunded':
       return {
         label: 'Direfund',
+        backgroundColor: colors.dangerMuted,
+        textColor: colors.danger,
+      };
+  }
+}
+
+export function getClaimStatusMeta(
+  status: ClaimStatus,
+  colors: ThemePalette,
+): { label: string; backgroundColor: string; textColor: string } {
+  switch (status) {
+    case 'pending':
+      return {
+        label: 'Menunggu Review',
+        backgroundColor: colors.accentMuted,
+        textColor: colors.accent,
+      };
+    case 'approved':
+      return {
+        label: 'Refund Disetujui',
+        backgroundColor: colors.secondaryMuted,
+        textColor: colors.onSecondaryMuted,
+      };
+    case 'rejected':
+      return {
+        label: 'Klaim Ditolak',
         backgroundColor: colors.dangerMuted,
         textColor: colors.danger,
       };
