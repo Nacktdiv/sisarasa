@@ -1,0 +1,14 @@
+# Changelog
+
+Semua perubahan signifikan pada project **SisaRasa** dicatat di file ini berdasarkan prinsip Keep a Changelog dan Semantic Versioning (`MAJOR.MINOR.PATCH`).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-02
+
+### Added
+- Fondasi Docker Compose (`postgres` PostGIS 16, `redis`, `app` PHP 8.3 FPM, `nginx`, `queue`, `scheduler`), migrasi database inti, 7 Model Eloquent, dan `DatabaseSeeder`.
+- Web Portal Mitra & Admin (`backend/`) bergaya *Sisarasa Warm Artisan* dengan halaman Ringkasan Toko (`/`), Kelola Stok Surplus (`/stok`), Verifikasi Mitra & Halal (`/kemitraan`), serta Analitik, Ekspor CSV, dan Review Klaim Kualitas (`/analitik`).
+- API v1 Fase 1 (`POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, `GET /api/v1/user`, filter `halal_status` & `q` di `GET /api/v1/boxes/nearby`, `GET /api/v1/merchants/{merchant}`, dan `POST /api/v1/merchants/{merchant}/bookmark`).
+- Aplikasi Mobile Food Hero (`frontend/`) bertema Light/Dark *Sisarasa Warm Artisan* dengan Beranda pencarian GPS (`expo-location`) + filter radius/halal, layar Detail Outlet & Bookmark, serta layar Masuk/Daftar pembeli.
+- Dokumentasi desain & workflow (`DESIGN.md`, `ROADMAP.md`, `AGENTS.md`, dan workspace skill `.agents/skills/sisarasa-stitch/`).
