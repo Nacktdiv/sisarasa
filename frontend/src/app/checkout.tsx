@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
+import * as Location from 'expo-location';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -17,12 +18,18 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { LeafletMap } from '@/components/leaflet-map';
 import { OfflineBanner } from '@/components/offline-banner';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import { formatPickupWindow, formatRupiah, getDiscountPercent, getEdibilityMeta } from '@/lib/format';
-import { createOrder, extractApiErrorMessage, fetchMerchantDetail } from '@/services/api';
-import type { Merchant, SurpriseBox } from '@/types/sisarasa';
+import {
+  createOrder,
+  extractApiErrorMessage,
+  fetchDeliveryQuote,
+  fetchMerchantDetail,
+} from '@/services/api';
+import type { FulfillmentType, Merchant, SurpriseBox } from '@/types/sisarasa';
 
 export default function CheckoutScreen() {
   const { boxId, merchantId } = useLocalSearchParams<{ boxId: string; merchantId: string }>();
@@ -35,6 +42,18 @@ export default function CheckoutScreen() {
 
   const [merchant, setMerchant] = useState<Merchant | null>(null);
   const [box, setBox] = useState<SurpriseBox | null>(null);
+  const [fulfillmentType, setFulfillmentType] = useState<FulfillmentType>('pickup');
+  const [deliveryAddress, setDeliveryAddress] = useState('');
+  const [deliveryNotes, setDeliveryNotes] = useState('');
+  const [deliveryCoords, setDeliveryCoords] = useState<{ lat: number; lng: number }>({
+    lat: -7.821,
+    lng: 112.014,
+  });
+  const [deliveryFee, setDeliveryFee] = useState<number>(0);
+  const [deliveryDistanceKm, setDeliveryDistanceKm] = useState<number | null>(null);
+  const [quoteError, setQuoteError] = useState<string | null>(null);
+  const [locatingGps, setLocatingGps] = useState(false);
+
   const [couponCode, setCouponCode] = useState('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -58,6 +77,10 @@ export default function CheckoutScreen() {
       } else {
         setMerchant(response.data.merchant);
         setBox(targetBox);
+        setDeliveryCoords({
+          lat: Number((response.data.merchant.latitude - 0.004).toFixed(6)),
+          lng: Number((response.data.merchant.longitude + 0.004).toFixed(6)),
+        });
       }
     } catch (error) {
       setLoadError(extractApiErrorMessage(error, 'Gagal memuat ringkasan pesanan.'));
@@ -72,6 +95,56 @@ export default function CheckoutScreen() {
     }, [loadItem]),
   );
 
+  useEffect(() => {
+    if (fulfillmentType !== 'delivery' || !box) {
+      setDeliveryFee(0);
+      setDeliveryDistanceKm(null);
+      setQuoteError(null);
+      return;
+    }
+
+    let cancelled = false;
+    void fetchDeliveryQuote(box.id, deliveryCoords.lat, deliveryCoords.lng)
+      .then((res) => {
+        if (!cancelled) {
+          setDeliveryFee(res.data.delivery_fee);
+          setDeliveryDistanceKm(res.data.distance_km);
+          setQuoteError(null);
+        }
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          setDeliveryFee(0);
+          setDeliveryDistanceKm(null);
+          setQuoteError(extractApiErrorMessage(error, 'Lokasi di luar jangkauan pengantaran.'));
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [fulfillmentType, box, deliveryCoords.lat, deliveryCoords.lng]);
+
+  const handleUseCurrentLocation = async () => {
+    setLocatingGps(true);
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        setQuoteError('Izin lokasi belum diberikan.');
+        return;
+      }
+      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+      setDeliveryCoords({
+        lat: Number(pos.coords.latitude.toFixed(6)),
+        lng: Number(pos.coords.longitude.toFixed(6)),
+      });
+    } catch {
+      setQuoteError('Gagal membaca lokasi GPS perangkat.');
+    } finally {
+      setLocatingGps(false);
+    }
+  };
+
   const handleCheckout = async () => {
     if (!box || submitting) {
       return;
@@ -81,10 +154,28 @@ export default function CheckoutScreen() {
       return;
     }
 
+    if (fulfillmentType === 'delivery') {
+      if (deliveryAddress.trim() === '') {
+        setSubmitError('Masukkan alamat lengkap pengantaran terlebih dahulu.');
+        return;
+      }
+      if (quoteError) {
+        setSubmitError(quoteError);
+        return;
+      }
+    }
+
     setSubmitting(true);
     setSubmitError(null);
     try {
-      const response = await createOrder(box.id, couponCode);
+      const response = await createOrder(box.id, {
+        couponCode,
+        fulfillmentType,
+        deliveryAddress: fulfillmentType === 'delivery' ? deliveryAddress : undefined,
+        deliveryLatitude: fulfillmentType === 'delivery' ? deliveryCoords.lat : undefined,
+        deliveryLongitude: fulfillmentType === 'delivery' ? deliveryCoords.lng : undefined,
+        deliveryNotes: fulfillmentType === 'delivery' ? deliveryNotes : undefined,
+      });
       const payment = response.data.payment;
 
       if (payment.mode === 'snap' && payment.redirect_url) {
@@ -101,7 +192,14 @@ export default function CheckoutScreen() {
       }
 
       await refreshUser();
-      router.replace('/(tabs)/orders');
+      if (fulfillmentType === 'delivery' && response.data.order?.id) {
+        router.replace({
+          pathname: '/orders/[id]/tracking',
+          params: { id: String(response.data.order.id) },
+        });
+      } else {
+        router.replace('/(tabs)/orders');
+      }
     } catch (error) {
       setSubmitError(
         extractApiErrorMessage(error, 'Gagal membuat pesanan. Periksa stok atau kupon Anda.'),
@@ -157,16 +255,60 @@ export default function CheckoutScreen() {
           style={styles.flex}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-            {/* Pickup Location */}
+            {/* Fulfillment Mode Toggle Bar */}
+            <View
+              style={[
+                styles.fulfillmentToggleWrap,
+                { backgroundColor: colors.backgroundContainer, borderColor: colors.border },
+              ]}>
+              {(
+                [
+                  { id: 'pickup', label: 'Ambil Sendiri', icon: 'storefront-outline' },
+                  { id: 'delivery', label: 'Pesan Antar', icon: 'bicycle-outline' },
+                ] as const
+              ).map((option) => {
+                const active = fulfillmentType === option.id;
+                return (
+                  <Pressable
+                    key={option.id}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    onPress={() => setFulfillmentType(option.id)}
+                    style={[
+                      styles.fulfillmentOption,
+                      active && { backgroundColor: colors.backgroundElement },
+                    ]}>
+                    <Ionicons
+                      name={option.icon}
+                      size={16}
+                      color={active ? colors.primary : colors.textSecondary}
+                    />
+                    <Text
+                      style={[
+                        styles.fulfillmentLabel,
+                        { color: active ? colors.primary : colors.textSecondary },
+                      ]}>
+                      {option.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            {/* Outlet Location */}
             <View
               style={[
                 styles.card,
                 { backgroundColor: colors.backgroundElement, borderColor: colors.border },
               ]}>
               <View style={styles.cardHeaderRow}>
-                <Ionicons name="storefront-outline" size={18} color={colors.primary} />
+                <Ionicons
+                  name={fulfillmentType === 'delivery' ? 'bicycle-outline' : 'storefront-outline'}
+                  size={18}
+                  color={colors.primary}
+                />
                 <Text style={[styles.cardLabel, { color: colors.primary }]}>
-                  Self-Pickup di Outlet
+                  {fulfillmentType === 'delivery' ? 'Outlet Asal Pengantaran' : 'Self-Pickup di Outlet'}
                 </Text>
               </View>
               <Text style={[styles.storeName, { color: colors.text }]}>{merchant.store_name}</Text>
@@ -178,10 +320,102 @@ export default function CheckoutScreen() {
               <View style={[styles.timePill, { backgroundColor: colors.backgroundContainer }]}>
                 <Ionicons name="time-outline" size={15} color={colors.textSecondary} />
                 <Text style={[styles.timeText, { color: colors.text }]}>
-                  Jadwal Ambil: {formatPickupWindow(merchant.pickup_start_time, merchant.pickup_end_time)}
+                  Jadwal: {formatPickupWindow(merchant.pickup_start_time, merchant.pickup_end_time)}
                 </Text>
               </View>
             </View>
+
+            {/* Delivery Pin & Address Card */}
+            {fulfillmentType === 'delivery' && (
+              <View
+                style={[
+                  styles.card,
+                  { backgroundColor: colors.backgroundElement, borderColor: colors.border },
+                ]}>
+                <View style={styles.deliveryHeaderRow}>
+                  <Text style={[styles.sectionTitle, { color: colors.text }]}>
+                    Lokasi &amp; Pin Pengantaran
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={locatingGps}
+                    onPress={() => void handleUseCurrentLocation()}
+                    style={[
+                      styles.gpsChipBtn,
+                      { backgroundColor: colors.backgroundContainer, borderColor: colors.border },
+                    ]}>
+                    <Ionicons name="locate-outline" size={14} color={colors.primary} />
+                    <Text style={[styles.gpsChipText, { color: colors.primary }]}>
+                      {locatingGps ? 'Mencari...' : 'GPS Saya'}
+                    </Text>
+                  </Pressable>
+                </View>
+
+                <Text style={[styles.helperText, { color: colors.textSecondary }]}>
+                  Ketuk peta atau geser pin rumah 3D untuk menentukan titik antar:
+                </Text>
+
+                <LeafletMap
+                  height={210}
+                  interactivePin
+                  merchant={{
+                    lat: merchant.latitude,
+                    lng: merchant.longitude,
+                    label: merchant.store_name,
+                  }}
+                  buyer={{
+                    lat: deliveryCoords.lat,
+                    lng: deliveryCoords.lng,
+                    label: 'Titik Antar Anda',
+                  }}
+                  onSelectLocation={(lat, lng) => setDeliveryCoords({ lat, lng })}
+                />
+
+                {quoteError ? (
+                  <Text style={[styles.quoteErrorText, { color: colors.danger }]}>{quoteError}</Text>
+                ) : (
+                  <View style={[styles.quoteBadge, { backgroundColor: colors.secondaryMuted }]}>
+                    <Ionicons name="navigate-outline" size={14} color={colors.onSecondaryMuted} />
+                    <Text style={[styles.quoteText, { color: colors.onSecondaryMuted }]}>
+                      {deliveryDistanceKm !== null
+                        ? `Jarak ${deliveryDistanceKm.toFixed(1)} km · Ongkir ${formatRupiah(deliveryFee)}`
+                        : 'Menghitung estimasi ongkir...'}
+                    </Text>
+                  </View>
+                )}
+
+                <TextInput
+                  value={deliveryAddress}
+                  onChangeText={setDeliveryAddress}
+                  placeholder="Alamat lengkap (jalan, nomor rumah, patokan)"
+                  placeholderTextColor={colors.muted}
+                  multiline
+                  style={[
+                    styles.addressInput,
+                    {
+                      backgroundColor: colors.backgroundContainer,
+                      borderColor: colors.border,
+                      color: colors.text,
+                    },
+                  ]}
+                />
+
+                <TextInput
+                  value={deliveryNotes}
+                  onChangeText={setDeliveryNotes}
+                  placeholder="Catatan kurir (opsional, mis. titip satpam)"
+                  placeholderTextColor={colors.muted}
+                  style={[
+                    styles.notesInput,
+                    {
+                      backgroundColor: colors.backgroundContainer,
+                      borderColor: colors.border,
+                      color: colors.text,
+                    },
+                  ]}
+                />
+              </View>
+            )}
 
             {/* Box Item Summary */}
             <View
@@ -295,10 +529,16 @@ export default function CheckoutScreen() {
             ]}>
             <View>
               <Text style={[styles.totalLabel, { color: colors.textSecondary }]}>
-                {couponCode.trim() ? 'Harga Sebelum Kupon' : 'Total Bayar'}
+                {fulfillmentType === 'delivery'
+                  ? `Total (+ Ongkir ${formatRupiah(deliveryFee)})`
+                  : couponCode.trim()
+                    ? 'Harga Sebelum Kupon'
+                    : 'Total Bayar'}
               </Text>
               <Text style={[styles.totalValue, { color: colors.primary }]}>
-                {formatRupiah(box.discount_price)}
+                {formatRupiah(
+                  box.discount_price + (fulfillmentType === 'delivery' ? deliveryFee : 0),
+                )}
               </Text>
             </View>
 
@@ -399,6 +639,76 @@ const styles = StyleSheet.create({
   content: {
     padding: Spacing.three,
     gap: Spacing.three,
+  },
+  fulfillmentToggleWrap: {
+    flexDirection: 'row',
+    padding: 4,
+    borderRadius: Radius.pill,
+    borderWidth: 1,
+  },
+  fulfillmentOption: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: Radius.pill,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  fulfillmentLabel: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  deliveryHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  gpsChipBtn: {
+    minHeight: 36,
+    paddingHorizontal: 12,
+    borderRadius: Radius.pill,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  gpsChipText: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  quoteBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: Radius.md,
+  },
+  quoteText: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  quoteErrorText: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  addressInput: {
+    minHeight: 72,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 13,
+    textAlignVertical: 'top',
+  },
+  notesInput: {
+    minHeight: 44,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    fontSize: 13,
   },
   card: {
     padding: Spacing.three,

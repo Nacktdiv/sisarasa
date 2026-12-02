@@ -1,5 +1,12 @@
 import { Colors } from '@/constants/theme';
-import type { ClaimStatus, EdibilityStatus, HalalStatus, OrderStatus } from '@/types/sisarasa';
+import type {
+  ClaimStatus,
+  DeliveryStatus,
+  EdibilityStatus,
+  FoodConditionStatus,
+  HalalStatus,
+  OrderStatus,
+} from '@/types/sisarasa';
 
 type ThemePalette = (typeof Colors)['light'] | (typeof Colors)['dark'];
 
@@ -151,4 +158,74 @@ export function getEdibilityMeta(
     textColor: colors.onSecondaryMuted,
     isInedible: false,
   };
+}
+
+export function getDeliveryStatusMeta(
+  status: DeliveryStatus | null | undefined,
+  colors: ThemePalette,
+): { label: string; backgroundColor: string; textColor: string } {
+  switch (status) {
+    case 'waiting_driver':
+      return {
+        label: 'Mencari Kurir',
+        backgroundColor: colors.accentMuted,
+        textColor: colors.accent,
+      };
+    case 'assigned':
+      return {
+        label: 'Kurir Menuju Outlet',
+        backgroundColor: colors.primaryMuted,
+        textColor: colors.onPrimaryMuted,
+      };
+    case 'picking_up':
+      return {
+        label: 'Diambil di Outlet',
+        backgroundColor: colors.primaryMuted,
+        textColor: colors.onPrimaryMuted,
+      };
+    case 'on_the_way':
+      return {
+        label: 'Sedang Diantar',
+        backgroundColor: colors.accentMuted,
+        textColor: colors.accent,
+      };
+    case 'delivered':
+      return {
+        label: 'Sudah Tiba',
+        backgroundColor: colors.secondaryMuted,
+        textColor: colors.onSecondaryMuted,
+      };
+    default:
+      return {
+        label: 'Menunggu Pembayaran',
+        backgroundColor: colors.backgroundContainer,
+        textColor: colors.textSecondary,
+      };
+  }
+}
+
+export function getFoodConditionMeta(
+  status: FoodConditionStatus | null | undefined,
+  colors: ThemePalette,
+): { label: string; backgroundColor: string; textColor: string } {
+  switch (status) {
+    case 'fragile':
+      return {
+        label: 'Dijaga Hati-Hati',
+        backgroundColor: colors.accentMuted,
+        textColor: colors.accent,
+      };
+    case 'leaking_risk':
+      return {
+        label: 'Perhatian Kemasan',
+        backgroundColor: colors.dangerMuted,
+        textColor: colors.danger,
+      };
+    default:
+      return {
+        label: 'Kemasan Utuh & Aman',
+        backgroundColor: colors.secondaryMuted,
+        textColor: colors.onSecondaryMuted,
+      };
+  }
 }

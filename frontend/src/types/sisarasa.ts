@@ -1,8 +1,19 @@
-export type UserRole = 'buyer' | 'merchant' | 'admin';
+export type UserRole = 'buyer' | 'merchant' | 'admin' | 'driver';
 
 export type HalalStatus = 'verified_mui' | 'self_declare' | 'non_halal';
 
 export type EdibilityStatus = 'edible' | 'inedible_compost_feed';
+
+export type FulfillmentType = 'pickup' | 'delivery';
+
+export type DeliveryStatus =
+  | 'waiting_driver'
+  | 'assigned'
+  | 'picking_up'
+  | 'on_the_way'
+  | 'delivered';
+
+export type FoodConditionStatus = 'good' | 'fragile' | 'leaking_risk';
 
 export type PaymentStatus = 'unpaid' | 'paid' | 'failed' | 'expired';
 
@@ -56,20 +67,85 @@ export interface SurpriseBox {
   best_before: string | null;
 }
 
+export interface OrderDriverInfo {
+  id: number;
+  name: string;
+  phone: string | null;
+}
+
 export interface Order {
   id: number;
   user_id: number;
   box_id: number;
   box?: SurpriseBox;
   qr_token: string;
+  fulfillment_type: FulfillmentType;
   payment_status: PaymentStatus;
   order_status: OrderStatus;
+  delivery_status: DeliveryStatus | null;
+  driver_id: number | null;
+  driver?: OrderDriverInfo | null;
+  buyer?: OrderDriverInfo | null;
+  delivery_address: string | null;
+  delivery_latitude: number | null;
+  delivery_longitude: number | null;
+  delivery_fee: number;
+  delivery_notes: string | null;
+  food_condition_status: FoodConditionStatus | null;
+  food_condition_note: string | null;
+  driver_latitude: number | null;
+  driver_longitude: number | null;
+  driver_location_updated_at: string | null;
   total_paid: number;
   coupon_id: number | null;
   locked_until: string | null;
   picked_up_at: string | null;
   quality_claim?: QualityClaim | null;
   created_at: string | null;
+}
+
+export interface DeliveryQuoteResponse {
+  data: {
+    distance_km: number;
+    delivery_fee: number;
+  };
+}
+
+export interface OrderTrackingData {
+  order_id: number;
+  qr_token: string;
+  fulfillment_type: FulfillmentType;
+  order_status: OrderStatus;
+  delivery_status: DeliveryStatus | null;
+  food_condition_status: FoodConditionStatus | null;
+  food_condition_note: string | null;
+  delivery_address: string | null;
+  delivery_fee: number;
+  merchant: {
+    id: number;
+    store_name: string;
+    address: string | null;
+    latitude: number;
+    longitude: number;
+  } | null;
+  destination: {
+    latitude: number | null;
+    longitude: number | null;
+    address: string | null;
+  };
+  driver: {
+    id: number;
+    name: string;
+    phone: string | null;
+    latitude: number | null;
+    longitude: number | null;
+    location_updated_at: string | null;
+  } | null;
+  picked_up_at: string | null;
+}
+
+export interface OrderTrackingResponse {
+  data: OrderTrackingData;
 }
 
 export interface CheckoutPaymentInfo {

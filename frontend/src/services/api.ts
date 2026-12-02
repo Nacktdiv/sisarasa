@@ -5,12 +5,18 @@ import type {
   AuthResponse,
   BookmarkToggleResponse,
   CreateOrderResponse,
+  DeliveryQuoteResponse,
+  DeliveryStatus,
+  FoodConditionStatus,
+  FulfillmentType,
   HealthResponse,
   MerchantDetailResponse,
   NearbyBoxesParams,
   NearbyBoxesResponse,
+  Order,
   OrderDetailResponse,
   OrdersListResponse,
+  OrderTrackingResponse,
   QualityClaim,
   QualityClaimResponse,
   User,
@@ -372,13 +378,47 @@ export function toggleMerchantBookmark(merchantId: number): Promise<BookmarkTogg
   });
 }
 
+export interface CreateOrderOptions {
+  couponCode?: string;
+  fulfillmentType?: FulfillmentType;
+  deliveryAddress?: string;
+  deliveryLatitude?: number;
+  deliveryLongitude?: number;
+  deliveryNotes?: string;
+}
+
+export function fetchDeliveryQuote(
+  boxId: number,
+  lat: number,
+  lng: number,
+): Promise<DeliveryQuoteResponse> {
+  return apiRequest<DeliveryQuoteResponse>(
+    `/boxes/${boxId}/delivery-quote?lat=${encodeURIComponent(String(lat))}&lng=${encodeURIComponent(String(lng))}`,
+    { authenticated: false },
+  );
+}
+
 export function createOrder(
   boxId: number,
-  couponCode?: string,
+  options: string | CreateOrderOptions = {},
 ): Promise<CreateOrderResponse> {
-  const payload: { box_id: number; coupon_code?: string } = { box_id: boxId };
-  if (couponCode && couponCode.trim() !== '') {
-    payload.coupon_code = couponCode.trim();
+  const normalized: CreateOrderOptions =
+    typeof options === 'string' ? { couponCode: options } : options;
+
+  const payload: Record<string, unknown> = {
+    box_id: boxId,
+    fulfillment_type: normalized.fulfillmentType ?? 'pickup',
+  };
+  if (normalized.couponCode && normalized.couponCode.trim() !== '') {
+    payload.coupon_code = normalized.couponCode.trim();
+  }
+  if (payload.fulfillment_type === 'delivery') {
+    payload.delivery_address = normalized.deliveryAddress?.trim() ?? '';
+    payload.delivery_latitude = normalized.deliveryLatitude;
+    payload.delivery_longitude = normalized.deliveryLongitude;
+    if (normalized.deliveryNotes && normalized.deliveryNotes.trim() !== '') {
+      payload.delivery_notes = normalized.deliveryNotes.trim();
+    }
   }
 
   return apiRequest<CreateOrderResponse>('/orders', {
@@ -393,6 +433,60 @@ export function fetchOrders(): Promise<OrdersListResponse> {
 
 export function fetchOrderDetail(orderId: number): Promise<OrderDetailResponse> {
   return apiRequest<OrderDetailResponse>(`/orders/${orderId}`);
+}
+
+export function fetchOrderTracking(orderId: number): Promise<OrderTrackingResponse> {
+  return apiRequest<OrderTrackingResponse>(`/orders/${orderId}/tracking`);
+}
+
+export function fetchDriverAvailableOrders(): Promise<OrdersListResponse> {
+  return apiRequest<OrdersListResponse>('/driver/orders/available');
+}
+
+export function fetchDriverActiveOrders(): Promise<OrdersListResponse> {
+  return apiRequest<OrdersListResponse>('/driver/orders/active');
+}
+
+export async function driverAcceptOrder(
+  orderId: number,
+  coords?: { lat: number; lng: number },
+): Promise<Order> {
+  const response = await apiRequest<{ data: Order }>(`/driver/orders/${orderId}/accept`, {
+    method: 'POST',
+    body: JSON.stringify(
+      coords ? { latitude: coords.lat, longitude: coords.lng } : {},
+    ),
+  });
+  return response.data;
+}
+
+export async function driverUpdateLocation(
+  orderId: number,
+  lat: number,
+  lng: number,
+): Promise<Order> {
+  const response = await apiRequest<{ data: Order }>(`/driver/orders/${orderId}/location`, {
+    method: 'PATCH',
+    body: JSON.stringify({ latitude: lat, longitude: lng }),
+  });
+  return response.data;
+}
+
+export async function driverUpdateStatus(
+  orderId: number,
+  payload: {
+    delivery_status?: Extract<DeliveryStatus, 'picking_up' | 'on_the_way' | 'delivered'>;
+    food_condition_status?: FoodConditionStatus;
+    food_condition_note?: string;
+    latitude?: number;
+    longitude?: number;
+  },
+): Promise<Order> {
+  const response = await apiRequest<{ data: Order }>(`/driver/orders/${orderId}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+  return response.data;
 }
 
 export interface SubmitQualityClaimPayload {

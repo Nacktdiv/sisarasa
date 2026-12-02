@@ -25,6 +25,8 @@ import {
   formatPickupWindow,
   formatRupiah,
   getClaimStatusMeta,
+  getDeliveryStatusMeta,
+  getFoodConditionMeta,
   getOrderStatusMeta,
 } from '@/lib/format';
 import { extractApiErrorMessage, fetchOrders } from '@/services/api';
@@ -198,9 +200,15 @@ export default function OrdersScreen() {
           </View>
         ) : (
           orders.map((order) => {
-            const statusMeta = getOrderStatusMeta(order.order_status, colors);
+            const isDelivery = order.fulfillment_type === 'delivery';
+            const statusMeta = isDelivery
+              ? getDeliveryStatusMeta(order.delivery_status, colors)
+              : getOrderStatusMeta(order.order_status, colors);
+            const conditionMeta = isDelivery
+              ? getFoodConditionMeta(order.food_condition_status, colors)
+              : null;
             const merchant = order.box?.merchant;
-            const showQr = order.order_status === 'paid' || order.order_status === 'pending';
+            const showQr = !isDelivery && (order.order_status === 'paid' || order.order_status === 'pending');
 
             return (
               <View
@@ -210,14 +218,25 @@ export default function OrdersScreen() {
                   { backgroundColor: colors.backgroundElement, borderColor: colors.border },
                 ]}>
                 <View style={styles.ticketHeader}>
-                  <View
-                    style={[
-                      styles.statusPill,
-                      { backgroundColor: statusMeta.backgroundColor },
-                    ]}>
-                    <Text style={[styles.statusText, { color: statusMeta.textColor }]}>
-                      {statusMeta.label}
-                    </Text>
+                  <View style={styles.ticketBadgeRow}>
+                    <View
+                      style={[
+                        styles.statusPill,
+                        { backgroundColor: statusMeta.backgroundColor },
+                      ]}>
+                      <Text style={[styles.statusText, { color: statusMeta.textColor }]}>
+                        {statusMeta.label}
+                      </Text>
+                    </View>
+                    <View
+                      style={[
+                        styles.statusPill,
+                        { backgroundColor: colors.backgroundContainer },
+                      ]}>
+                      <Text style={[styles.statusText, { color: colors.textSecondary }]}>
+                        {isDelivery ? 'Pesan Antar' : 'Self-Pickup'}
+                      </Text>
+                    </View>
                   </View>
                   <Text style={[styles.paidText, { color: colors.primary }]}>
                     {formatRupiah(order.total_paid)}
@@ -230,6 +249,58 @@ export default function OrdersScreen() {
                 <Text style={[styles.boxTitle, { color: colors.text }]}>
                   {order.box?.title ?? 'Surprise Box'}
                 </Text>
+
+                {isDelivery && (
+                  <View
+                    style={[
+                      styles.deliverySummaryBox,
+                      { backgroundColor: colors.backgroundContainer, borderColor: colors.border },
+                    ]}>
+                    {order.delivery_address && (
+                      <Text style={[styles.safetyDetail, { color: colors.text }]}>
+                        Antar ke: {order.delivery_address}
+                      </Text>
+                    )}
+                    {conditionMeta && (
+                      <View style={styles.conditionRow}>
+                        <Text style={[styles.safetyTitle, { color: colors.primary }]}>
+                          Kondisi Paket:
+                        </Text>
+                        <View
+                          style={[
+                            styles.statusPill,
+                            { backgroundColor: conditionMeta.backgroundColor },
+                          ]}>
+                          <Text style={[styles.statusText, { color: conditionMeta.textColor }]}>
+                            {conditionMeta.label}
+                          </Text>
+                        </View>
+                      </View>
+                    )}
+                    {order.food_condition_note && (
+                      <Text style={[styles.safetyDetail, { color: colors.textSecondary }]}>
+                        {order.food_condition_note}
+                      </Text>
+                    )}
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() =>
+                        router.push({
+                          pathname: '/orders/[id]/tracking',
+                          params: { id: String(order.id) },
+                        })
+                      }
+                      style={[
+                        styles.trackBtn,
+                        { backgroundColor: colors.primaryContainer },
+                      ]}>
+                      <Ionicons name="map-outline" size={16} color={colors.onPrimary} />
+                      <Text style={[styles.trackBtnText, { color: colors.onPrimary }]}>
+                        Pantau Live di Peta Leaflet
+                      </Text>
+                    </Pressable>
+                  </View>
+                )}
 
                 {showQr && (
                   <>
@@ -455,6 +526,39 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
+  },
+  ticketBadgeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    flex: 1,
+  },
+  deliverySummaryBox: {
+    width: '100%',
+    padding: 12,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    gap: 8,
+  },
+  conditionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  trackBtn: {
+    minHeight: 44,
+    borderRadius: Radius.pill,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 2,
+  },
+  trackBtnText: {
+    fontSize: 13,
+    fontWeight: '700',
   },
   statusPill: {
     paddingHorizontal: 10,
