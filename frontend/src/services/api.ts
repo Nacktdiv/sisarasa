@@ -7,6 +7,7 @@ import type {
   CreateOrderResponse,
   DeliveryQuoteResponse,
   DeliveryStatus,
+  FeedbackReport,
   FoodConditionStatus,
   FulfillmentType,
   HealthResponse,
@@ -20,6 +21,7 @@ import type {
   PaymentHelpAction,
   QualityClaim,
   QualityClaimResponse,
+  SubmitFeedbackPayload,
   User,
 } from '@/types/sisarasa';
 
@@ -665,5 +667,20 @@ export async function submitQualityClaim(
     },
   );
 
+  return response.data;
+}
+
+export async function fetchMyFeedbackReports(): Promise<FeedbackReport[]> {
+  const response = await apiRequest<{ data: FeedbackReport[] }>('/feedback');
+  return response.data;
+}
+
+export async function submitFeedbackReport(
+  payload: SubmitFeedbackPayload,
+): Promise<FeedbackReport> {
+  const response = await apiRequest<{ data: FeedbackReport }>('/feedback', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
   return response.data;
 }

@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FeedbackSectionCard } from '@/components/feedback-section-card';
 import { OfflineBanner } from '@/components/offline-banner';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
@@ -117,6 +118,8 @@ export default function ImpactScreen() {
             Total Penghematan Belanja Pangan
           </Text>
         </View>
+
+        <FeedbackSectionCard authenticated={Boolean(user)} />
       </ScrollView>
     </SafeAreaView>
   );

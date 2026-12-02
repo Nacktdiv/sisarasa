@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FeedbackSectionCard } from '@/components/feedback-section-card';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import { formatDateTimeId, formatRupiah } from '@/lib/format';
@@ -117,6 +118,8 @@ export default function DriverProfileScreen() {
             </View>
           ))
         )}
+
+        <FeedbackSectionCard authenticated={Boolean(user)} />
       </ScrollView>
     </SafeAreaView>
   );

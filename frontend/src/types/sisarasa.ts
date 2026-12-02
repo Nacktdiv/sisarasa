@@ -272,3 +272,26 @@ export interface BookmarkToggleResponse {
     is_bookmarked: boolean;
   };
 }
+
+export type FeedbackCategory = 'bug' | 'complaint' | 'suggestion' | 'fraud_report' | 'other';
+export type FeedbackStatus = 'open' | 'in_review' | 'resolved' | 'dismissed';
+
+export interface FeedbackReport {
+  id: number;
+  reporter_role: UserRole;
+  category: FeedbackCategory;
+  subject: string;
+  message: string;
+  order_id: number | null;
+  status: FeedbackStatus;
+  admin_note: string | null;
+  resolved_at: string | null;
+  created_at: string | null;
+}
+
+export interface SubmitFeedbackPayload {
+  category: FeedbackCategory;
+  subject: string;
+  message: string;
+  order_id?: number;
+}
