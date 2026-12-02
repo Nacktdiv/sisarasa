@@ -65,4 +65,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Bookmark::class);
     }
+
+    public function assignedDeliveries(): HasMany
+    {
+        return $this->hasMany(Order::class, 'driver_id');
+    }
 }

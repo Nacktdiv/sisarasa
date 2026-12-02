@@ -86,5 +86,15 @@ class DatabaseSeeder extends Seeder
                 'total_money_saved' => 54000,
             ],
         );
+
+        User::firstOrCreate(
+            ['email' => 'driver@sisarasa.id'],
+            [
+                'name' => 'Kurir SisaRasa Kediri',
+                'phone' => '085799887766',
+                'password' => Hash::make('password'),
+                'role' => 'driver',
+            ],
+        );
     }
 }
