@@ -4,6 +4,14 @@ Semua perubahan signifikan pada project **SisaRasa** dicatat di file ini berdasa
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-02
+
+### Fixed
+- **Gemma 4 26B Parser, Thinking Latency & Retry (`backend/app/Services/GemmaVisionClient.php`)**:
+  - Memfilter part `thought: true` pada `extractCandidateText()` dan mengambil blok `<SISARASA_OUTPUT>...</SISARASA_OUTPUT>` terakhir pada `extractTaggedBlock()` agar kutipan tag di chain-of-thought tidak menutupi JSON hasil akhir.
+  - Menambahkan `thinkingConfig.thinkingLevel = 'MINIMAL'` untuk keluarga model `gemma-4` / `gemini-3` / `gemini-4`, menaikkan timeout default ke `55` detik (`QualityClaimService` & `BoxSampleVerificationService`), serta retry otomatis hingga 3 percobaan untuk error `ConnectionException` / HTTP `429` / `503`.
+- **Operasional Queue Worker**: Mengidentifikasi worker daemon `sisarasa-queue` yang masih memegang snapshot `.env` lama sebelum `GEMINI_API_KEY` diisi dan me-restart worker agar `EvaluateQualityClaimJob` memakai key terbaru.
+
 ## [0.3.1] - 2026-12-02
 
 ### Fixed
