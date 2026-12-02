@@ -102,7 +102,7 @@ cd frontend && npx tsc --noEmit && npm run lint
 
 ---
 
-## Fase 3 — Klaim Kualitas (Gemini Vision AI), Bot WhatsApp & Notifikasi Radius
+## Fase 3 — Klaim Kualitas (Gemini Vision AI), Bot WhatsApp & Notifikasi Radius (Selesai)
 
 **Tujuan**: Menghubungkan integrasi eksternal pada `backend/config/services.php` serta alur klaim kualitas foto.
 
@@ -126,19 +126,19 @@ cd frontend && npx tsc --noEmit && npm run lint
 
 ---
 
-## Fase 4 — Keamanan Produksi, Auth Portal Web & Hardening
+## Fase 4 — Keamanan Produksi, Auth Portal Web & Hardening (Selesai)
 
 **Tujuan**: Menutup celah akses, memisahkan hak akses mitra vs admin di Web Portal, dan menyiapkan deploy produksi.
 
 ### Checklist Backend (`backend/`)
-- [ ] Buat `app/Http/Controllers/Web/AuthController.php` & `resources/js/Pages/Login.tsx` (login session standar Laravel tanpa starter kit berat) untuk memproteksi `/`, `/stok`, `/kemitraan`, `/analitik`.
-- [ ] Terapkan scoping role: `merchant` hanya melihat/mengubah outlet dan paket miliknya; `admin` mengakses `/kemitraan` dan `/analitik`.
-- [ ] Tambah rate limiting (`throttle`) pada endpoint auth, checkout, dan webhook, serta fitur unggah dokumen sertifikat halal (`halal_cert_document_path`).
-- [ ] Evaluasi upgrade query jarak di `SurpriseBoxController` ke PostGIS `ST_DWithin` bila data mitra bertambah besar.
+- [x] Buat `app/Http/Controllers/Web/AuthController.php` & `resources/js/Pages/Login.tsx` (login session standar Laravel tanpa starter kit berat) untuk memproteksi `/`, `/stok`, `/kemitraan`, `/analitik`.
+- [x] Terapkan scoping role: `merchant` hanya melihat/mengubah outlet dan paket miliknya; `admin` mengakses `/kemitraan` dan `/analitik`.
+- [x] Tambah rate limiting (`throttle`) pada endpoint auth, checkout, dan webhook, serta fitur unggah dokumen sertifikat halal (`halal_cert_document_path`).
+- [x] Evaluasi upgrade query jarak di `SurpriseBoxController` ke PostGIS `ST_DWithin` bila data mitra bertambah besar.
 
 ### Checklist Frontend (`frontend/`)
-- [ ] Konfigurasi deep linking `sisarasa://` di `_layout.tsx` untuk callback pembayaran Midtrans.
-- [ ] Lengkapi retry jaringan, state offline, dan uji build static/preview (`npx expo export --platform web`).
+- [x] Konfigurasi deep linking `sisarasa://` di `_layout.tsx` untuk callback pembayaran Midtrans.
+- [x] Lengkapi retry jaringan, state offline, dan uji build static/preview (`npx expo export --platform web`).
 
 ### Verifikasi Fase 4
 ```bash

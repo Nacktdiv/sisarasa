@@ -4,7 +4,14 @@ Semua perubahan signifikan pada project **SisaRasa** dicatat di file ini berdasa
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
 ### Added
+- Hardening keamanan, auth Web Portal, dan skalabilitas Fase 4:
+  - Autentikasi session Web Portal (`Web\AuthController`, `Login.tsx`, middleware `EnsurePortalRole`) yang memproteksi `/`, `/stok`, `/kemitraan`, `/analitik`, memblokir role `buyer` (`403`), serta mengisolasi data & mutasi `merchant` hanya untuk outlet miliknya.
+  - Fitur unggah & penggantian dokumen sertifikat halal (`halal_cert_document_path`) pada `/kemitraan/{merchant}/halal` dan `MerchantVerification.tsx`.
+  - Rate limiting terpusat di `AppServiceProvider` (`throttle:auth` 10/mnt, `throttle:checkout` 20/mnt, `throttle:webhooks` 60/mnt) dan upgrade query radius `SurpriseBoxController::nearby` ke PostGIS `ST_DWithin` (dengan indeks GIST geografis PostgreSQL + fallback Haversine untuk SQLite test).
+  - Deep linking `sisarasa://` pada `_layout.tsx` & `checkout.tsx` (`openAuthSessionAsync`) untuk callback pembayaran Midtrans, serta timeout 12 detik, retry otomatis request `GET`, dan `OfflineBanner` pada layar mobile.
 - Alur klaim kualitas, bot WhatsApp & notifikasi radius Fase 3:
   - `QualityClaimService`, `EvaluateQualityClaimJob`, `QualityClaimResource`, dan endpoint `POST /api/v1/orders/{order}/claims` (simpan foto bukti ke `Storage`, evaluasi Gemini Vision AI JSON schema dengan fallback manual bila `GEMINI_API_KEY` kosong).
   - `WhatsAppBotService`, `WhatsAppWebhookController` (`POST /api/v1/webhooks/whatsapp` berproteksi `X-Webhook-Secret` untuk perintah `STOK <angka>`, `BUKA`, `TUTUP`), jadwal pengingat harian `19:30 WIB` (`whatsapp:send-stock-reminders`), dan `NotifyNearbyBuyersJob` via FCM HTTP v1 (OAuth2 JWT tanpa SDK eksternal).
