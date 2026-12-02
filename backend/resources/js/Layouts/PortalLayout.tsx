@@ -35,6 +35,12 @@ const NAV_ITEMS = [
         icon: Package,
     },
     {
+        href: '/pesanan',
+        label: 'Pesanan & Verifikasi',
+        group: 'mitra',
+        icon: ShieldCheck,
+    },
+    {
         href: '/kemitraan',
         label: 'Verifikasi Mitra & Halal',
         group: 'admin',
@@ -266,23 +272,32 @@ export default function PortalLayout({
                                     <Menu className="h-5 w-5" aria-hidden="true" />
                                 </button>
                                 <div className="flex min-w-0 items-center gap-2 text-sm">
-                                    <span className="hidden font-medium text-muted sm:inline">
+                                    <span className="hidden text-xs font-medium text-muted sm:inline">
                                         {sectionLabel}
                                     </span>
-                                    <span className="hidden text-outline sm:inline" aria-hidden="true">
+                                    <span className="hidden text-outline-variant sm:inline" aria-hidden="true">
                                         /
                                     </span>
-                                    <span className="truncate font-bold text-primary">{title}</span>
+                                    <span className="truncate font-bold text-on-surface">{title}</span>
                                 </div>
                             </div>
 
-                            <Link
-                                href="/stok"
-                                className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full bg-primary-container px-4 py-2 text-xs font-semibold text-on-primary transition-colors hover:bg-primary"
-                            >
-                                <Package className="h-4 w-4" aria-hidden="true" />
-                                <span>Atur Stok</span>
-                            </Link>
+                            <div className="flex items-center gap-2.5">
+                                <Link
+                                    href="/pesanan"
+                                    className="hidden min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-3.5 py-1.5 text-xs font-semibold text-on-surface transition-colors hover:bg-surface-container-low sm:inline-flex"
+                                >
+                                    <ShieldCheck className="h-3.5 w-3.5 text-secondary" aria-hidden="true" />
+                                    <span>Verifikasi Pesanan</span>
+                                </Link>
+                                <Link
+                                    href="/stok"
+                                    className="inline-flex min-h-[38px] shrink-0 items-center gap-2 rounded-full bg-primary-container px-4 py-1.5 text-xs font-semibold text-on-primary transition-colors hover:bg-primary"
+                                >
+                                    <Package className="h-4 w-4" aria-hidden="true" />
+                                    <span>Atur Stok</span>
+                                </Link>
+                            </div>
                         </div>
                     </header>
 

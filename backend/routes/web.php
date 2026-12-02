@@ -14,6 +14,7 @@ Route::post('/logout', [AuthController::class, 'logout'])
 
 Route::middleware(['auth', 'portal.role:merchant,admin'])->group(function (): void {
     Route::get('/', [PortalController::class, 'dashboard'])->name('dashboard');
+    Route::get('/pesanan', [PortalController::class, 'ordersIndex'])->name('orders.index');
     Route::patch('/merchants/{merchant}/toggle-active', [PortalController::class, 'toggleMerchantActive'])
         ->name('merchants.toggle-active');
     Route::post('/pickup/verify', [PortalController::class, 'verifyPickup'])->name('pickup.verify');

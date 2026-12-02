@@ -569,6 +569,89 @@ class PortalController extends Controller
         ]);
     }
 
+    public function ordersIndex(Request $request): Response
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $merchantIds = $this->isAdmin($user)
+            ? Merchant::query()->pluck('id')
+            : Merchant::query()->where('user_id', $user->id)->pluck('id');
+
+        $orders = \App\Models\Order::query()
+            ->with([
+                'buyer:id,name,phone',
+                'driver:id,name,phone',
+                'surpriseBox:id,merchant_id,title,discount_price',
+                'surpriseBox.merchant:id,store_name,latitude,longitude',
+            ])
+            ->whereHas('surpriseBox', fn ($query) => $query->whereIn('merchant_id', $merchantIds))
+            ->latest('id')
+            ->limit(60)
+            ->get();
+
+        $orderRows = $orders->map(function (\App\Models\Order $order): array {
+            return [
+                'id' => $order->id,
+                'qr_token' => $order->qr_token,
+                'fulfillment_type' => $order->fulfillment_type ?? 'pickup',
+                'payment_status' => $order->payment_status,
+                'order_status' => $order->order_status,
+                'delivery_status' => $order->delivery_status,
+                'food_condition_status' => $order->food_condition_status,
+                'food_condition_note' => $order->food_condition_note,
+                'delivery_address' => $order->delivery_address,
+                'total_paid' => (float) $order->total_paid,
+                'delivery_fee' => (float) ($order->delivery_fee ?? 0),
+                'buyer_name' => $order->buyer?->name ?? 'Konsumen',
+                'driver_name' => $order->driver?->name,
+                'box_title' => $order->surpriseBox?->title ?? 'Surprise Box',
+                'store_name' => $order->surpriseBox?->merchant?->store_name ?? 'Outlet',
+                'picked_up_at' => $order->picked_up_at?->toIso8601String(),
+                'created_at' => $order->created_at?->toIso8601String(),
+            ];
+        })->values();
+
+        $activeDeliveries = $orders
+            ->filter(
+                fn (\App\Models\Order $order): bool => ($order->fulfillment_type ?? 'pickup') === 'delivery'
+                    && ! in_array($order->delivery_status, ['delivered', 'cancelled'], true)
+                    && $order->surpriseBox?->merchant !== null,
+            )
+            ->map(function (\App\Models\Order $order): array {
+                $merchant = $order->surpriseBox->merchant;
+
+                return [
+                    'id' => $order->id,
+                    'qr_token' => $order->qr_token,
+                    'store_name' => $merchant->store_name,
+                    'merchant_lat' => (float) $merchant->latitude,
+                    'merchant_lng' => (float) $merchant->longitude,
+                    'buyer_lat' => $order->delivery_latitude !== null ? (float) $order->delivery_latitude : null,
+                    'buyer_lng' => $order->delivery_longitude !== null ? (float) $order->delivery_longitude : null,
+                    'driver_lat' => $order->driver_latitude !== null ? (float) $order->driver_latitude : null,
+                    'driver_lng' => $order->driver_longitude !== null ? (float) $order->driver_longitude : null,
+                    'delivery_status' => $order->delivery_status,
+                    'food_condition_note' => $order->food_condition_note,
+                ];
+            })
+            ->values();
+
+        return Inertia::render('OrderConfirmation', [
+            'orders' => $orderRows,
+            'activeDeliveries' => $activeDeliveries,
+            'summary' => [
+                'total_orders' => $orders->count(),
+                'ready_pickup' => $orders->filter(
+                    fn (\App\Models\Order $o): bool => ($o->fulfillment_type ?? 'pickup') === 'pickup' && $o->order_status === 'paid',
+                )->count(),
+                'active_deliveries' => $activeDeliveries->count(),
+                'completed' => $orders->filter(
+                    fn (\App\Models\Order $o): bool => $o->order_status === 'picked_up' || $o->delivery_status === 'delivered',
+                )->count(),
+            ],
+        ]);
+    }
+
     private function isAdmin(User $user): bool
     {
         return $user->role === 'admin';

@@ -103,9 +103,13 @@ export default function MerchantVerification({ merchants }: MerchantVerification
     return (
         <PortalLayout title="Verifikasi Mitra & Halal" sectionLabel="Super Admin">
             {/* Header & Real Verification Summary */}
-            <section className="flex flex-col justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-container-low p-5 sm:flex-row sm:items-center sm:p-6">
-                <div className="space-y-1">
-                    <h1 className="text-2xl font-bold tracking-tight text-on-surface">
+            <section className="flex flex-col justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 sm:flex-row sm:items-end sm:p-6">
+                <div className="space-y-1.5">
+                    <span className="inline-flex items-center gap-2 rounded-full bg-secondary-container/70 px-3 py-1 text-xs font-bold text-on-secondary-container">
+                        <span className="h-2 w-2 rounded-full bg-secondary" aria-hidden="true" />
+                        VERIFIKASI HALAL &amp; KEMITRAAN
+                    </span>
+                    <h1 className="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">
                         Verifikasi Kemitraan &amp; Status Halal
                     </h1>
                     <p className="text-sm text-on-surface-variant">
@@ -114,13 +118,13 @@ export default function MerchantVerification({ merchants }: MerchantVerification
                 </div>
 
                 <div className="flex flex-wrap gap-3">
-                    <div className="rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-2.5">
+                    <div className="rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2.5">
                         <p className="text-xs font-medium text-muted">Outlet Aktif</p>
                         <p className="text-lg font-bold text-on-surface">
                             {activeCount} / {merchants.length}
                         </p>
                     </div>
-                    <div className="rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-2.5">
+                    <div className="rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2.5">
                         <p className="text-xs font-medium text-muted">Verified Halal</p>
                         <p className="text-lg font-bold text-secondary">{verifiedCount}</p>
                     </div>
