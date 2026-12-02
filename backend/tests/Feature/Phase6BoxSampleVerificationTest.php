@@ -81,6 +81,8 @@ class Phase6BoxSampleVerificationTest extends TestCase
             'merchant_id' => $merchant->id,
             'title' => 'Paket Roti Malam',
             'original_price' => 45000,
+            'produced_at' => now('Asia/Jakarta')->subHours(2)->format('Y-m-d\TH:i'),
+            'storage_condition' => 'closed_room_temp',
             'photo' => $this->fakeSampleUpload('roti-segar.png'),
         ]);
 
