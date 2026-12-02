@@ -1,5 +1,7 @@
 export type HalalStatus = 'verified_mui' | 'self_declare' | 'non_halal';
 
+export type EdibilityStatus = 'edible' | 'inedible_compost_feed';
+
 export type OrderStatus = 'pending' | 'paid' | 'picked_up' | 'refunded';
 
 export type PaymentStatus = 'unpaid' | 'paid' | 'failed' | 'expired';
@@ -68,12 +70,32 @@ export interface StockBoxRow {
     pickup_window: string | null;
     title: string;
     description: string | null;
+    sample_photo_url: string | null;
+    edibility_status: EdibilityStatus;
+    quality_score: number | null;
+    ai_price_min: number | null;
+    ai_price_max: number | null;
+    ai_summary: string | null;
     original_price: number;
     discount_price: number;
     stock_available: number;
     packed_at: string | null;
     best_before: string | null;
     is_active: boolean;
+}
+
+export interface SampleAnalysisResult {
+    sample_photo_url: string;
+    quality_score: number;
+    edibility_status: EdibilityStatus;
+    suggested_price_min: number;
+    suggested_price_max: number;
+    ai_analysis: {
+        status?: string;
+        source?: string;
+        model?: string;
+        summary?: string;
+    };
 }
 
 export interface MerchantRow {

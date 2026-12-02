@@ -1,17 +1,20 @@
 import { router, useForm } from '@inertiajs/react';
 import {
     AlertCircle,
+    Camera,
+    CheckCircle2,
     Minus,
     Package,
     Plus,
     Search,
+    Sparkles,
     Trash2,
     X,
 } from 'lucide-react';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import PortalLayout from '@/Layouts/PortalLayout';
 import { formatRupiah, getDiscountPercent } from '@/lib/format';
-import type { StockBoxRow } from '@/types/portal';
+import type { SampleAnalysisResult, StockBoxRow } from '@/types/portal';
 
 interface MerchantOption {
     id: number;
@@ -29,15 +32,35 @@ export default function StockManagement({ boxes, merchants }: StockManagementPro
     const [busyBoxId, setBusyBoxId] = useState<number | null>(null);
     const [modalOpen, setModalOpen] = useState(false);
 
+    const [sampleFile, setSampleFile] = useState<File | null>(null);
+    const [samplePreview, setSamplePreview] = useState<string | null>(null);
+    const [analyzingSample, setAnalyzingSample] = useState(false);
+    const [sampleError, setSampleError] = useState<string | null>(null);
+    const [analysisResult, setAnalysisResult] = useState<SampleAnalysisResult | null>(null);
+
     const createForm = useForm({
         merchant_id: merchants[0]?.id ? String(merchants[0].id) : '',
         title: '',
         description: '',
+        sample_photo_url: '',
+        edibility_status: 'edible',
+        quality_score: '',
+        ai_price_min: '',
+        ai_price_max: '',
+        ai_summary: '',
         original_price: '45000',
         discount_price: '18000',
         stock_available: '4',
         is_active: true,
     });
+
+    useEffect(() => {
+        return () => {
+            if (samplePreview) {
+                URL.revokeObjectURL(samplePreview);
+            }
+        };
+    }, [samplePreview]);
 
     useEffect(() => {
         if (!modalOpen) {
@@ -111,13 +134,113 @@ export default function StockManagement({ boxes, merchants }: StockManagementPro
         });
     };
 
+    const handleSampleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0] ?? null;
+        setSampleFile(file);
+        setAnalysisResult(null);
+        setSampleError(null);
+        if (samplePreview) {
+            URL.revokeObjectURL(samplePreview);
+        }
+        setSamplePreview(file ? URL.createObjectURL(file) : null);
+        createForm.setData((prev) => ({
+            ...prev,
+            sample_photo_url: '',
+            quality_score: '',
+            ai_price_min: '',
+            ai_price_max: '',
+            ai_summary: '',
+        }));
+    };
+
+    const handleAnalyzeSample = async () => {
+        if (!sampleFile) {
+            setSampleError('Ambil atau unggah foto sampel makanan terlebih dahulu.');
+            return;
+        }
+        const csrfToken =
+            document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? '';
+
+        setAnalyzingSample(true);
+        setSampleError(null);
+        try {
+            const payload = new FormData();
+            payload.append('merchant_id', createForm.data.merchant_id);
+            payload.append('original_price', createForm.data.original_price);
+            if (createForm.data.title.trim()) {
+                payload.append('title', createForm.data.title.trim());
+            }
+            payload.append('photo', sampleFile);
+
+            const res = await fetch('/stok/analyze-sample', {
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                body: payload,
+            });
+            const body = (await res.json()) as {
+                data?: SampleAnalysisResult;
+                message?: string;
+            };
+            if (!res.ok || !body.data) {
+                throw new Error(body.message || 'Gagal menganalisis foto sampel makanan.');
+            }
+
+            const analyzed = body.data;
+            const midpoint =
+                Math.round(
+                    ((analyzed.suggested_price_min + analyzed.suggested_price_max) / 2) / 500,
+                ) * 500;
+            const clampedInitialPrice = Math.min(
+                analyzed.suggested_price_max,
+                Math.max(analyzed.suggested_price_min, midpoint),
+            );
+
+            setAnalysisResult(analyzed);
+            createForm.setData((prev) => ({
+                ...prev,
+                sample_photo_url: analyzed.sample_photo_url,
+                edibility_status: analyzed.edibility_status,
+                quality_score: String(analyzed.quality_score),
+                ai_price_min: String(analyzed.suggested_price_min),
+                ai_price_max: String(analyzed.suggested_price_max),
+                ai_summary: analyzed.ai_analysis?.summary ?? '',
+                discount_price: String(clampedInitialPrice),
+            }));
+        } catch (error) {
+            setSampleError(
+                error instanceof Error ? error.message : 'Gagal menganalisis foto sampel.',
+            );
+        } finally {
+            setAnalyzingSample(false);
+        }
+    };
+
     const handleCreateSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
+        if (!analysisResult) {
+            setSampleError('Wajib analisis foto sampel makanan sebelum memposting paket harian.');
+            return;
+        }
         createForm.post('/stok', {
             preserveScroll: true,
             onSuccess: () => {
                 setModalOpen(false);
-                createForm.reset('title', 'description');
+                setSampleFile(null);
+                setSamplePreview(null);
+                setAnalysisResult(null);
+                setSampleError(null);
+                createForm.reset(
+                    'title',
+                    'description',
+                    'sample_photo_url',
+                    'quality_score',
+                    'ai_price_min',
+                    'ai_price_max',
+                    'ai_summary',
+                );
             },
         });
     };
@@ -244,13 +367,22 @@ export default function StockManagement({ boxes, merchants }: StockManagementPro
                             >
                                 <div>
                                     <div className="flex items-start justify-between gap-3">
-                                        <div>
-                                            <p className="text-xs font-semibold text-secondary">
-                                                {box.merchant_name}
-                                            </p>
-                                            <h2 className="mt-0.5 text-lg font-bold text-on-surface">
-                                                {box.title}
-                                            </h2>
+                                        <div className="flex items-start gap-3">
+                                            {box.sample_photo_url && (
+                                                <img
+                                                    src={box.sample_photo_url}
+                                                    alt={`Sampel ${box.title}`}
+                                                    className="h-14 w-14 shrink-0 rounded-xl border border-outline-variant object-cover"
+                                                />
+                                            )}
+                                            <div>
+                                                <p className="text-xs font-semibold text-secondary">
+                                                    {box.merchant_name}
+                                                </p>
+                                                <h2 className="mt-0.5 text-lg font-bold text-on-surface">
+                                                    {box.title}
+                                                </h2>
+                                            </div>
                                         </div>
                                         <span
                                             className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${
@@ -261,6 +393,27 @@ export default function StockManagement({ boxes, merchants }: StockManagementPro
                                         >
                                             {box.is_active ? 'Aktif' : 'Nonaktif'}
                                         </span>
+                                    </div>
+
+                                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                                        <span
+                                            className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                                                box.edibility_status === 'inedible_compost_feed'
+                                                    ? 'bg-tertiary-fixed text-on-tertiary-fixed-variant'
+                                                    : 'bg-secondary-container text-on-secondary-container'
+                                            }`}
+                                        >
+                                            {box.edibility_status === 'inedible_compost_feed'
+                                                ? 'Pakan Ternak / Kompos'
+                                                : 'Layak Makan'}
+                                            {box.quality_score !== null ? ` · ${box.quality_score}%` : ''}
+                                        </span>
+                                        {box.ai_price_min !== null && box.ai_price_max !== null && (
+                                            <span className="text-xs font-medium text-muted">
+                                                Rentang AI: {formatRupiah(box.ai_price_min)} –{' '}
+                                                {formatRupiah(box.ai_price_max)}
+                                            </span>
+                                        )}
                                     </div>
 
                                     {box.description && (
@@ -433,7 +586,7 @@ export default function StockManagement({ boxes, merchants }: StockManagementPro
                                 />
                             </div>
 
-                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 <div>
                                     <label
                                         htmlFor="box-original-price"
@@ -448,29 +601,10 @@ export default function StockManagement({ boxes, merchants }: StockManagementPro
                                         step={500}
                                         required
                                         value={createForm.data.original_price}
-                                        onChange={(event) =>
-                                            createForm.setData('original_price', event.target.value)
-                                        }
-                                        className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface"
-                                    />
-                                </div>
-                                <div>
-                                    <label
-                                        htmlFor="box-discount-price"
-                                        className="block text-xs font-semibold text-on-surface-variant"
-                                    >
-                                        Harga Rescue (Rp)
-                                    </label>
-                                    <input
-                                        id="box-discount-price"
-                                        type="number"
-                                        min={500}
-                                        step={500}
-                                        required
-                                        value={createForm.data.discount_price}
-                                        onChange={(event) =>
-                                            createForm.setData('discount_price', event.target.value)
-                                        }
+                                        onChange={(event) => {
+                                            createForm.setData('original_price', event.target.value);
+                                            setAnalysisResult(null);
+                                        }}
                                         className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface"
                                     />
                                 </div>
@@ -494,6 +628,149 @@ export default function StockManagement({ boxes, merchants }: StockManagementPro
                                         className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface"
                                     />
                                 </div>
+                            </div>
+
+                            {/* Daily Sample Photo & AI Quality Verification */}
+                            <div className="space-y-3 rounded-xl border border-outline-variant bg-surface-container-low p-4">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <p className="text-xs font-bold text-on-surface">
+                                            1. Foto Sampel Makanan Harian (Wajib)
+                                        </p>
+                                        <p className="text-[11px] text-on-surface-variant">
+                                            Gemma 4 26B mengecek kelayakan makan dan rentang harga wajar.
+                                        </p>
+                                    </div>
+                                    <label
+                                        htmlFor="box-sample-photo"
+                                        className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-3.5 py-1.5 text-xs font-semibold text-primary hover:bg-surface-container-high"
+                                    >
+                                        <Camera className="h-4 w-4" aria-hidden="true" />
+                                        <span>{sampleFile ? 'Ganti Foto' : 'Ambil / Pilih Foto'}</span>
+                                        <input
+                                            id="box-sample-photo"
+                                            type="file"
+                                            accept="image/*"
+                                            capture="environment"
+                                            onChange={handleSampleFileChange}
+                                            className="sr-only"
+                                        />
+                                    </label>
+                                </div>
+
+                                {samplePreview && (
+                                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                                        <img
+                                            src={samplePreview}
+                                            alt="Pratinjau foto sampel makanan"
+                                            className="h-24 w-24 shrink-0 rounded-xl border border-outline-variant object-cover"
+                                        />
+                                        <div className="flex-1 space-y-2">
+                                            <button
+                                                type="button"
+                                                disabled={analyzingSample}
+                                                onClick={() => void handleAnalyzeSample()}
+                                                className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-full bg-secondary px-4 py-2 text-xs font-semibold text-on-secondary transition-opacity hover:opacity-90 disabled:opacity-60"
+                                            >
+                                                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                                                <span>
+                                                    {analyzingSample
+                                                        ? 'Menganalisis via Gemma 4...'
+                                                        : 'Analisis Kualitas & Harga AI'}
+                                                </span>
+                                            </button>
+                                            {analysisResult && (
+                                                <p className="flex items-center gap-1 text-xs font-semibold text-secondary">
+                                                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                                                    <span>Analisis selesai — atur harga lewat slider di bawah.</span>
+                                                </p>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {sampleError && (
+                                    <p role="alert" className="flex items-center gap-1.5 text-xs font-semibold text-error">
+                                        <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                        <span>{sampleError}</span>
+                                    </p>
+                                )}
+
+                                {analysisResult && (
+                                    <div className="space-y-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-3.5">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <span className="text-xs font-bold text-on-surface">
+                                                Skor Kelayakan AI: {analysisResult.quality_score}%
+                                            </span>
+                                            <span
+                                                className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                                                    analysisResult.edibility_status ===
+                                                    'inedible_compost_feed'
+                                                        ? 'bg-tertiary-fixed text-on-tertiary-fixed-variant'
+                                                        : 'bg-secondary-container text-on-secondary-container'
+                                                }`}
+                                            >
+                                                {analysisResult.edibility_status ===
+                                                'inedible_compost_feed'
+                                                    ? 'Tidak Layak Makan (Pakan Ternak / Kompos)'
+                                                    : 'Layak Makan'}
+                                            </span>
+                                        </div>
+
+                                        <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-container">
+                                            <div
+                                                className={`h-full rounded-full transition-all ${
+                                                    analysisResult.edibility_status ===
+                                                    'inedible_compost_feed'
+                                                        ? 'bg-tertiary'
+                                                        : 'bg-secondary'
+                                                }`}
+                                                style={{ width: `${analysisResult.quality_score}%` }}
+                                            />
+                                        </div>
+
+                                        {analysisResult.ai_analysis?.summary && (
+                                            <p className="text-xs leading-relaxed text-on-surface-variant">
+                                                {analysisResult.ai_analysis.summary}
+                                            </p>
+                                        )}
+
+                                        <div className="space-y-1.5 border-t border-outline-variant/60 pt-3">
+                                            <div className="flex items-center justify-between">
+                                                <label
+                                                    htmlFor="box-price-slider"
+                                                    className="text-xs font-bold text-on-surface"
+                                                >
+                                                    2. Slider Harga Jual Wajar
+                                                </label>
+                                                <span className="text-sm font-extrabold text-primary">
+                                                    {formatRupiah(Number(createForm.data.discount_price || 0))} (Hemat{' '}
+                                                    {getDiscountPercent(
+                                                        Number(createForm.data.original_price || 1),
+                                                        Number(createForm.data.discount_price || 0),
+                                                    )}
+                                                    %)
+                                                </span>
+                                            </div>
+                                            <input
+                                                id="box-price-slider"
+                                                type="range"
+                                                min={analysisResult.suggested_price_min}
+                                                max={analysisResult.suggested_price_max}
+                                                step={500}
+                                                value={createForm.data.discount_price}
+                                                onChange={(event) =>
+                                                    createForm.setData('discount_price', event.target.value)
+                                                }
+                                                className="h-2 w-full cursor-pointer accent-primary"
+                                            />
+                                            <div className="flex justify-between text-[11px] font-semibold text-muted">
+                                                <span>Min: {formatRupiah(analysisResult.suggested_price_min)}</span>
+                                                <span>Max: {formatRupiah(analysisResult.suggested_price_max)}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
 
                             {(createForm.errors.discount_price ||
@@ -527,10 +804,10 @@ export default function StockManagement({ boxes, merchants }: StockManagementPro
                                 </button>
                                 <button
                                     type="submit"
-                                    disabled={createForm.processing}
-                                    className="min-h-[44px] rounded-xl bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary hover:bg-primary disabled:opacity-60"
+                                    disabled={createForm.processing || !analysisResult}
+                                    className="min-h-[44px] rounded-xl bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary hover:bg-primary disabled:opacity-50"
                                 >
-                                    {createForm.processing ? 'Menyimpan...' : 'Simpan Paket'}
+                                    {createForm.processing ? 'Mengunggah...' : 'Upload & Terbitkan Paket'}
                                 </button>
                             </div>
                         </form>
