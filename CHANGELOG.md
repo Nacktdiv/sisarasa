@@ -4,6 +4,23 @@ Semua perubahan signifikan pada project **SisaRasa** dicatat di file ini berdasa
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-02
+
+### Added
+- **Kesegaran Penjual & Tempat Penyimpanan (`produced_at`, `storage_condition`) (Fase 10)**: Penjual wajib mencantumkan waktu pembuatan makanan dan kondisi penyimpanan (kulkas/chiller, freezer, penghangat, wadah tertutup suhu ruang, atau etalase terbuka) saat menganalisis sampel foto dan menyimpan box; `GemmaVisionClient` membandingkan usia produk terhadap waktu sekarang.
+- **Bantuan Pembayaran Midtrans Multi-Aksi (Fase 10)**: Endpoint `POST /api/v1/orders/{order}/payment-help` (`sync_status`, `retry_snap` dengan suffix attempt baru agar bebas tabrakan Snap sekali-pakai, serta `sandbox_confirm` khusus non-produksi) beserta komponen `<PaymentHelpCard />` pada layar Checkout, Pesanan, dan Lacak Kurir.
+- **Penilaian Bintang Pasca-Terima & Audit Kesesuaian Klaim AI (Fase 11)**: Pembeli dapat mengirim rating bintang `1–5`, foto kamera langsung, catatan ulasan, dan pilihan pengajuan refund baik setelah `picked_up` maupun `delivered`; skor bintang terakumulasi otomatis ke `surprise_boxes` (`rating_avg`, `rating_count`) dan `merchants` (`reputation_score`, `rating_count`); AI menilai `matches_seller_claim` & `consistency_verdict`.
+- **Modul Feedback & Laporan Lintas Peran (Fase 12)**: Tabel `feedback_reports`, API `GET/POST /api/v1/feedback` untuk Pembeli & Driver, komponen `<FeedbackSectionCard />` di profil Pembeli & Driver, portal Mitra `/laporan-mitra` (`MerchantFeedback.tsx`), serta konsol Admin `/laporan` (`AdminFeedback.tsx`).
+- **Peta Rute Jalan Efektif OpenStreetMap OSRM (Fase 13)**: Helper rute `routing.ts` (cache koordinat terkuantisasi ~37 m, endpoint `router.project-osrm.org/route/v1/driving`) dengan visualisasi polyline jalan asli dan badge jarak/ETA pada `<LeafletMap />` mobile maupun `<DeliveryMap />` web portal.
+
+### Changed
+- **Urutan Ketat Siklus Pesanan 6-Tahap (Fase 10)**: `Order::lifecycleStatus()` menertibkan status `belum_dibayar` → `mencari_driver` → `diproses` → `diambil` → `diantar` → `diterima`, dengan blokir bid/proses driver dan verifikasi kasir sebelum pembayaran berstatus `paid`.
+- **Keputusan Refund Eksklusif oleh Mitra Outlet (Fase 11)**: `PATCH /klaim/{claim}` kini dibatasi khusus `portal.role:merchant` pemilik outlet pada `/pesanan` (`OrderConfirmation.tsx`); Admin tidak lagi dapat menyetujui/menolak refund (`403`).
+- **Pemisahan Wewenang Admin Read-Only (Fase 12)**: Login Admin diarahkan ke `/kemitraan`; Admin hanya dapat memverifikasi pendaftaran & sertifikat halal, memantau interaksi Pembeli–Driver–Mitra secara read-only di `/analitik`, serta menindaklanjuti `/laporan`, sementara rute operasional (`/`, `/stok*`, `/pesanan`, `/pickup/verify`, `/klaim/*`) diblokir (`403`).
+
+### Fixed
+- **Pelacakan Pesanan & Tombol Ulasan Delivery**: Pesanan delivery yang belum dibayar kini tampil sebagai `Belum Dibayar` + kartu Bantuan Pembayaran alih-alih melompat ke `Mencari Driver`, dan pesanan delivery berstatus `delivered` kini membuka tombol `Beri Rating & Verifikasi Foto`.
+
 ## [0.3.2] - 2026-12-02
 
 ### Fixed

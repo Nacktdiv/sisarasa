@@ -265,6 +265,54 @@ cd frontend && npx tsc --noEmit && npx expo export --platform web
 ```
 - Catatan: verifikasi lint ESLint Expo (`npm run lint`) belum dikonfigurasi pada repo, sehingga validasi mobile dijalankan lewat `tsc --noEmit` + `expo export --platform web`.
 
+---
+
+## Fase 10 — Kesegaran Penjual (`produced_at` + Penyimpanan), Lifecycle 6-Tahap & Bantuan Bayar Midtrans (Selesai)
+
+**Tujuan**: Memberikan konteks usia makanan & tempat penyimpanan pada Gemma AI agar estimasi kesegaran dan rentang harga lebih akurat, menertibkan urutan status pesanan 6-tahap (`belum_dibayar` → `mencari_driver` → `diproses` → `diambil` → `diantar` → `diterima`), dan menyediakan tombol bantuan pembayaran Midtrans.
+
+### Checklist Backend & UI (`backend/` & `frontend/`)
+- [x] Tambah migrasi `add_freshness_and_payment_help_columns.php` (`produced_at`, `storage_condition`, `storage_detail` pada `surprise_boxes`; `midtrans_order_id`, `payment_url`, `snap_token`, `payment_attempts` pada `orders`).
+- [x] Perbarui `BoxSampleVerificationService.php`, `StockManagement.tsx`, dan `PortalController.php` agar `produced_at` & `storage_condition` wajib diisi dan dievaluasi Gemma AI / fallback usia-suhu.
+- [x] Perbarui `Order::lifecycleStatus()`, `DeliveryService.php` (guard `payment_status === 'paid'`), `MidtransClient.php`, dan `OrderCheckoutService::assistPayment()`.
+- [x] Tambah endpoint `POST /api/v1/orders/{order}/payment-help` (`sync_status`, `retry_snap`, `sandbox_confirm`) serta komponen mobile `<PaymentHelpCard />` pada `checkout.tsx`, `(tabs)/orders.tsx`, dan `orders/[id]/tracking.tsx`.
+- [x] Tambah `tests/Feature/Phase10FreshnessAndPaymentHelpTest.php`.
+
+---
+
+## Fase 11 — Penilaian Bintang Pasca-Terima, Verifikasi Foto AI vs Klaim Penjual & Refund Eksklusif Mitra (Selesai)
+
+**Tujuan**: Mengubah alur pasca-penerimaan menjadi penilaian langsung oleh pembeli (foto kamera, bintang 1–5, pesan, pilihan refund), mengakumulasi bintang produk dan toko, mengaudit kesesuaian foto dengan klaim penjual, serta menyerahkan keputusan refund eksklusif ke Mitra pemilik outlet.
+
+### Checklist Backend, Portal & Mobile (`backend/` & `frontend/`)
+- [x] Tambah migrasi `extend_reviews_ratings_on_claims_boxes_merchants.php` (`rating`, `buyer_notes`, `refund_requested`, `resolved_by`, `resolved_at`, `claim_status` mendukung `none`; `rating_avg`, `rating_count` pada `surprise_boxes` & `merchants`).
+- [x] Perbarui `QualityClaimService.php`: buka pengiriman ulasan saat `lifecycleStatus() === 'diterima'` (`picked_up` atau `delivered`), hitung ulang agregasi bintang produk & toko secara atomik, dan perbarui prompt Gemma AI untuk menghasilkan `matches_seller_claim` & `consistency_verdict`.
+- [x] Pindahkan rute `PATCH /klaim/{claim}` ke middleware `portal.role:merchant` dan tampilkan panel keputusan refund Mitra di `OrderConfirmation.tsx` (`/pesanan`), sedangkan `AnalyticsAndClaims.tsx` bersifat pantauan tanpa aksi.
+- [x] Perbarui `frontend/src/app/orders/[id]/claim.tsx`, `(tabs)/orders.tsx`, `tracking.tsx`, `(tabs)/index.tsx`, dan `merchants/[id].tsx` untuk input bintang, pilihan refund, status AI kesesuaian, serta tampilan rating terakumulasi.
+- [x] Tambah `tests/Feature/Phase11ReviewRatingRefundTest.php`.
+
+---
+
+## Fase 12 — Pemisahan Wewenang Admin (Hanya Verifikasi & Pantauan Read-Only) & Modul Feedback Lintas Peran (Selesai)
+
+**Tujuan**: Membatasi peran Admin hanya pada verifikasi pendaftaran, pemantauan read-only interaksi Pembeli–Driver–Mitra, serta pengelolaan Feedback & Laporan dari Pembeli, Driver, dan Mitra tanpa dapat melakukan proses operasional apapun.
+
+### Checklist Backend, Portal & Mobile (`backend/` & `frontend/`)
+- [x] Buat migrasi `create_feedback_reports_table.php` dan model `FeedbackReport`.
+- [x] Tambah API `GET/POST /api/v1/feedback` (`FeedbackReportController` + `FeedbackReportResource`) dan routes portal `/laporan` (Admin) serta `/laporan-mitra` (Mitra).
+- [x] Pisahkan `routes/web.php` (`portal.role:merchant` vs `portal.role:admin`), redirect login Admin ke `/kemitraan` (`AuthController`), dan pisahkan menu `PortalLayout.tsx` berdasarkan peran.
+- [x] Bangun `AdminFeedback.tsx`, `MerchantFeedback.tsx`, pantauan akun terdaftar di `MerchantVerification.tsx`, tabel interaksi read-only di `AnalyticsAndClaims.tsx`, dan komponen mobile `<FeedbackSectionCard />` di `(tabs)/impact.tsx` serta `(driver)/profile.tsx`.
+- [x] Tambah `tests/Feature/Phase12AdminAndFeedbackTest.php`.
+
+---
+
+## Fase 13 — Peta Rute Jalan Efektif OpenStreetMap OSRM (Selesai)
+
+**Tujuan**: Mengganti polyline garis lurus pada peta mobile dan portal web dengan rute jalan raya/permukiman efektif menggunakan OpenStreetMap OSRM lengkap dengan cache koordinat `>= 30 m` dan estimasi jarak/waktu tempuh.
+
+### Checklist Web & Mobile (`backend/resources/js/` & `frontend/src/`)
+- [x] Buat helper rute `frontend/src/lib/routing.ts` dan `backend/resources/js/lib/routing.ts` (`fetchEffectiveRoadRoute`, `resolveDeliveryWaypoints`, cache grid ~37 m, fallback garis putus-putus hanya saat OSRM offline).
+- [x] Perbarui `<LeafletMap />` (`leaflet-map.tsx`) + badge ETA `Rute Jalan · X km (±Y mnt)` dan `<DeliveryMap />` (`DeliveryMap.tsx`) serta `tracking.tsx` & `(driver)/active.tsx`.
 
 ---
 
@@ -273,31 +321,9 @@ cd frontend && npx tsc --noEmit && npx expo export --platform web
 Aturan lengkap tersimpan di [AGENTS.md](./AGENTS.md) dan catatan rilis di [CHANGELOG.md](./CHANGELOG.md). Setiap fase dikerjakan pada branch singkat dari `main` dengan urutan *atomic commits*:
 
 ```text
-main (v0.2.0, selalu deployable)
- ├── feature/fase-5-logo-gemma4
- │     ├── 1. feat(branding): apply sisarasa.png across web portal and mobile app
- │     ├── 2. feat(api): add GemmaVisionClient for gemma-4-26b-a4b-it strict parsing
- │     ├── 3. refactor(api): delegate QualityClaimService to GemmaVisionClient
- │     └── 4. test(backend): add unit and feature tests for GemmaVisionClient
- ├── feature/fase-6-box-sample-ai
- │     ├── 1. feat(database): add sample verification and AI pricing fields to surprise_boxes
- │     ├── 2. feat(api): add BoxSampleVerificationService and sample analysis endpoints
- │     ├── 3. feat(backend-portal): add sample photo check and price range slider on /stok
- │     ├── 4. feat(mobile): display edibility badges, sample photo, and compost filter
- │     └── 5. test(backend): add feature tests for box sample verification and price bounds
- ├── feature/fase-7-delivery-backend
- │     ├── 1. feat(database): add driver role and delivery tracking fields to orders
- │     ├── 2. feat(api): add DeliveryService, DriverOrderController, and tracking endpoint
- │     ├── 3. refactor(api): extend OrderCheckoutService with delivery fee and shared rewards
- │     └── 4. test(backend): add delivery checkout, driver guard, and GPS tracking tests
- ├── feature/fase-8-leaflet-3d-driver
- │     ├── 1. feat(assets): bundle open-source MIT 3D map icons locally
- │     ├── 2. feat(mobile): add Leaflet.js 3D map component and consumer live tracking
- │     ├── 3. feat(mobile): add ShopeeFood-style driver mode workspace and GPS updates
- │     └── 4. feat(backend-portal): add active delivery Leaflet.js monitor map
- └── feature/fase-9-stitch-ui-parity
-       ├── 1. docs(stitch): snapshot Stitch HTML/PNG references and new screen designs
-       ├── 2. style(backend-portal): align web dashboard and add OrderConfirmation page
-       ├── 3. style(mobile): load Plus Jakarta Sans and align mobile UI to Stitch
-       └── 4. docs(workflow): update ROADMAP.md and tag v0.3.0 in CHANGELOG.md
+main (v0.4.0, selalu deployable)
+ ├── feature/fase-10-freshness-lifecycle-payment   (merged)
+ ├── feature/fase-11-review-rating-merchant-refund (merged)
+ ├── feature/fase-12-admin-monitor-feedback        (merged)
+ └── feature/fase-13-osrm-road-routing             (merged)
 ```
