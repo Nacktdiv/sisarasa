@@ -170,21 +170,30 @@ class PortalTest extends TestCase
 
         $claim = QualityClaim::create([
             'order_id' => $order->id,
+            'rating' => 2,
+            'buyer_notes' => 'Tekstur roti basi saat diterima.',
+            'refund_requested' => true,
             'photo_url' => 'https://example.com/claim.jpg',
             'ai_verdict_json' => ['summary' => 'Tekstur roti terlihat basi'],
             'claim_status' => 'pending',
         ]);
 
+        // Admin cannot approve or reject refunds anymore; only owning Merchant decides.
         $this->patch("/klaim/{$claim->id}", ['claim_status' => 'approved'])
-            ->assertRedirect();
-
-        $this->assertSame('approved', $claim->fresh()->claim_status);
-        $this->assertSame('refunded', $order->fresh()->order_status);
+            ->assertStatus(403);
 
         $exportResponse = $this->get('/analitik/export');
         $exportResponse->assertStatus(200);
         $this->assertStringContainsString('text/csv', (string) $exportResponse->headers->get('content-type'));
         $this->assertStringContainsString('Roti Hangat Brawijaya', $exportResponse->streamedContent());
+
+        $merchantOwner = $merchant->owner()->firstOrFail();
+        $this->actingAs($merchantOwner);
+        $this->patch("/klaim/{$claim->id}", ['claim_status' => 'approved'])
+            ->assertRedirect();
+
+        $this->assertSame('approved', $claim->fresh()->claim_status);
+        $this->assertSame('refunded', $order->fresh()->order_status);
     }
 
     public function test_merchant_can_view_order_confirmation_page_scoped_to_owned_outlet(): void

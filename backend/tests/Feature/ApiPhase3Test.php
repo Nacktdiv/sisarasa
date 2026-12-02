@@ -76,6 +76,8 @@ class ApiPhase3Test extends TestCase
         $buyerToken = $buyer->createToken('test')->plainTextToken;
         $this->withToken($buyerToken)->post("/api/v1/orders/{$paidOrder->id}/claims", [
             'photo' => $this->fakePngUpload('early-claim.png'),
+            'rating' => 2,
+            'refund_requested' => true,
         ], ['Accept' => 'application/json'])
             ->assertStatus(422)
             ->assertJsonValidationErrors('order_status');
@@ -84,6 +86,8 @@ class ApiPhase3Test extends TestCase
 
         $response = $this->withToken($buyerToken)->post("/api/v1/orders/{$pickedUpOrder->id}/claims", [
             'photo' => $this->fakePngUpload('roti-berjamur.png'),
+            'rating' => 2,
+            'refund_requested' => true,
             'latitude' => -7.8170,
             'longitude' => 112.0110,
             'notes' => 'Tekstur roti terasa sangat keras dan berbau asam.',
@@ -105,6 +109,8 @@ class ApiPhase3Test extends TestCase
         // Duplicate claim on the same order must fail without leaving an orphaned image file.
         $this->withToken($buyerToken)->post("/api/v1/orders/{$pickedUpOrder->id}/claims", [
             'photo' => $this->fakePngUpload('duplicate.png'),
+            'rating' => 4,
+            'refund_requested' => false,
         ], ['Accept' => 'application/json'])
             ->assertStatus(422)
             ->assertJsonValidationErrors('order_id');
