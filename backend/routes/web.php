@@ -26,6 +26,10 @@ Route::middleware(['auth', 'portal.role:merchant,admin'])->group(function (): vo
     Route::delete('/stok/{box}', [PortalController::class, 'destroyBox'])->name('stock.destroy');
 });
 
+Route::middleware(['auth', 'portal.role:merchant'])->group(function (): void {
+    Route::patch('/klaim/{claim}', [PortalController::class, 'updateClaim'])->name('claims.update');
+});
+
 Route::middleware(['auth', 'portal.role:admin'])->group(function (): void {
     Route::get('/kemitraan', [PortalController::class, 'merchantsIndex'])->name('merchants.index');
     Route::patch('/kemitraan/{merchant}/halal', [PortalController::class, 'updateMerchantHalal'])
@@ -33,5 +37,4 @@ Route::middleware(['auth', 'portal.role:admin'])->group(function (): void {
 
     Route::get('/analitik', [PortalController::class, 'analyticsIndex'])->name('analytics.index');
     Route::get('/analitik/export', [PortalController::class, 'exportAnalytics'])->name('analytics.export');
-    Route::patch('/klaim/{claim}', [PortalController::class, 'updateClaim'])->name('claims.update');
 });

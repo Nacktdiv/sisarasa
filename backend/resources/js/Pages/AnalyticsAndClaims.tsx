@@ -1,4 +1,3 @@
-import { router } from '@inertiajs/react';
 import {
     CheckCircle2,
     Download,
@@ -6,9 +5,7 @@ import {
     Package,
     ShieldAlert,
     Store,
-    XCircle,
 } from 'lucide-react';
-import { useState } from 'react';
 import PortalLayout from '@/Layouts/PortalLayout';
 import { formatRupiah, getClaimStatusBadge } from '@/lib/format';
 import type { QualityClaimRow } from '@/types/portal';
@@ -38,19 +35,6 @@ export default function AnalyticsAndClaims({
     halalBreakdown,
     claims,
 }: AnalyticsAndClaimsProps) {
-    const [updatingClaimId, setUpdatingClaimId] = useState<number | null>(null);
-
-    const handleClaimAction = (claimId: number, status: 'approved' | 'rejected') => {
-        setUpdatingClaimId(claimId);
-        router.patch(
-            `/klaim/${claimId}`,
-            { claim_status: status },
-            {
-                preserveScroll: true,
-                onFinish: () => setUpdatingClaimId(null),
-            },
-        );
-    };
 
     const totalHalalClassified = Math.max(
         1,
@@ -214,7 +198,6 @@ export default function AnalyticsAndClaims({
                         <ul className="mt-4 space-y-3">
                             {claims.map((claim) => {
                                 const badge = getClaimStatusBadge(claim.claim_status);
-                                const isBusy = updatingClaimId === claim.id;
                                 const safePhotoUrl =
                                     claim.photo_url &&
                                     (claim.photo_url.startsWith('/') ||
@@ -274,24 +257,9 @@ export default function AnalyticsAndClaims({
                                         </div>
 
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <button
-                                                type="button"
-                                                disabled={isBusy || claim.claim_status === 'approved'}
-                                                onClick={() => handleClaimAction(claim.id, 'approved')}
-                                                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-secondary px-3.5 py-2 text-xs font-semibold text-on-secondary hover:opacity-90 disabled:opacity-45"
-                                            >
-                                                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                                                <span>Setujui Refund</span>
-                                            </button>
-                                            <button
-                                                type="button"
-                                                disabled={isBusy || claim.claim_status === 'rejected'}
-                                                onClick={() => handleClaimAction(claim.id, 'rejected')}
-                                                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-error/30 bg-error-container px-3.5 py-2 text-xs font-semibold text-on-error-container hover:opacity-90 disabled:opacity-45"
-                                            >
-                                                <XCircle className="h-4 w-4" aria-hidden="true" />
-                                                <span>Tolak</span>
-                                            </button>
+                                            <span className="inline-flex min-h-[36px] items-center rounded-xl border border-outline-variant bg-surface-container-lowest px-3 py-1.5 text-xs font-semibold text-on-surface-variant">
+                                                Keputusan Refund oleh Mitra Outlet
+                                            </span>
                                         </div>
                                     </li>
                                 );

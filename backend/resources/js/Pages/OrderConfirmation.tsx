@@ -1,8 +1,9 @@
 import DeliveryMap, { type ActiveDeliveryMapItem } from '@/Components/DeliveryMap';
 import PortalLayout from '@/Layouts/PortalLayout';
-import { formatRupiah } from '@/lib/format';
-import { useForm } from '@inertiajs/react';
-import { CheckCircle2, PackageCheck, QrCode, Search, Truck } from 'lucide-react';
+import { formatRupiah, getClaimStatusBadge } from '@/lib/format';
+import type { QualityClaimRow } from '@/types/portal';
+import { router, useForm } from '@inertiajs/react';
+import { CheckCircle2, PackageCheck, QrCode, Search, ShieldAlert, Star, Truck, XCircle } from 'lucide-react';
 import { type FormEvent, useMemo, useState } from 'react';
 
 interface OrderRow {
@@ -12,6 +13,7 @@ interface OrderRow {
     payment_status: string;
     order_status: string;
     delivery_status: string | null;
+    lifecycle_status?: string | null;
     food_condition_status: string | null;
     food_condition_note: string | null;
     delivery_address: string | null;
@@ -21,6 +23,9 @@ interface OrderRow {
     driver_name: string | null;
     box_title: string;
     store_name: string;
+    review_rating?: number | null;
+    refund_requested?: boolean;
+    claim_status?: string | null;
     picked_up_at: string | null;
     created_at: string | null;
 }
@@ -28,40 +33,62 @@ interface OrderRow {
 interface OrderConfirmationProps {
     orders: OrderRow[];
     activeDeliveries: ActiveDeliveryMapItem[];
+    claims?: QualityClaimRow[];
     summary: {
         total_orders: number;
         ready_pickup: number;
         active_deliveries: number;
         completed: number;
+        pending_refunds?: number;
     };
 }
 
 type OrderFilter = 'all' | 'pickup' | 'delivery' | 'ready_pickup';
 
 function statusBadge(order: OrderRow): { label: string; className: string } {
+    if (order.order_status === 'refunded') {
+        return {
+            label: 'Direfund',
+            className: 'bg-error-container text-on-error-container',
+        };
+    }
+
+    if (order.payment_status !== 'paid') {
+        return {
+            label: 'Belum Dibayar',
+            className: 'bg-surface-container-high text-on-surface-variant',
+        };
+    }
+
     if (order.fulfillment_type === 'delivery') {
         switch (order.delivery_status) {
             case 'delivered':
                 return {
-                    label: 'Terkirim',
+                    label: 'Diterima',
                     className: 'bg-secondary-container text-on-secondary-container',
                 };
+            case 'on_the_way':
             case 'in_transit':
-            case 'picked_up_by_driver':
                 return {
-                    label: 'Diantar Kurir',
+                    label: 'Diantar',
                     className: 'bg-primary-fixed text-on-primary-fixed-variant',
                 };
-            case 'waiting_driver':
+            case 'picking_up':
+            case 'picked_up_by_driver':
+                return {
+                    label: 'Diambil Kurir',
+                    className: 'bg-primary-fixed text-on-primary-fixed-variant',
+                };
+            case 'assigned':
             case 'driver_assigned':
                 return {
-                    label: order.delivery_status === 'driver_assigned' ? 'Kurir Menuju Outlet' : 'Menunggu Kurir',
+                    label: 'Diproses Kurir',
                     className: 'bg-tertiary-fixed text-on-tertiary-fixed-variant',
                 };
             default:
                 return {
-                    label: order.delivery_status ?? order.order_status,
-                    className: 'bg-surface-container-high text-on-surface-variant',
+                    label: 'Mencari Driver',
+                    className: 'bg-tertiary-fixed text-on-tertiary-fixed-variant',
                 };
         }
     }
@@ -69,18 +96,13 @@ function statusBadge(order: OrderRow): { label: string; className: string } {
     switch (order.order_status) {
         case 'picked_up':
             return {
-                label: 'Sudah Diambil',
+                label: 'Diterima',
                 className: 'bg-secondary-container text-on-secondary-container',
             };
         case 'paid':
             return {
-                label: 'Siap Diambil',
+                label: 'Diproses / Siap Diambil',
                 className: 'bg-tertiary-fixed text-on-tertiary-fixed-variant',
-            };
-        case 'refunded':
-            return {
-                label: 'Direfund',
-                className: 'bg-error-container text-on-error-container',
             };
         case 'cancelled':
             return {
@@ -89,7 +111,7 @@ function statusBadge(order: OrderRow): { label: string; className: string } {
             };
         default:
             return {
-                label: 'Menunggu Bayar',
+                label: 'Belum Dibayar',
                 className: 'bg-surface-container-high text-on-surface-variant',
             };
     }
@@ -98,10 +120,24 @@ function statusBadge(order: OrderRow): { label: string; className: string } {
 export default function OrderConfirmation({
     orders,
     activeDeliveries,
+    claims = [],
     summary,
 }: OrderConfirmationProps) {
     const [searchQuery, setSearchQuery] = useState('');
     const [filter, setFilter] = useState<OrderFilter>('all');
+    const [updatingClaimId, setUpdatingClaimId] = useState<number | null>(null);
+
+    const handleClaimAction = (claimId: number, status: 'approved' | 'rejected') => {
+        setUpdatingClaimId(claimId);
+        router.patch(
+            `/klaim/${claimId}`,
+            { claim_status: status },
+            {
+                preserveScroll: true,
+                onFinish: () => setUpdatingClaimId(null),
+            },
+        );
+    };
 
     const verifyForm = useForm({
         qr_token: '',
@@ -312,7 +348,9 @@ export default function OrderConfirmation({
                                 {filteredOrders.map((order) => {
                                     const badge = statusBadge(order);
                                     const canVerifyPickup =
-                                        order.fulfillment_type === 'pickup' && order.order_status === 'paid';
+                                        order.payment_status === 'paid' &&
+                                        order.fulfillment_type === 'pickup' &&
+                                        order.order_status === 'paid';
 
                                     return (
                                         <tr key={order.id} className="hover:bg-surface-container-low/50">
@@ -386,6 +424,168 @@ export default function OrderConfirmation({
                     </div>
                 </section>
             )}
+
+            {/* Buyer Post-Receipt Reviews & Merchant Refund Decisions */}
+            <section className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 className="text-base font-bold text-on-surface">
+                            Ulasan Pasca-Terima &amp; Keputusan Refund Mitra
+                        </h2>
+                        <p className="text-xs text-on-surface-variant">
+                            Penilaian bintang pembeli, perbandingan foto AI terhadap klaim box penjual, serta persetujuan refund oleh mitra outlet.
+                        </p>
+                    </div>
+                    <span className="rounded-full bg-surface-container px-3 py-1 text-xs font-bold text-on-surface">
+                        {claims.length} Ulasan
+                    </span>
+                </div>
+
+                {claims.length === 0 ? (
+                    <div className="mt-4 rounded-xl border border-dashed border-outline-variant bg-surface-container-low p-6 text-center">
+                        <ShieldAlert className="mx-auto h-7 w-7 text-muted" aria-hidden="true" />
+                        <p className="mt-2 text-sm font-bold text-on-surface">
+                            Belum ada ulasan atau pengajuan refund
+                        </p>
+                        <p className="mt-1 text-xs text-on-surface-variant">
+                            Setelah pembeli menerima pesanan dan mengirim foto penilaian bintang, hasil evaluasi AI serta tombol keputusan refund muncul di sini.
+                        </p>
+                    </div>
+                ) : (
+                    <ul className="mt-4 space-y-3">
+                        {claims.map((claim) => {
+                            const badge = getClaimStatusBadge(claim.claim_status);
+                            const isBusy = updatingClaimId === claim.id;
+                            const verdict = claim.ai_verdict_json ?? {};
+                            const consistency =
+                                typeof verdict.consistency_verdict === 'string'
+                                    ? verdict.consistency_verdict
+                                    : null;
+                            const consistencyBadge =
+                                consistency === 'sesuai_klaim'
+                                    ? {
+                                          label: 'AI: Sesuai Klaim Penjual',
+                                          className: 'bg-secondary-container text-on-secondary-container',
+                                      }
+                                    : consistency === 'tidak_sesuai_klaim'
+                                      ? {
+                                            label: 'AI: Tidak Sesuai Klaim',
+                                            className: 'bg-error-container text-on-error-container',
+                                        }
+                                      : {
+                                            label: 'AI: Perlu Tinjauan',
+                                            className: 'bg-surface-container-high text-on-surface-variant',
+                                        };
+                            const sellerClaimLabel =
+                                claim.edibility_status === 'compost_only'
+                                    ? 'Kompos Organik'
+                                    : claim.edibility_status === 'animal_feed'
+                                      ? 'Pakan Ternak'
+                                      : 'Layak Makan';
+                            const safePhotoUrl =
+                                claim.photo_url &&
+                                (claim.photo_url.startsWith('/') ||
+                                    claim.photo_url.startsWith('https://') ||
+                                    claim.photo_url.startsWith('http://'))
+                                    ? claim.photo_url
+                                    : null;
+
+                            return (
+                                <li
+                                    key={claim.id}
+                                    className="flex flex-col justify-between gap-4 rounded-xl border border-outline-variant bg-surface-container-low p-4 sm:flex-row sm:items-center"
+                                >
+                                    <div className="flex items-start gap-3">
+                                        {safePhotoUrl && (
+                                            <a
+                                                href={safePhotoUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                aria-label={`Buka foto bukti pesanan ${claim.qr_token}`}
+                                                className="block h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-outline-variant bg-surface-container"
+                                            >
+                                                <img
+                                                    src={safePhotoUrl}
+                                                    alt={`Bukti penerimaan ${claim.qr_token}`}
+                                                    className="h-full w-full object-cover"
+                                                />
+                                            </a>
+                                        )}
+
+                                        <div className="space-y-1">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <span className="font-mono text-xs font-bold text-primary">
+                                                    {claim.qr_token}
+                                                </span>
+                                                <span
+                                                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge.className}`}
+                                                >
+                                                    {badge.label}
+                                                </span>
+                                                <span className="rounded-full bg-surface-container-highest px-2.5 py-0.5 text-xs font-semibold text-on-surface">
+                                                    Klaim Penjual: {sellerClaimLabel}
+                                                </span>
+                                                <span
+                                                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${consistencyBadge.className}`}
+                                                >
+                                                    {consistencyBadge.label}
+                                                </span>
+                                            </div>
+
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <p className="text-sm font-bold text-on-surface">
+                                                    {claim.box_title} — {claim.buyer_name}
+                                                </p>
+                                                {claim.rating !== null && claim.rating !== undefined && (
+                                                    <span className="inline-flex items-center gap-1 rounded-full bg-tertiary-fixed px-2 py-0.5 text-xs font-bold text-on-tertiary-fixed-variant">
+                                                        <Star className="h-3 w-3 fill-current" aria-hidden="true" />
+                                                        {claim.rating}/5
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            {claim.buyer_notes && (
+                                                <p className="text-xs text-on-surface-variant">
+                                                    Pesan pembeli: &ldquo;{claim.buyer_notes}&rdquo;
+                                                </p>
+                                            )}
+
+                                            {typeof verdict.summary === 'string' && verdict.summary !== '' && (
+                                                <p className="text-xs font-medium text-primary">
+                                                    Evaluasi Gemma AI: {verdict.summary}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {claim.refund_requested && (
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <button
+                                                type="button"
+                                                disabled={isBusy || claim.claim_status === 'approved'}
+                                                onClick={() => handleClaimAction(claim.id, 'approved')}
+                                                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-secondary px-3.5 py-2 text-xs font-semibold text-on-secondary hover:opacity-90 disabled:opacity-45"
+                                            >
+                                                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                                                <span>Setujui Refund</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                disabled={isBusy || claim.claim_status === 'rejected'}
+                                                onClick={() => handleClaimAction(claim.id, 'rejected')}
+                                                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-error/30 bg-error-container px-3.5 py-2 text-xs font-semibold text-on-error-container hover:opacity-90 disabled:opacity-45"
+                                            >
+                                                <XCircle className="h-4 w-4" aria-hidden="true" />
+                                                <span>Tolak</span>
+                                            </button>
+                                        </div>
+                                    )}
+                                </li>
+                            );
+                        })}
+                    </ul>
+                )}
+            </section>
         </PortalLayout>
     );
 }

@@ -493,6 +493,9 @@ class PortalController extends Controller
                 'id' => $claim->id,
                 'order_id' => $claim->order_id,
                 'qr_token' => $claim->order?->qr_token ?? '-',
+                'rating' => $claim->rating !== null ? (int) $claim->rating : null,
+                'buyer_notes' => $claim->buyer_notes,
+                'refund_requested' => (bool) $claim->refund_requested,
                 'buyer_name' => $claim->order?->buyer?->name ?? 'Pembeli',
                 'store_name' => $claim->order?->surpriseBox?->merchant?->store_name ?? 'Mitra',
                 'box_title' => $claim->order?->surpriseBox?->title ?? 'Surprise Box',
@@ -525,12 +528,31 @@ class PortalController extends Controller
 
     public function updateClaim(Request $request, QualityClaim $claim): RedirectResponse
     {
+        /** @var User $user */
+        $user = $request->user();
+        $claim->loadMissing('order.surpriseBox.merchant');
+        $merchant = $claim->order?->surpriseBox?->merchant;
+
+        if (! $merchant instanceof Merchant || (int) $merchant->user_id !== (int) $user->id) {
+            abort(403, 'Hanya mitra pemilik outlet yang dapat memutuskan permintaan refund.');
+        }
+
+        if (! $claim->refund_requested) {
+            return back()->withErrors([
+                'claim_status' => 'Ulasan ini tidak menyertakan permintaan refund.',
+            ]);
+        }
+
         $validated = $request->validate([
             'claim_status' => ['required', 'in:approved,rejected'],
         ]);
 
-        DB::transaction(function () use ($claim, $validated): void {
-            $claim->update(['claim_status' => $validated['claim_status']]);
+        DB::transaction(function () use ($claim, $validated, $user): void {
+            $claim->update([
+                'claim_status' => $validated['claim_status'],
+                'resolved_by' => $user->id,
+                'resolved_at' => now(),
+            ]);
 
             if ($validated['claim_status'] === 'approved' && $claim->order && $claim->order->order_status !== 'refunded') {
                 $claim->order->update(['order_status' => 'refunded']);
@@ -539,7 +561,7 @@ class PortalController extends Controller
 
         $label = $validated['claim_status'] === 'approved' ? 'disetujui (dana direfund)' : 'ditolak';
 
-        return back()->with('success', "Klaim kualitas #{$claim->id} berhasil {$label}.");
+        return back()->with('success', "Permintaan refund #{$claim->id} berhasil {$label}.");
     }
 
     public function exportAnalytics(): StreamedResponse
@@ -600,8 +622,9 @@ class PortalController extends Controller
             ->with([
                 'buyer:id,name,phone',
                 'driver:id,name,phone',
-                'surpriseBox:id,merchant_id,title,discount_price',
+                'surpriseBox:id,merchant_id,title,discount_price,edibility_status',
                 'surpriseBox.merchant:id,store_name,latitude,longitude',
+                'qualityClaim:id,order_id,rating,refund_requested,claim_status',
             ])
             ->whereHas('surpriseBox', fn ($query) => $query->whereIn('merchant_id', $merchantIds))
             ->latest('id')
@@ -616,6 +639,7 @@ class PortalController extends Controller
                 'payment_status' => $order->payment_status,
                 'order_status' => $order->order_status,
                 'delivery_status' => $order->delivery_status,
+                'lifecycle_status' => $order->lifecycleStatus(),
                 'food_condition_status' => $order->food_condition_status,
                 'food_condition_note' => $order->food_condition_note,
                 'delivery_address' => $order->delivery_address,
@@ -625,6 +649,9 @@ class PortalController extends Controller
                 'driver_name' => $order->driver?->name,
                 'box_title' => $order->surpriseBox?->title ?? 'Surprise Box',
                 'store_name' => $order->surpriseBox?->merchant?->store_name ?? 'Outlet',
+                'review_rating' => $order->qualityClaim?->rating,
+                'refund_requested' => (bool) ($order->qualityClaim?->refund_requested ?? false),
+                'claim_status' => $order->qualityClaim?->claim_status,
                 'picked_up_at' => $order->picked_up_at?->toIso8601String(),
                 'created_at' => $order->created_at?->toIso8601String(),
             ];
@@ -632,7 +659,9 @@ class PortalController extends Controller
 
         $activeDeliveries = $orders
             ->filter(
-                fn (\App\Models\Order $order): bool => ($order->fulfillment_type ?? 'pickup') === 'delivery'
+                fn (\App\Models\Order $order): bool => $order->payment_status === 'paid'
+                    && ! in_array($order->order_status, ['refunded', 'cancelled'], true)
+                    && ($order->fulfillment_type ?? 'pickup') === 'delivery'
                     && ! in_array($order->delivery_status, ['delivered', 'cancelled'], true)
                     && $order->surpriseBox?->merchant !== null,
             )
@@ -655,17 +684,54 @@ class PortalController extends Controller
             })
             ->values();
 
+        $reviewsAndClaims = QualityClaim::query()
+            ->with([
+                'order.buyer:id,name',
+                'order.surpriseBox:id,merchant_id,title,edibility_status',
+                'order.surpriseBox.merchant:id,store_name',
+            ])
+            ->whereHas('order.surpriseBox', fn ($query) => $query->whereIn('merchant_id', $merchantIds))
+            ->latest('id')
+            ->limit(60)
+            ->get()
+            ->map(function (QualityClaim $claim): array {
+                return [
+                    'id' => $claim->id,
+                    'order_id' => $claim->order_id,
+                    'qr_token' => $claim->order?->qr_token ?? '-',
+                    'rating' => $claim->rating !== null ? (int) $claim->rating : null,
+                    'buyer_notes' => $claim->buyer_notes,
+                    'refund_requested' => (bool) $claim->refund_requested,
+                    'photo_url' => $claim->photo_url,
+                    'ai_verdict_json' => $claim->ai_verdict_json,
+                    'claim_status' => $claim->claim_status,
+                    'order_status' => $claim->order?->order_status ?? 'paid',
+                    'buyer_name' => $claim->order?->buyer?->name ?? 'Konsumen',
+                    'box_title' => $claim->order?->surpriseBox?->title ?? 'Surprise Box',
+                    'edibility_status' => $claim->order?->surpriseBox?->edibility_status ?? 'edible',
+                    'store_name' => $claim->order?->surpriseBox?->merchant?->store_name ?? 'Outlet',
+                    'created_at' => $claim->created_at?->toIso8601String(),
+                ];
+            })
+            ->values();
+
         return Inertia::render('OrderConfirmation', [
             'orders' => $orderRows,
             'activeDeliveries' => $activeDeliveries,
+            'claims' => $reviewsAndClaims,
             'summary' => [
                 'total_orders' => $orders->count(),
                 'ready_pickup' => $orders->filter(
-                    fn (\App\Models\Order $o): bool => ($o->fulfillment_type ?? 'pickup') === 'pickup' && $o->order_status === 'paid',
+                    fn (\App\Models\Order $o): bool => $o->payment_status === 'paid'
+                        && ($o->fulfillment_type ?? 'pickup') === 'pickup'
+                        && $o->order_status === 'paid',
                 )->count(),
                 'active_deliveries' => $activeDeliveries->count(),
                 'completed' => $orders->filter(
-                    fn (\App\Models\Order $o): bool => $o->order_status === 'picked_up' || $o->delivery_status === 'delivered',
+                    fn (\App\Models\Order $o): bool => $o->lifecycleStatus() === 'diterima',
+                )->count(),
+                'pending_refunds' => $reviewsAndClaims->filter(
+                    fn (array $c): bool => $c['refund_requested'] && $c['claim_status'] === 'pending',
                 )->count(),
             ],
         ]);

@@ -83,8 +83,13 @@ export function getClaimStatusBadge(status: ClaimStatus): {
             };
         case 'pending':
             return {
-                label: 'Menunggu Review',
+                label: 'Menunggu Mitra',
                 className: 'bg-tertiary-fixed text-on-tertiary-fixed-variant',
+            };
+        case 'none':
+            return {
+                label: 'Ulasan Saja',
+                className: 'bg-surface-container-high text-on-surface-variant',
             };
     }
 }

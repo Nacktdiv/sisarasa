@@ -6,7 +6,7 @@ export type OrderStatus = 'pending' | 'paid' | 'picked_up' | 'refunded';
 
 export type PaymentStatus = 'unpaid' | 'paid' | 'failed' | 'expired';
 
-export type ClaimStatus = 'pending' | 'approved' | 'rejected';
+export type ClaimStatus = 'none' | 'pending' | 'approved' | 'rejected';
 
 export interface FlashMessages {
     success?: string | null;
@@ -132,6 +132,11 @@ export interface QualityClaimRow {
     id: number;
     order_id: number;
     qr_token: string;
+    rating?: number | null;
+    buyer_notes?: string | null;
+    refund_requested?: boolean;
+    edibility_status?: string | null;
+    order_status?: string | null;
     buyer_name: string;
     store_name: string;
     box_title: string;
