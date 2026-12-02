@@ -43,12 +43,53 @@ class GemmaVisionClientTest extends TestCase
                 && ! array_key_exists('responseMimeType', $genConfig)
                 && ! array_key_exists('responseSchema', $genConfig)
                 && ! array_key_exists('systemInstruction', $request->data())
+                && ($genConfig['thinkingConfig']['thinkingLevel'] ?? null) === 'MINIMAL'
                 && str_contains((string) ($request['contents'][0]['parts'][0]['text'] ?? ''), '<SISARASA_OUTPUT>');
         });
 
         $this->assertSame('gemma-4-26b-a4b-it', $result['model']);
         $this->assertSame(88, $result['data']['quality_score'] ?? null);
         $this->assertSame('edible', $result['data']['edibility_status'] ?? null);
+    }
+
+    public function test_analyze_image_ignores_thought_parts_and_retries_transient_503(): void
+    {
+        config([
+            'services.gemini.api_key' => 'test-key',
+            'services.gemini.model' => 'gemma-4-26b-a4b-it',
+        ]);
+
+        Http::fake([
+            'https://generativelanguage.googleapis.com/*' => Http::sequence()
+                ->push(['error' => ['code' => 503, 'message' => 'Busy']], 503)
+                ->push([
+                    'candidates' => [[
+                        'content' => [
+                            'parts' => [
+                                [
+                                    'thought' => true,
+                                    'text' => '* Strict rule: JSON between <SISARASA_OUTPUT> and </SISARASA_OUTPUT>.',
+                                ],
+                                [
+                                    'text' => "Draft note between `<SISARASA_OUTPUT>` and `</SISARASA_OUTPUT>`.\n<SISARASA_OUTPUT>{\"condition\": \"spoiled\", \"recommendation\": \"approve_refund\", \"confidence\": 0.92, \"summary\": \"Roti berjamur.\"}</SISARASA_OUTPUT>",
+                                ],
+                            ],
+                        ],
+                    ]],
+                ], 200),
+        ]);
+
+        $client = new GemmaVisionClient();
+        $result = $client->analyzeImage('img-bytes', 'image/jpeg', 'Audit klaim', [
+            'condition',
+            'recommendation',
+            'confidence',
+            'summary',
+        ]);
+
+        $this->assertSame('spoiled', $result['data']['condition'] ?? null);
+        $this->assertSame('approve_refund', $result['data']['recommendation'] ?? null);
+        $this->assertSame('Roti berjamur.', $result['data']['summary'] ?? null);
     }
 
     public function test_parse_structured_response_handles_fenced_noisy_trailing_commas_and_key_value_fallback(): void
