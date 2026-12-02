@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import {
     AlertCircle,
+    FileText,
     Search,
     ShieldCheck,
     Store,
@@ -23,10 +24,12 @@ export default function MerchantVerification({ merchants }: MerchantVerification
     const editForm = useForm<{
         halal_status: HalalStatus;
         halal_cert_number: string;
+        halal_cert_document: File | null;
         is_active: boolean;
     }>({
         halal_status: 'self_declare',
         halal_cert_number: '',
+        halal_cert_document: null,
         is_active: true,
     });
 
@@ -47,6 +50,7 @@ export default function MerchantVerification({ merchants }: MerchantVerification
         editForm.setData({
             halal_status: merchant.halal_status,
             halal_cert_number: merchant.halal_cert_number ?? '',
+            halal_cert_document: null,
             is_active: merchant.is_active,
         });
         editForm.clearErrors();
@@ -58,7 +62,13 @@ export default function MerchantVerification({ merchants }: MerchantVerification
         if (!editingMerchant) {
             return;
         }
-        editForm.patch(`/kemitraan/${editingMerchant.id}/halal`, {
+        // Send POST + _method=patch with forceFormData so PHP parses uploaded files cleanly.
+        editForm.transform((data) => ({
+            ...data,
+            _method: 'patch',
+        }));
+        editForm.post(`/kemitraan/${editingMerchant.id}/halal`, {
+            forceFormData: true,
             preserveScroll: true,
             onSuccess: () => setEditingMerchant(null),
         });
@@ -227,6 +237,19 @@ export default function MerchantVerification({ merchants }: MerchantVerification
                                                 <p className="mt-1 font-mono text-xs text-on-surface-variant">
                                                     {merchant.halal_cert_number || 'Tanpa nomor sertifikat'}
                                                 </p>
+                                                {merchant.halal_cert_document_url &&
+                                                    (merchant.halal_cert_document_url.startsWith('/') ||
+                                                        merchant.halal_cert_document_url.startsWith('https://')) && (
+                                                        <a
+                                                            href={merchant.halal_cert_document_url}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-primary underline hover:opacity-80"
+                                                        >
+                                                            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                                                            <span>Lihat Dokumen</span>
+                                                        </a>
+                                                    )}
                                             </td>
                                             <td className="px-4 py-4 text-xs font-semibold text-on-surface">
                                                 {formatPickupWindow(
@@ -349,6 +372,36 @@ export default function MerchantVerification({ merchants }: MerchantVerification
                                     >
                                         <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                                         {editForm.errors.halal_cert_number}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div>
+                                <label
+                                    htmlFor="halal-cert-doc"
+                                    className="block text-xs font-semibold text-on-surface-variant"
+                                >
+                                    Dokumen Sertifikat Halal (PDF/JPG/PNG, opsional)
+                                </label>
+                                <input
+                                    id="halal-cert-doc"
+                                    type="file"
+                                    accept=".pdf,.jpg,.jpeg,.png"
+                                    onChange={(event) =>
+                                        editForm.setData(
+                                            'halal_cert_document',
+                                            event.target.files?.[0] ?? null,
+                                        )
+                                    }
+                                    className="mt-1 block w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-xs text-on-surface file:mr-3 file:rounded-lg file:border-0 file:bg-primary-container file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-on-primary"
+                                />
+                                {editForm.errors.halal_cert_document && (
+                                    <p
+                                        role="alert"
+                                        className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-error"
+                                    >
+                                        <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                        {editForm.errors.halal_cert_document}
                                     </p>
                                 )}
                             </div>

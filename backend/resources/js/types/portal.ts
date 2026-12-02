@@ -11,8 +11,18 @@ export interface FlashMessages {
     error?: string | null;
 }
 
+export interface PortalUser {
+    id: number;
+    name: string;
+    email: string | null;
+    role: 'buyer' | 'merchant' | 'admin';
+}
+
 export interface SharedPortalProps {
     appEnv: string;
+    auth?: {
+        user: PortalUser | null;
+    };
     flash?: FlashMessages;
     [key: string]: unknown;
 }
@@ -72,6 +82,7 @@ export interface MerchantRow {
     address: string | null;
     halal_status: HalalStatus;
     halal_cert_number: string | null;
+    halal_cert_document_url: string | null;
     whatsapp_number: string | null;
     pickup_start_time: string;
     pickup_end_time: string;

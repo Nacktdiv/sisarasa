@@ -12,21 +12,41 @@ use App\Services\OrderCheckoutService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PortalController extends Controller
 {
-    public function dashboard(): Response
+    public function dashboard(Request $request): Response
     {
-        $primaryMerchant = Merchant::query()
+        $user = $request->user();
+        $isAdmin = $this->isAdmin($user);
+
+        $merchantScopeQuery = Merchant::query();
+        if (! $isAdmin) {
+            $merchantScopeQuery->where('user_id', $user->id);
+        }
+
+        $scopedMerchantIds = (clone $merchantScopeQuery)->pluck('id');
+
+        $primaryMerchant = (clone $merchantScopeQuery)
             ->with(['surpriseBoxes' => fn ($query) => $query->orderByDesc('is_active')->orderBy('title')])
             ->orderByDesc('is_active')
             ->orderBy('id')
             ->first();
 
-        $recentOrders = Order::query()
+        $orderBaseQuery = Order::query();
+        if (! $isAdmin) {
+            $orderBaseQuery->whereHas(
+                'surpriseBox',
+                fn ($query) => $query->whereIn('merchant_id', $scopedMerchantIds),
+            );
+        }
+
+        $recentOrders = (clone $orderBaseQuery)
             ->with(['buyer:id,name,phone', 'surpriseBox:id,merchant_id,title'])
             ->latest()
             ->limit(8)
@@ -46,18 +66,28 @@ class PortalController extends Controller
         $activeBoxes = SurpriseBox::query()
             ->where('is_active', true)
             ->where('stock_available', '>', 0);
+        if (! $isAdmin) {
+            $activeBoxes->whereIn('merchant_id', $scopedMerchantIds);
+        }
+
+        $pickedUpMerchantOrders = (clone $orderBaseQuery)->where('order_status', 'picked_up')->count();
 
         return Inertia::render('Dashboard', [
             'stats' => [
-                'merchantsCount' => Merchant::where('is_active', true)->count(),
+                'merchantsCount' => (clone $merchantScopeQuery)->where('is_active', true)->count(),
                 'activeBoxesCount' => (clone $activeBoxes)->count(),
                 'totalStockAvailable' => (int) (clone $activeBoxes)->sum('stock_available'),
-                'ordersCount' => Order::count(),
-                'pendingPickupCount' => Order::where('payment_status', 'paid')
+                'ordersCount' => (clone $orderBaseQuery)->count(),
+                'pendingPickupCount' => (clone $orderBaseQuery)
+                    ->where('payment_status', 'paid')
                     ->where('order_status', 'paid')
                     ->count(),
-                'totalCo2SavedKg' => (float) User::sum('total_co2_saved'),
-                'totalRevenue' => (float) Order::where('payment_status', 'paid')->sum('total_paid'),
+                'totalCo2SavedKg' => $isAdmin
+                    ? (float) User::sum('total_co2_saved')
+                    : round($pickedUpMerchantOrders * 1.25, 2),
+                'totalRevenue' => (float) (clone $orderBaseQuery)
+                    ->where('payment_status', 'paid')
+                    ->sum('total_paid'),
             ],
             'merchant' => $primaryMerchant ? [
                 'id' => $primaryMerchant->id,
@@ -82,8 +112,10 @@ class PortalController extends Controller
         ]);
     }
 
-    public function toggleMerchantActive(Merchant $merchant): RedirectResponse
+    public function toggleMerchantActive(Request $request, Merchant $merchant): RedirectResponse
     {
+        $this->authorizeMerchantAccess($request->user(), $merchant);
+
         $merchant->update(['is_active' => ! $merchant->is_active]);
 
         $statusLabel = $merchant->is_active ? 'diaktifkan (toko buka)' : 'dinonaktifkan (toko tutup sementara)';
@@ -102,6 +134,7 @@ class PortalController extends Controller
         $token = trim($validated['qr_token']);
 
         $order = Order::query()
+            ->with('surpriseBox.merchant')
             ->whereRaw('LOWER(qr_token) = ?', [mb_strtolower($token)])
             ->first();
 
@@ -109,6 +142,13 @@ class PortalController extends Controller
             return back()->withErrors([
                 'qr_token' => "Token pesanan '{$token}' tidak ditemukan.",
             ]);
+        }
+
+        if (! $this->isAdmin($request->user())) {
+            $ownerId = $order->surpriseBox?->merchant?->user_id;
+            if ((int) $ownerId !== (int) $request->user()->id) {
+                abort(403, 'Pesanan ini bukan milik outlet Anda.');
+            }
         }
 
         $completed = $checkout->completePickup($order);
@@ -119,13 +159,25 @@ class PortalController extends Controller
         return back()->with('success', "Pesanan {$completed->qr_token} ({$boxTitle}) terverifikasi dan diserahkan ke {$buyerName}.");
     }
 
-    public function stockIndex(): Response
+    public function stockIndex(Request $request): Response
     {
-        $boxes = SurpriseBox::query()
-            ->with('merchant:id,store_name,pickup_start_time,pickup_end_time')
+        $user = $request->user();
+        $isAdmin = $this->isAdmin($user);
+
+        $boxesQuery = SurpriseBox::query()
+            ->with('merchant:id,user_id,store_name,pickup_start_time,pickup_end_time')
             ->orderByDesc('is_active')
-            ->orderByDesc('id')
-            ->get()
+            ->orderByDesc('id');
+
+        $merchantsQuery = Merchant::query()->orderBy('store_name');
+
+        if (! $isAdmin) {
+            $merchantIds = Merchant::query()->where('user_id', $user->id)->pluck('id');
+            $boxesQuery->whereIn('merchant_id', $merchantIds);
+            $merchantsQuery->where('user_id', $user->id);
+        }
+
+        $boxes = $boxesQuery->get()
             ->map(fn (SurpriseBox $box) => [
                 'id' => $box->id,
                 'merchant_id' => $box->merchant_id,
@@ -143,9 +195,7 @@ class PortalController extends Controller
                 'is_active' => $box->is_active,
             ]);
 
-        $merchants = Merchant::query()
-            ->orderBy('store_name')
-            ->get(['id', 'store_name']);
+        $merchants = $merchantsQuery->get(['id', 'store_name']);
 
         return Inertia::render('StockManagement', [
             'boxes' => $boxes,
@@ -167,6 +217,9 @@ class PortalController extends Controller
             'discount_price.lte' => 'Harga diskon tidak boleh lebih besar dari harga normal.',
         ]);
 
+        $merchant = Merchant::findOrFail($validated['merchant_id']);
+        $this->authorizeMerchantAccess($request->user(), $merchant);
+
         $box = SurpriseBox::create([
             'merchant_id' => $validated['merchant_id'],
             'title' => trim($validated['title']),
@@ -184,6 +237,12 @@ class PortalController extends Controller
 
     public function updateBox(Request $request, SurpriseBox $box): RedirectResponse
     {
+        $box->loadMissing('merchant');
+        if (! $box->merchant) {
+            abort(404);
+        }
+        $this->authorizeMerchantAccess($request->user(), $box->merchant);
+
         if ($request->has('stock_delta')) {
             $validated = $request->validate([
                 'stock_delta' => ['required', 'integer', 'between:-100,100'],
@@ -224,8 +283,14 @@ class PortalController extends Controller
         return back()->with('success', "Detail paket '{$box->title}' berhasil disimpan.");
     }
 
-    public function destroyBox(SurpriseBox $box): RedirectResponse
+    public function destroyBox(Request $request, SurpriseBox $box): RedirectResponse
     {
+        $box->loadMissing('merchant');
+        if (! $box->merchant) {
+            abort(404);
+        }
+        $this->authorizeMerchantAccess($request->user(), $box->merchant);
+
         $title = $box->title;
         $box->delete();
 
@@ -246,6 +311,7 @@ class PortalController extends Controller
                 'address' => $merchant->address,
                 'halal_status' => $merchant->halal_status,
                 'halal_cert_number' => $merchant->halal_cert_number,
+                'halal_cert_document_url' => $merchant->halal_cert_document_path,
                 'whatsapp_number' => $merchant->whatsapp_number,
                 'pickup_start_time' => $merchant->pickup_start_time,
                 'pickup_end_time' => $merchant->pickup_end_time,
@@ -266,18 +332,36 @@ class PortalController extends Controller
         $validated = $request->validate([
             'halal_status' => ['required', 'in:verified_mui,self_declare,non_halal'],
             'halal_cert_number' => ['nullable', 'string', 'max:50', 'required_if:halal_status,verified_mui'],
+            'halal_cert_document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
             'is_active' => ['required', 'boolean'],
         ], [
             'halal_cert_number.required_if' => 'Nomor sertifikat halal wajib diisi untuk status Verified Halal MUI/BPJPH.',
         ]);
+
+        $documentPath = $merchant->halal_cert_document_path;
+        $oldDocumentPath = $merchant->halal_cert_document_path;
+        $uploadedPath = null;
+
+        if ($request->hasFile('halal_cert_document')) {
+            $stored = $request->file('halal_cert_document')->store('halal-certs', 'public');
+            if ($stored !== false) {
+                $uploadedPath = $stored;
+                $documentPath = '/storage/'.$stored;
+            }
+        }
 
         $merchant->update([
             'halal_status' => $validated['halal_status'],
             'halal_cert_number' => isset($validated['halal_cert_number']) && trim($validated['halal_cert_number']) !== ''
                 ? trim($validated['halal_cert_number'])
                 : null,
+            'halal_cert_document_path' => $documentPath,
             'is_active' => $validated['is_active'],
         ]);
+
+        if ($uploadedPath !== null && is_string($oldDocumentPath) && str_starts_with($oldDocumentPath, '/storage/')) {
+            Storage::disk('public')->delete(Str::after($oldDocumentPath, '/storage/'));
+        }
 
         return back()->with('success', "Status kemitraan & halal '{$merchant->store_name}' berhasil diperbarui.");
     }
@@ -385,5 +469,17 @@ class PortalController extends Controller
         }, 'sisarasa-rekap-mitra.csv', [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
+    }
+
+    private function isAdmin(User $user): bool
+    {
+        return $user->role === 'admin';
+    }
+
+    private function authorizeMerchantAccess(User $user, Merchant $merchant): void
+    {
+        if (! $this->isAdmin($user) && (int) $merchant->user_id !== (int) $user->id) {
+            abort(403, 'Anda tidak memiliki akses ke data outlet ini.');
+        }
     }
 }

@@ -1,10 +1,11 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     AlertCircle,
     BarChart3,
     CheckCircle2,
     LayoutDashboard,
     Leaf,
+    LogOut,
     Menu,
     Package,
     ShieldCheck,
@@ -79,6 +80,8 @@ export default function PortalLayout({
         return () => window.removeEventListener('keydown', onKeyDown);
     }, [mobileMenuOpen]);
 
+    const currentUser = props.auth?.user ?? null;
+    const isAdmin = currentUser?.role === 'admin';
     const currentPath = url.split('?')[0] || '/';
 
     const renderNavContent = (onNavigate?: () => void) => (
@@ -149,34 +152,58 @@ export default function PortalLayout({
                     </nav>
                 </div>
 
-                <div className="px-4 pt-5">
-                    <p className="px-2 pb-2 text-xs font-semibold text-muted">Super Admin</p>
-                    <nav aria-label="Navigasi Super Admin" className="space-y-1">
-                        {NAV_ITEMS.filter((item) => item.group === 'admin').map((item) => {
-                            const Icon = item.icon;
-                            const active = currentPath === item.href;
-                            return (
-                                <Link
-                                    key={item.href}
-                                    href={item.href}
-                                    onClick={onNavigate}
-                                    aria-current={active ? 'page' : undefined}
-                                    className={`flex min-h-[44px] items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
-                                        active
-                                            ? 'bg-primary-container text-on-primary'
-                                            : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
-                                    }`}
-                                >
-                                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                    <span>{item.label}</span>
-                                </Link>
-                            );
-                        })}
-                    </nav>
-                </div>
+                {isAdmin && (
+                    <div className="px-4 pt-5">
+                        <p className="px-2 pb-2 text-xs font-semibold text-muted">Super Admin</p>
+                        <nav aria-label="Navigasi Super Admin" className="space-y-1">
+                            {NAV_ITEMS.filter((item) => item.group === 'admin').map((item) => {
+                                const Icon = item.icon;
+                                const active = currentPath === item.href;
+                                return (
+                                    <Link
+                                        key={item.href}
+                                        href={item.href}
+                                        onClick={onNavigate}
+                                        aria-current={active ? 'page' : undefined}
+                                        className={`flex min-h-[44px] items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
+                                            active
+                                                ? 'bg-primary-container text-on-primary'
+                                                : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
+                                        }`}
+                                    >
+                                        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                        <span>{item.label}</span>
+                                    </Link>
+                                );
+                            })}
+                        </nav>
+                    </div>
+                )}
             </div>
 
-            <div className="border-t border-outline-variant/60 p-4">
+            <div className="space-y-3 border-t border-outline-variant/60 p-4">
+                {currentUser && (
+                    <div className="rounded-xl border border-outline-variant/70 bg-surface-container-lowest p-3">
+                        <p className="truncate text-xs font-bold text-on-surface">
+                            {currentUser.name}
+                        </p>
+                        <p className="mt-0.5 text-[11px] font-medium text-on-surface-variant">
+                            {currentUser.role === 'admin' ? 'Super Admin' : 'Mitra UMKM'}
+                        </p>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                onNavigate?.();
+                                router.post('/logout');
+                            }}
+                            className="mt-2.5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-xs font-semibold text-on-surface transition-colors hover:bg-surface-container-high"
+                        >
+                            <LogOut className="h-4 w-4 text-primary" aria-hidden="true" />
+                            <span>Keluar Portal</span>
+                        </button>
+                    </div>
+                )}
+
                 <div className="flex items-center justify-between rounded-xl bg-secondary-container px-3 py-2.5 text-on-secondary-container">
                     <div className="flex items-center gap-2">
                         <Leaf className="h-4 w-4 shrink-0" aria-hidden="true" />
