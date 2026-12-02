@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import * as Linking from 'expo-linking';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useState } from 'react';
@@ -16,6 +17,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { OfflineBanner } from '@/components/offline-banner';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import { formatPickupWindow, formatRupiah, getDiscountPercent } from '@/lib/format';
@@ -87,7 +89,12 @@ export default function CheckoutScreen() {
 
       if (payment.mode === 'snap' && payment.redirect_url) {
         try {
-          await WebBrowser.openBrowserAsync(payment.redirect_url);
+          if (Platform.OS === 'web') {
+            await WebBrowser.openBrowserAsync(payment.redirect_url);
+          } else {
+            const returnUrl = Linking.createURL('payment/callback');
+            await WebBrowser.openAuthSessionAsync(payment.redirect_url, returnUrl);
+          }
         } catch {
           // Order is already reserved; continue to ticket view if browser fails or closes early.
         }
@@ -119,6 +126,10 @@ export default function CheckoutScreen() {
         </Pressable>
         <Text style={[styles.topTitle, { color: colors.text }]}>Konfirmasi Pesanan</Text>
         <View style={styles.backPlaceholder} />
+      </View>
+
+      <View style={styles.bannerWrap}>
+        <OfflineBanner onRetry={() => void loadItem()} />
       </View>
 
       {loading ? (
@@ -341,6 +352,10 @@ const styles = StyleSheet.create({
   topTitle: {
     fontSize: 16,
     fontWeight: '700',
+  },
+  bannerWrap: {
+    paddingHorizontal: Spacing.three,
+    paddingTop: Spacing.two,
   },
   centerState: {
     flex: 1,

@@ -35,15 +35,50 @@ export function resolveApiMediaUrl(pathOrUrl: string | null | undefined): string
   return null;
 }
 
+const REQUEST_TIMEOUT_MS = 12000;
+const GET_RETRY_DELAYS_MS = [450, 1000] as const;
+
+type ReachabilityListener = (isOffline: boolean) => void;
+const reachabilityListeners = new Set<ReachabilityListener>();
+let backendUnreachable = false;
+
+function notifyReachability(nextOffline: boolean): void {
+  if (backendUnreachable === nextOffline) {
+    return;
+  }
+  backendUnreachable = nextOffline;
+  for (const listener of reachabilityListeners) {
+    listener(nextOffline);
+  }
+}
+
+export function getIsBackendUnreachable(): boolean {
+  return backendUnreachable;
+}
+
+export function subscribeNetworkReachability(listener: ReachabilityListener): () => void {
+  reachabilityListeners.add(listener);
+  return () => {
+    reachabilityListeners.delete(listener);
+  };
+}
+
 export class ApiError extends Error {
   status: number;
   payload: unknown;
+  isNetworkError: boolean;
 
-  constructor(message: string, status: number, payload: unknown = null) {
+  constructor(
+    message: string,
+    status: number,
+    payload: unknown = null,
+    isNetworkError = false,
+  ) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.payload = payload;
+    this.isNetworkError = isNetworkError;
   }
 }
 
@@ -101,38 +136,106 @@ interface RequestOptions extends Omit<RequestInit, 'headers'> {
   authenticated?: boolean;
 }
 
+interface ExecuteOptions {
+  authenticated: boolean;
+  fallbackErrorMessage: string;
+  retryable?: boolean;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isBrowserNavigatorOffline(): boolean {
+  return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
+
+async function fetchWithTimeout(url: string, init: RequestInit): Promise<Response> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+  try {
+    return await fetch(url, {
+      ...init,
+      signal: init.signal ?? controller.signal,
+    });
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 async function executeFetchJson<T>(
   path: string,
   init: RequestInit,
-  authenticated: boolean,
-  fallbackErrorMessage: string,
+  options: ExecuteOptions,
 ): Promise<T> {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
-  const response = await fetch(`${API_BASE_URL}${normalizedPath}`, init);
+  const url = `${API_BASE_URL}${normalizedPath}`;
+  const method = (init.method ?? 'GET').toUpperCase();
+  const shouldRetry = options.retryable ?? method === 'GET';
+  const maxAttempts = shouldRetry ? GET_RETRY_DELAYS_MS.length + 1 : 1;
 
-  const text = await response.text();
-  let data: unknown = null;
-  if (text) {
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
     try {
-      data = JSON.parse(text);
-    } catch {
-      data = text;
+      const response = await fetchWithTimeout(url, init);
+
+      if (response.status >= 502 && response.status <= 504 && attempt < maxAttempts - 1) {
+        await sleep(GET_RETRY_DELAYS_MS[attempt]);
+        continue;
+      }
+
+      // Any HTTP response means network transport reached the backend.
+      notifyReachability(false);
+
+      const text = await response.text();
+      let data: unknown = null;
+      if (text) {
+        try {
+          data = JSON.parse(text);
+        } catch {
+          data = text;
+        }
+      }
+
+      if (!response.ok) {
+        if (response.status === 401 && options.authenticated) {
+          await clearAuthToken();
+        }
+
+        const message =
+          typeof data === 'object' && data !== null && 'message' in data
+            ? String((data as { message: unknown }).message)
+            : `${options.fallbackErrorMessage} (${response.status})`;
+        throw new ApiError(message, response.status, data, false);
+      }
+
+      return data as T;
+    } catch (error) {
+      if (error instanceof ApiError && !error.isNetworkError) {
+        throw error;
+      }
+
+      const canRetry = attempt < maxAttempts - 1 && !isBrowserNavigatorOffline();
+      if (canRetry) {
+        await sleep(GET_RETRY_DELAYS_MS[attempt]);
+        continue;
+      }
+
+      notifyReachability(true);
+
+      if (error instanceof ApiError) {
+        throw error;
+      }
+
+      const isTimeout = error instanceof Error && error.name === 'AbortError';
+      const detail = isTimeout
+        ? 'Koneksi ke server melebihi batas waktu. Periksa jaringan Anda lalu coba lagi.'
+        : 'Tidak dapat terhubung ke server SisaRasa. Periksa koneksi internet atau status backend Anda.';
+      throw new ApiError(detail, 0, null, true);
     }
   }
 
-  if (!response.ok) {
-    if (response.status === 401 && authenticated) {
-      await clearAuthToken();
-    }
-
-    const message =
-      typeof data === 'object' && data !== null && 'message' in data
-        ? String((data as { message: unknown }).message)
-        : `${fallbackErrorMessage} (${response.status})`;
-    throw new ApiError(message, response.status, data);
-  }
-
-  return data as T;
+  throw new ApiError('Permintaan gagal diproses.', 0, null, true);
 }
 
 export async function apiRequest<T>(
@@ -154,12 +257,30 @@ export async function apiRequest<T>(
     }
   }
 
-  return executeFetchJson<T>(
-    path,
-    { ...rest, headers: requestHeaders },
+  return executeFetchJson<T>(path, { ...rest, headers: requestHeaders }, {
     authenticated,
-    'Permintaan gagal dengan status',
-  );
+    fallbackErrorMessage: 'Permintaan gagal dengan status',
+  });
+}
+
+export async function pingBackendHealth(): Promise<boolean> {
+  try {
+    await executeFetchJson<HealthResponse>(
+      '/health',
+      {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+      },
+      {
+        authenticated: false,
+        fallbackErrorMessage: 'Health check gagal',
+        retryable: false,
+      },
+    );
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function fetchApiHealth(): Promise<HealthResponse> {
@@ -326,8 +447,11 @@ export async function submitQualityClaim(
       headers,
       body: formData,
     },
-    true,
-    'Pengajuan klaim gagal dengan status',
+    {
+      authenticated: true,
+      fallbackErrorMessage: 'Pengajuan klaim gagal dengan status',
+      retryable: false,
+    },
   );
 
   return response.data;

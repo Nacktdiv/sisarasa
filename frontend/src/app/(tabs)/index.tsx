@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { OfflineBanner } from '@/components/offline-banner';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import {
@@ -218,6 +219,8 @@ export default function DiscoverScreen() {
             </Pressable>
           </Link>
         </View>
+
+        <OfflineBanner onRetry={() => void loadBoxes()} />
 
         <View style={[styles.heroCard, { backgroundColor: colors.primaryContainer }]}>
           <View style={styles.heroTextGroup}>

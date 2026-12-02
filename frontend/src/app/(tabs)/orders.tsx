@@ -17,6 +17,7 @@ import {
 import QRCode from 'react-native-qrcode-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { OfflineBanner } from '@/components/offline-banner';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import {
@@ -115,6 +116,8 @@ export default function OrdersScreen() {
         <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
           Tunjukkan QR Code atau kode token pesanan kepada kasir mitra saat mengambil Surprise Box.
         </Text>
+
+        <OfflineBanner onRetry={() => void loadOrders()} />
 
         {!authLoading && !user ? (
           <View

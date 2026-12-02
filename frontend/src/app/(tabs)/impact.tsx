@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { OfflineBanner } from '@/components/offline-banner';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import { formatRupiah } from '@/lib/format';
@@ -54,6 +55,8 @@ export default function ImpactScreen() {
         <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
           Setiap 1 Surprise Box yang diselamatkan setara dengan ±0,5 kg pangan layak konsumsi dan ±1,25 kg CO2e emisi tercegah.
         </Text>
+
+        <OfflineBanner onRetry={() => void refreshUser()} />
 
         {!loading && !user && (
           <View

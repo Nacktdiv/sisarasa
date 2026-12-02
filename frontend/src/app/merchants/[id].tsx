@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { OfflineBanner } from '@/components/offline-banner';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import {
@@ -171,6 +172,10 @@ export default function MerchantDetailScreen() {
             />
           </Pressable>
         </View>
+      </View>
+
+      <View style={styles.bannerWrap}>
+        <OfflineBanner onRetry={() => void loadDetail()} />
       </View>
 
       {loading ? (
@@ -444,6 +449,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     textAlign: 'center',
+  },
+  bannerWrap: {
+    paddingHorizontal: Spacing.three,
+    paddingTop: Spacing.two,
   },
   topActions: {
     flexDirection: 'row',
