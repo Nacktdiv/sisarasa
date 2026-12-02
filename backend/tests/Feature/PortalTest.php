@@ -186,4 +186,86 @@ class PortalTest extends TestCase
         $this->assertStringContainsString('text/csv', (string) $exportResponse->headers->get('content-type'));
         $this->assertStringContainsString('Roti Hangat Brawijaya', $exportResponse->streamedContent());
     }
+
+    public function test_merchant_can_view_order_confirmation_page_scoped_to_owned_outlet(): void
+    {
+        $owner = User::factory()->create(['role' => 'merchant']);
+        $otherOwner = User::factory()->create(['role' => 'merchant']);
+        $buyer = User::factory()->create(['role' => 'buyer']);
+
+        $ownedMerchant = Merchant::create([
+            'user_id' => $owner->id,
+            'store_name' => 'Toko Pagi Nusantara',
+            'latitude' => -7.817,
+            'longitude' => 112.011,
+            'pickup_start_time' => '17:00',
+            'pickup_end_time' => '20:00',
+            'halal_status' => 'verified_mui',
+            'is_active' => true,
+        ]);
+
+        $otherMerchant = Merchant::create([
+            'user_id' => $otherOwner->id,
+            'store_name' => 'Toko Tetangga',
+            'latitude' => -7.818,
+            'longitude' => 112.012,
+            'pickup_start_time' => '17:00',
+            'pickup_end_time' => '20:00',
+            'halal_status' => 'self_declare',
+            'is_active' => true,
+        ]);
+
+        $ownedBox = SurpriseBox::create([
+            'merchant_id' => $ownedMerchant->id,
+            'title' => 'Paket Roti Pagi',
+            'original_price' => 30000,
+            'discount_price' => 15000,
+            'stock_available' => 3,
+            'is_active' => true,
+        ]);
+
+        $otherBox = SurpriseBox::create([
+            'merchant_id' => $otherMerchant->id,
+            'title' => 'Paket Sebelah',
+            'original_price' => 25000,
+            'discount_price' => 12000,
+            'stock_available' => 2,
+            'is_active' => true,
+        ]);
+
+        Order::create([
+            'user_id' => $buyer->id,
+            'box_id' => $ownedBox->id,
+            'qr_token' => 'SSR-CONF-01',
+            'fulfillment_type' => 'pickup',
+            'payment_status' => 'paid',
+            'order_status' => 'paid',
+            'total_paid' => 15000,
+        ]);
+
+        Order::create([
+            'user_id' => $buyer->id,
+            'box_id' => $otherBox->id,
+            'qr_token' => 'SSR-OTHER-01',
+            'fulfillment_type' => 'pickup',
+            'payment_status' => 'paid',
+            'order_status' => 'paid',
+            'total_paid' => 12000,
+        ]);
+
+        $this->actingAs($buyer)
+            ->get('/pesanan')
+            ->assertStatus(403);
+
+        $this->actingAs($owner)
+            ->get('/pesanan')
+            ->assertStatus(200)
+            ->assertInertia(
+                fn (\Inertia\Testing\AssertableInertia $page) => $page
+                    ->component('OrderConfirmation')
+                    ->has('orders', 1)
+                    ->where('orders.0.qr_token', 'SSR-CONF-01')
+                    ->where('summary.ready_pickup', 1),
+            );
+    }
 }
