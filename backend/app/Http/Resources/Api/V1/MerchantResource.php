@@ -36,6 +36,7 @@ final class MerchantResource extends JsonResource
             'pickup_start_time' => $this->pickup_start_time,
             'pickup_end_time' => $this->pickup_end_time,
             'reputation_score' => (float) $this->reputation_score,
+            'rating_count' => (int) ($this->rating_count ?? 0),
             'is_bookmarked' => (bool) ($this->is_bookmarked ?? false),
         ];
     }

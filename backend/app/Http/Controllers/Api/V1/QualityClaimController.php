@@ -26,6 +26,8 @@ class QualityClaimController extends Controller
 
         $validated = $request->validate([
             'photo' => ['required', 'image', 'max:5120'],
+            'rating' => ['required', 'integer', 'between:1,5'],
+            'refund_requested' => ['sometimes', 'boolean'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'notes' => ['nullable', 'string', 'max:500'],
@@ -38,6 +40,8 @@ class QualityClaimController extends Controller
             isset($validated['latitude']) ? (float) $validated['latitude'] : null,
             isset($validated['longitude']) ? (float) $validated['longitude'] : null,
             $validated['notes'] ?? null,
+            (int) $validated['rating'],
+            $request->boolean('refund_requested'),
         );
 
         return response()->json([

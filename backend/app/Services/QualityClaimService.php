@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Jobs\EvaluateQualityClaimJob;
+use App\Models\Merchant;
 use App\Models\Order;
 use App\Models\QualityClaim;
+use App\Models\SurpriseBox;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -16,12 +18,13 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Handles quality claim submission, local evidence storage, and Gemma Vision evaluation.
+ * Handles post-receipt verification, star ratings, local evidence storage, and Gemma Vision consistency audits.
  */
 final class QualityClaimService
 {
     private const VALID_CONDITIONS = ['spoiled', 'damaged', 'acceptable', 'unclear'];
     private const VALID_RECOMMENDATIONS = ['approve_refund', 'manual_review', 'reject'];
+    private const VALID_CONSISTENCY = ['sesuai_klaim', 'tidak_sesuai_klaim', 'perlu_tinjauan'];
 
     public function __construct(
         private readonly GemmaVisionClient $vision,
@@ -34,15 +37,32 @@ final class QualityClaimService
         ?float $latitude = null,
         ?float $longitude = null,
         ?string $notes = null,
+        int $rating = 5,
+        bool $refundRequested = false,
     ): QualityClaim {
         $storedPath = $photo->store('claims', 'public');
         if ($storedPath === false) {
-            throw new \RuntimeException('Gagal menyimpan foto bukti klaim kualitas.');
+            throw new \RuntimeException('Gagal menyimpan foto bukti penerimaan pesanan.');
         }
 
+        $trimmedNotes = $notes !== null && trim($notes) !== '' ? trim($notes) : null;
+        $normalizedRating = max(1, min(5, $rating));
+
         try {
-            $claim = DB::transaction(function () use ($buyer, $order, $storedPath, $latitude, $longitude): QualityClaim {
-                $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
+            $claim = DB::transaction(function () use (
+                $buyer,
+                $order,
+                $storedPath,
+                $latitude,
+                $longitude,
+                $trimmedNotes,
+                $normalizedRating,
+                $refundRequested,
+            ): QualityClaim {
+                $lockedOrder = Order::query()
+                    ->with('surpriseBox')
+                    ->lockForUpdate()
+                    ->findOrFail($order->id);
 
                 if ((int) $lockedOrder->user_id !== (int) $buyer->id) {
                     throw ValidationException::withMessages([
@@ -50,48 +70,98 @@ final class QualityClaimService
                     ]);
                 }
 
-                if ($lockedOrder->order_status !== 'picked_up') {
+                if ($lockedOrder->lifecycleStatus() !== 'diterima') {
                     throw ValidationException::withMessages([
-                        'order_status' => ['Klaim kualitas hanya dapat diajukan setelah pesanan diambil.'],
+                        'order_status' => ['Penilaian dan verifikasi hanya dapat dilakukan setelah pesanan diterima.'],
                     ]);
                 }
 
                 if ($lockedOrder->qualityClaim()->exists()) {
                     throw ValidationException::withMessages([
-                        'order_id' => ['Klaim kualitas untuk pesanan ini sudah pernah diajukan.'],
+                        'order_id' => ['Penilaian dan verifikasi untuk pesanan ini sudah pernah dikirim.'],
                     ]);
                 }
 
-                return QualityClaim::create([
+                $createdClaim = QualityClaim::create([
                     'order_id' => $lockedOrder->id,
+                    'rating' => $normalizedRating,
+                    'buyer_notes' => $trimmedNotes,
+                    'refund_requested' => $refundRequested,
                     'photo_url' => '/storage/'.$storedPath,
                     'latitude' => $latitude,
                     'longitude' => $longitude,
-                    'claim_status' => 'pending',
+                    'claim_status' => $refundRequested ? 'pending' : 'none',
                 ]);
+
+                $this->recalculateRatings($lockedOrder);
+
+                return $createdClaim;
             });
         } catch (\Throwable $e) {
             Storage::disk('public')->delete($storedPath);
             throw $e;
         }
 
-        $trimmedNotes = $notes !== null && trim($notes) !== '' ? trim($notes) : null;
         EvaluateQualityClaimJob::dispatch($claim->id, $trimmedNotes);
 
         return $claim->fresh();
     }
 
+    private function recalculateRatings(Order $order): void
+    {
+        $boxStats = QualityClaim::query()
+            ->join('orders', 'quality_claims.order_id', '=', 'orders.id')
+            ->where('orders.box_id', $order->box_id)
+            ->whereNotNull('quality_claims.rating')
+            ->selectRaw('COUNT(*) as rating_count, AVG(quality_claims.rating) as rating_avg')
+            ->first();
+
+        $boxCount = (int) ($boxStats?->rating_count ?? 0);
+        SurpriseBox::query()
+            ->whereKey($order->box_id)
+            ->update([
+                'rating_count' => $boxCount,
+                'rating_avg' => $boxCount > 0 ? round((float) $boxStats->rating_avg, 2) : null,
+            ]);
+
+        $merchantId = $order->surpriseBox?->merchant_id;
+        if ($merchantId === null) {
+            return;
+        }
+
+        $merchantStats = QualityClaim::query()
+            ->join('orders', 'quality_claims.order_id', '=', 'orders.id')
+            ->join('surprise_boxes', 'orders.box_id', '=', 'surprise_boxes.id')
+            ->where('surprise_boxes.merchant_id', $merchantId)
+            ->whereNotNull('quality_claims.rating')
+            ->selectRaw('COUNT(*) as rating_count, AVG(quality_claims.rating) as rating_avg')
+            ->first();
+
+        $merchantCount = (int) ($merchantStats?->rating_count ?? 0);
+        if ($merchantCount > 0) {
+            Merchant::query()
+                ->whereKey($merchantId)
+                ->update([
+                    'rating_count' => $merchantCount,
+                    'reputation_score' => round((float) $merchantStats->rating_avg, 2),
+                ]);
+        }
+    }
+
     /**
-     * Evaluates a claim photo using Gemma 4 26B Vision and saves a structured verdict to ai_verdict_json.
+     * Evaluates a post-receipt buyer photo using Gemma 4 26B Vision against the seller's box claim.
      *
      * @return array<string, mixed>
      */
     public function evaluateWithGemini(QualityClaim $claim, ?string $buyerNotes = null): array
     {
+        $claim->loadMissing('order.surpriseBox.merchant');
+        $resolvedNotes = $buyerNotes !== null && trim($buyerNotes) !== '' ? trim($buyerNotes) : $claim->buyer_notes;
+
         if (! $this->vision->isConfigured()) {
             $fallback = $this->fallbackVerdict(
                 'skipped',
-                'GEMINI_API_KEY belum dikonfigurasi; klaim menunggu review manual admin.',
+                'GEMINI_API_KEY belum dikonfigurasi; ulasan tersimpan dan keputusan refund ditangani oleh mitra.',
             );
             $claim->update(['ai_verdict_json' => $fallback]);
 
@@ -100,14 +170,14 @@ final class QualityClaimService
 
         $image = $this->readClaimImage($claim->photo_url);
         if ($image === null) {
-            Log::warning('Foto klaim tidak ditemukan saat evaluasi Gemma Vision.', [
+            Log::warning('Foto bukti penerimaan tidak ditemukan saat evaluasi Gemma Vision.', [
                 'claim_id' => $claim->id,
                 'photo_url' => $claim->photo_url,
             ]);
 
             $missing = $this->fallbackVerdict(
                 'missing_photo',
-                'File foto klaim tidak ditemukan di penyimpanan lokal; butuh tinjauan manual.',
+                'File foto bukti tidak ditemukan di penyimpanan lokal; butuh tinjauan mitra.',
             );
             $claim->update(['ai_verdict_json' => $missing]);
 
@@ -117,19 +187,48 @@ final class QualityClaimService
         $result = $this->vision->analyzeImage(
             $image['bytes'],
             $image['mime_type'],
-            $this->buildEvaluationPrompt($claim, $buyerNotes),
-            ['condition', 'recommendation', 'confidence', 'summary'],
+            $this->buildEvaluationPrompt($claim, $resolvedNotes),
+            [
+                'matches_seller_claim',
+                'consistency_verdict',
+                'condition',
+                'recommendation',
+                'confidence',
+                'summary',
+            ],
             55,
         );
 
         $parsed = $result['data'];
         $rawCondition = (string) ($parsed['condition'] ?? 'unclear');
         $rawRecommendation = (string) ($parsed['recommendation'] ?? 'manual_review');
+        $rawConsistency = (string) ($parsed['consistency_verdict'] ?? 'perlu_tinjauan');
 
         $condition = in_array($rawCondition, self::VALID_CONDITIONS, true) ? $rawCondition : 'unclear';
         $recommendation = in_array($rawRecommendation, self::VALID_RECOMMENDATIONS, true)
             ? $rawRecommendation
             : 'manual_review';
+        $consistencyVerdict = in_array($rawConsistency, self::VALID_CONSISTENCY, true)
+            ? $rawConsistency
+            : 'perlu_tinjauan';
+
+        $matchesClaimRaw = $parsed['matches_seller_claim'] ?? null;
+        if (is_bool($matchesClaimRaw)) {
+            $matchesSellerClaim = $matchesClaimRaw;
+        } elseif (is_string($matchesClaimRaw)) {
+            $normalizedBool = strtolower(trim($matchesClaimRaw));
+            $matchesSellerClaim = match ($normalizedBool) {
+                'true', '1', 'ya', 'yes', 'sesuai' => true,
+                'false', '0', 'tidak', 'no' => false,
+                default => $consistencyVerdict === 'sesuai_klaim',
+            };
+        } else {
+            $matchesSellerClaim = $consistencyVerdict === 'sesuai_klaim';
+        }
+
+        if ($consistencyVerdict === 'perlu_tinjauan' && is_bool($matchesClaimRaw)) {
+            $consistencyVerdict = $matchesSellerClaim ? 'sesuai_klaim' : 'tidak_sesuai_klaim';
+        }
 
         $confidence = isset($parsed['confidence']) ? max(0.0, min(1.0, (float) $parsed['confidence'])) : 0.0;
         $summary = trim((string) ($parsed['summary'] ?? ''));
@@ -138,12 +237,14 @@ final class QualityClaimService
             'status' => 'evaluated',
             'source' => 'gemma',
             'model' => $result['model'],
+            'matches_seller_claim' => $matchesSellerClaim,
+            'consistency_verdict' => $consistencyVerdict,
             'condition' => $condition,
             'recommendation' => $recommendation,
             'confidence' => round($confidence, 2),
             'summary' => $summary !== ''
                 ? $summary
-                : 'Hasil evaluasi AI tidak memberikan ringkasan; lanjutkan review manual.',
+                : 'Hasil evaluasi AI tidak memberikan ringkasan; lanjutkan tinjauan manual.',
         ];
 
         $claim->update(['ai_verdict_json' => $verdict]);
@@ -157,14 +258,35 @@ final class QualityClaimService
         $merchant = $box?->merchant;
         $boxTitle = $box?->title ?? 'Surprise Box';
         $storeName = $merchant?->store_name ?? 'Mitra SisaRasa';
+        $sellerClaim = match ($box?->edibility_status ?? 'edible') {
+            'animal_feed' => 'Pakan Ternak (tidak untuk manusia, namun wajar sebagai pakan hewan)',
+            'compost_only' => 'Bahan Kompos (sisa organik untuk kompos, wajar bila layu/bukan pangan konsumsi)',
+            default => 'Layak Makan Manusia (harus layak konsumsi, tidak berjamur/basi/rusak parah)',
+        };
+        $producedLine = $box?->produced_at?->toIso8601String() ?? 'tidak dicantumkan';
+        $storageLine = $box?->storageConditionLabel() ?? 'tidak dicantumkan';
+        $ratingLine = $claim->rating !== null ? "{$claim->rating}/5 bintang" : 'tidak dicantumkan';
+        $refundLine = $claim->refund_requested ? 'Ya, pembeli mengajukan refund' : 'Tidak meminta refund (hanya ulasan)';
         $noteLine = $buyerNotes !== null ? "Catatan pembeli: {$buyerNotes}" : 'Catatan pembeli: tidak ada.';
 
         return <<<PROMPT
-Anda adalah auditor keamanan pangan SisaRasa. Evaluasi foto makanan dari Surprise Box "{$boxTitle}" milik "{$storeName}".
-{$noteLine}
+Anda adalah auditor kesesuaian produk dan keamanan pangan SisaRasa.
+Bandingkan foto barang yang diterima pembeli dengan klaim penjual berikut:
+- Nama Box: "{$boxTitle}" dari "{$storeName}"
+- Klaim Penjual: {$sellerClaim}
+- Waktu Pembuatan Dicatat Penjual: {$producedLine}
+- Kondisi Penyimpanan Dicatat Penjual: {$storageLine}
+- Penilaian Pembeli: {$ratingLine} ({$refundLine})
+- {$noteLine}
 
-Periksa indikasi visual jamur, basi, perubahan warna ekstrem, kerusakan kemasan parah, atau ketidaksesuaian kondisi layak konsumsi.
-Nilai empat field berikut:
+ATURAN PENILAIAN KESESUAIAN:
+1. Jika klaim penjual "Layak Makan Manusia", namun foto menunjukkan jamur, pembusukan, kemasan bocor parah, atau bukan makanan layak makan -> TIDAK sesuai klaim (matches_seller_claim = false, consistency_verdict = "tidak_sesuai_klaim", recommendation = "approve_refund").
+2. Jika klaim penjual "Bahan Kompos" atau "Pakan Ternak", lalu foto memang menunjukkan sisa organik/pakan sesuai peruntukannya (bukan sampah plastik/kotak kosong/barang salah total) -> SESUAI klaim (matches_seller_claim = true, consistency_verdict = "sesuai_klaim", recommendation = "reject").
+3. Jika foto buram/kurang jelas -> consistency_verdict = "perlu_tinjauan", recommendation = "manual_review".
+
+Isi keenam field berikut persis:
+- "matches_seller_claim": boolean JSON (true atau false).
+- "consistency_verdict": pilih tepat satu dari "sesuai_klaim", "tidak_sesuai_klaim", atau "perlu_tinjauan".
 - "condition": pilih tepat satu dari "spoiled", "damaged", "acceptable", atau "unclear".
 - "recommendation": pilih tepat satu dari "approve_refund", "manual_review", atau "reject".
 - "confidence": angka desimal 0.00 sampai 1.00.
@@ -209,6 +331,8 @@ PROMPT;
         return [
             'status' => $status,
             'source' => 'fallback',
+            'matches_seller_claim' => null,
+            'consistency_verdict' => 'perlu_tinjauan',
             'condition' => 'unclear',
             'recommendation' => 'manual_review',
             'confidence' => 0.0,

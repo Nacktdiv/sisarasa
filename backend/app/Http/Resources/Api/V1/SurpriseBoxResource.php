@@ -35,6 +35,8 @@ final class SurpriseBoxResource extends JsonResource
             'storage_condition' => $this->storage_condition,
             'storage_condition_label' => $this->storageConditionLabel(),
             'storage_detail' => $this->storage_detail,
+            'rating_avg' => $this->rating_avg !== null ? round((float) $this->rating_avg, 2) : null,
+            'rating_count' => (int) ($this->rating_count ?? 0),
             'merchant' => new MerchantResource($this->whenLoaded('merchant')),
         ];
     }
