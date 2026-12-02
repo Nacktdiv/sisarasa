@@ -5,6 +5,8 @@ import type {
   EdibilityStatus,
   FoodConditionStatus,
   HalalStatus,
+  Order,
+  OrderLifecycleStatus,
   OrderStatus,
 } from '@/types/sisarasa';
 
@@ -160,47 +162,111 @@ export function getEdibilityMeta(
   };
 }
 
+export function resolveOrderLifecycleStatus(
+  order: Pick<Order, 'lifecycle_status' | 'payment_status' | 'order_status' | 'fulfillment_type' | 'delivery_status'>,
+): OrderLifecycleStatus {
+  if (order.lifecycle_status) {
+    return order.lifecycle_status;
+  }
+  if (order.order_status === 'refunded') {
+    return 'direfund';
+  }
+  if (order.payment_status === 'failed' || order.payment_status === 'expired') {
+    return 'kadaluarsa';
+  }
+  if (order.payment_status !== 'paid') {
+    return 'belum_dibayar';
+  }
+  if (order.fulfillment_type === 'delivery') {
+    switch (order.delivery_status) {
+      case 'assigned':
+        return 'diproses';
+      case 'picking_up':
+        return 'diambil';
+      case 'on_the_way':
+        return 'diantar';
+      case 'delivered':
+        return 'diterima';
+      default:
+        return 'mencari_driver';
+    }
+  }
+  return order.order_status === 'picked_up' ? 'diterima' : 'diproses';
+}
+
+export function getOrderLifecycleMeta(
+  status: OrderLifecycleStatus,
+  colors: ThemePalette,
+): { label: string; backgroundColor: string; textColor: string } {
+  switch (status) {
+    case 'belum_dibayar':
+      return {
+        label: 'Belum Dibayar',
+        backgroundColor: colors.accentMuted,
+        textColor: colors.accent,
+      };
+    case 'mencari_driver':
+      return {
+        label: 'Mencari Driver',
+        backgroundColor: colors.accentMuted,
+        textColor: colors.accent,
+      };
+    case 'diproses':
+      return {
+        label: 'Diproses',
+        backgroundColor: colors.primaryMuted,
+        textColor: colors.onPrimaryMuted,
+      };
+    case 'diambil':
+      return {
+        label: 'Diambil',
+        backgroundColor: colors.primaryMuted,
+        textColor: colors.onPrimaryMuted,
+      };
+    case 'diantar':
+      return {
+        label: 'Diantar',
+        backgroundColor: colors.accentMuted,
+        textColor: colors.accent,
+      };
+    case 'diterima':
+      return {
+        label: 'Diterima',
+        backgroundColor: colors.secondaryMuted,
+        textColor: colors.onSecondaryMuted,
+      };
+    case 'kadaluarsa':
+      return {
+        label: 'Kedaluwarsa',
+        backgroundColor: colors.dangerMuted,
+        textColor: colors.danger,
+      };
+    case 'direfund':
+      return {
+        label: 'Direfund',
+        backgroundColor: colors.dangerMuted,
+        textColor: colors.danger,
+      };
+  }
+}
+
 export function getDeliveryStatusMeta(
   status: DeliveryStatus | null | undefined,
   colors: ThemePalette,
 ): { label: string; backgroundColor: string; textColor: string } {
   switch (status) {
     case 'waiting_driver':
-      return {
-        label: 'Mencari Kurir',
-        backgroundColor: colors.accentMuted,
-        textColor: colors.accent,
-      };
+      return getOrderLifecycleMeta('mencari_driver', colors);
     case 'assigned':
-      return {
-        label: 'Kurir Menuju Outlet',
-        backgroundColor: colors.primaryMuted,
-        textColor: colors.onPrimaryMuted,
-      };
+      return getOrderLifecycleMeta('diproses', colors);
     case 'picking_up':
-      return {
-        label: 'Diambil di Outlet',
-        backgroundColor: colors.primaryMuted,
-        textColor: colors.onPrimaryMuted,
-      };
+      return getOrderLifecycleMeta('diambil', colors);
     case 'on_the_way':
-      return {
-        label: 'Sedang Diantar',
-        backgroundColor: colors.accentMuted,
-        textColor: colors.accent,
-      };
+      return getOrderLifecycleMeta('diantar', colors);
     case 'delivered':
-      return {
-        label: 'Sudah Tiba',
-        backgroundColor: colors.secondaryMuted,
-        textColor: colors.onSecondaryMuted,
-      };
+      return getOrderLifecycleMeta('diterima', colors);
     default:
-      return {
-        label: 'Menunggu Pembayaran',
-        backgroundColor: colors.backgroundContainer,
-        textColor: colors.textSecondary,
-      };
+      return getOrderLifecycleMeta('belum_dibayar', colors);
   }
 }
 

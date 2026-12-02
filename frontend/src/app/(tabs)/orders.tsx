@@ -18,6 +18,7 @@ import QRCode from 'react-native-qrcode-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OfflineBanner } from '@/components/offline-banner';
+import { PaymentHelpCard } from '@/components/payment-help-card';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import {
@@ -25,9 +26,9 @@ import {
   formatPickupWindow,
   formatRupiah,
   getClaimStatusMeta,
-  getDeliveryStatusMeta,
   getFoodConditionMeta,
-  getOrderStatusMeta,
+  getOrderLifecycleMeta,
+  resolveOrderLifecycleStatus,
 } from '@/lib/format';
 import { extractApiErrorMessage, fetchOrders } from '@/services/api';
 import type { Order } from '@/types/sisarasa';
@@ -201,14 +202,14 @@ export default function OrdersScreen() {
         ) : (
           orders.map((order) => {
             const isDelivery = order.fulfillment_type === 'delivery';
-            const statusMeta = isDelivery
-              ? getDeliveryStatusMeta(order.delivery_status, colors)
-              : getOrderStatusMeta(order.order_status, colors);
+            const lifecycle = resolveOrderLifecycleStatus(order);
+            const statusMeta = getOrderLifecycleMeta(lifecycle, colors);
             const conditionMeta = isDelivery
               ? getFoodConditionMeta(order.food_condition_status, colors)
               : null;
             const merchant = order.box?.merchant;
-            const showQr = !isDelivery && (order.order_status === 'paid' || order.order_status === 'pending');
+            const isUnpaid = order.payment_status === 'unpaid';
+            const showQr = !isDelivery && order.payment_status === 'paid' && order.order_status === 'paid';
 
             return (
               <View
@@ -282,24 +283,43 @@ export default function OrdersScreen() {
                         {order.food_condition_note}
                       </Text>
                     )}
-                    <Pressable
-                      accessibilityRole="button"
-                      onPress={() =>
-                        router.push({
-                          pathname: '/orders/[id]/tracking',
-                          params: { id: String(order.id) },
-                        })
-                      }
-                      style={[
-                        styles.trackBtn,
-                        { backgroundColor: colors.primaryContainer },
-                      ]}>
-                      <Ionicons name="map-outline" size={16} color={colors.onPrimary} />
-                      <Text style={[styles.trackBtnText, { color: colors.onPrimary }]}>
-                        Pantau Live di Peta Leaflet
+                    {order.payment_status === 'paid' ? (
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() =>
+                          router.push({
+                            pathname: '/orders/[id]/tracking',
+                            params: { id: String(order.id) },
+                          })
+                        }
+                        style={[
+                          styles.trackBtn,
+                          { backgroundColor: colors.primaryContainer },
+                        ]}>
+                        <Ionicons name="map-outline" size={16} color={colors.onPrimary} />
+                        <Text style={[styles.trackBtnText, { color: colors.onPrimary }]}>
+                          Pantau Live di Peta Leaflet
+                        </Text>
+                      </Pressable>
+                    ) : (
+                      <Text style={[styles.safetyDetail, { color: colors.accent }]}>
+                        Selesaikan pembayaran terlebih dahulu agar pesanan diteruskan ke driver.
                       </Text>
-                    </Pressable>
+                    )}
                   </View>
+                )}
+
+                {isUnpaid && (
+                  <PaymentHelpCard
+                    orderId={order.id}
+                    lockedUntil={order.locked_until}
+                    sandboxEnabled={Boolean(order.sandbox_payment_enabled)}
+                    onUpdated={(updatedOrder) => {
+                      setOrders((prev) =>
+                        prev.map((row) => (row.id === updatedOrder.id ? updatedOrder : row)),
+                      );
+                    }}
+                  />
                 )}
 
                 {showQr && (
@@ -386,30 +406,29 @@ export default function OrdersScreen() {
                   </View>
                 )}
 
-                {order.order_status === 'pending' && order.locked_until && (
-                  <View style={[styles.warningBox, { backgroundColor: colors.accentMuted }]}>
-                    <Text style={[styles.warningText, { color: colors.accent }]}>
-                      Selesaikan pembayaran sebelum {formatDateTimeId(order.locked_until)}
-                    </Text>
-                  </View>
-                )}
-
                 {order.order_status === 'picked_up' && order.picked_up_at && (
                   <View style={[styles.warningBox, { backgroundColor: colors.primaryMuted }]}>
                     <Text style={[styles.warningText, { color: colors.onPrimaryMuted }]}>
-                      Diambil pada {formatDateTimeId(order.picked_up_at)} · Token {order.qr_token}
+                      Diterima pada {formatDateTimeId(order.picked_up_at)} · Token {order.qr_token}
                     </Text>
                   </View>
                 )}
 
-                {(order.box?.packed_at || order.box?.best_before) && (
+                {(order.box?.produced_at || order.box?.storage_condition_label || order.box?.packed_at || order.box?.best_before) && (
                   <View style={[styles.safetyBox, { backgroundColor: colors.backgroundContainer }]}>
                     <Text style={[styles.safetyTitle, { color: colors.primary }]}>
-                      Digital Food Safety Timestamp
+                      Info Kesegaran &amp; Keamanan Pangan
                     </Text>
                     <Text style={[styles.safetyDetail, { color: colors.text }]}>
-                      Dikemas: {formatDateTimeId(order.box?.packed_at ?? null)} · Baik dikonsumsi sebelum:{' '}
-                      {formatDateTimeId(order.box?.best_before ?? null)}
+                      {order.box?.produced_at
+                        ? `Dibuat: ${formatDateTimeId(order.box.produced_at)}`
+                        : `Dikemas: ${formatDateTimeId(order.box?.packed_at ?? null)}`}
+                      {order.box?.storage_condition_label
+                        ? ` · Simpan: ${order.box.storage_condition_label}`
+                        : ''}
+                      {order.box?.best_before
+                        ? ` · Baik sebelum: ${formatDateTimeId(order.box.best_before)}`
+                        : ''}
                     </Text>
                   </View>
                 )}

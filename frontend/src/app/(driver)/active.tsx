@@ -183,11 +183,11 @@ export default function DriverActiveDeliveryScreen() {
     label: string;
   } | null =
     activeOrder?.delivery_status === 'assigned'
-      ? { status: 'picking_up', label: 'Tiba di Toko & Ambil Paket' }
+      ? { status: 'picking_up', label: 'Ambil Paket di Outlet (Diambil)' }
       : activeOrder?.delivery_status === 'picking_up'
-        ? { status: 'on_the_way', label: 'Mulai Antar ke Pembeli' }
+        ? { status: 'on_the_way', label: 'Mulai Antar ke Pembeli (Diantar)' }
         : activeOrder?.delivery_status === 'on_the_way'
-          ? { status: 'delivered', label: 'Selesaikan Pengantaran' }
+          ? { status: 'delivered', label: 'Pesanan Diterima Pembeli (Selesai)' }
           : null;
 
   return (

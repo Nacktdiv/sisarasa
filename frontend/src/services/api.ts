@@ -17,6 +17,7 @@ import type {
   OrderDetailResponse,
   OrdersListResponse,
   OrderTrackingResponse,
+  PaymentHelpAction,
   QualityClaim,
   QualityClaimResponse,
   User,
@@ -525,6 +526,17 @@ export function fetchOrderDetail(orderId: number): Promise<OrderDetailResponse> 
 
 export function fetchOrderTracking(orderId: number): Promise<OrderTrackingResponse> {
   return apiRequest<OrderTrackingResponse>(`/orders/${orderId}/tracking`);
+}
+
+export async function assistOrderPayment(
+  orderId: number,
+  action: PaymentHelpAction,
+): Promise<CreateOrderResponse['data']> {
+  const response = await apiRequest<CreateOrderResponse>(`/orders/${orderId}/payment-help`, {
+    method: 'POST',
+    body: JSON.stringify({ action }),
+  });
+  return response.data;
 }
 
 export function fetchDriverAvailableOrders(): Promise<OrdersListResponse> {

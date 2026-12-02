@@ -19,6 +19,18 @@ export type PaymentStatus = 'unpaid' | 'paid' | 'failed' | 'expired';
 
 export type OrderStatus = 'pending' | 'paid' | 'picked_up' | 'refunded';
 
+export type OrderLifecycleStatus =
+  | 'belum_dibayar'
+  | 'mencari_driver'
+  | 'diproses'
+  | 'diambil'
+  | 'diantar'
+  | 'diterima'
+  | 'kadaluarsa'
+  | 'direfund';
+
+export type PaymentHelpAction = 'sync_status' | 'retry_snap' | 'sandbox_confirm';
+
 export type ClaimStatus = 'pending' | 'approved' | 'rejected';
 
 export interface User {
@@ -65,6 +77,10 @@ export interface SurpriseBox {
   stock_available: number;
   packed_at: string | null;
   best_before: string | null;
+  produced_at?: string | null;
+  storage_condition?: string | null;
+  storage_condition_label?: string | null;
+  storage_detail?: string | null;
 }
 
 export interface OrderDriverInfo {
@@ -83,6 +99,10 @@ export interface Order {
   payment_status: PaymentStatus;
   order_status: OrderStatus;
   delivery_status: DeliveryStatus | null;
+  lifecycle_status?: OrderLifecycleStatus;
+  payment_url?: string | null;
+  payment_attempts?: number;
+  sandbox_payment_enabled?: boolean;
   driver_id: number | null;
   driver?: OrderDriverInfo | null;
   buyer?: OrderDriverInfo | null;
@@ -115,8 +135,12 @@ export interface OrderTrackingData {
   order_id: number;
   qr_token: string;
   fulfillment_type: FulfillmentType;
+  payment_status?: PaymentStatus;
   order_status: OrderStatus;
   delivery_status: DeliveryStatus | null;
+  lifecycle_status?: OrderLifecycleStatus;
+  payment_url?: string | null;
+  sandbox_payment_enabled?: boolean;
   food_condition_status: FoodConditionStatus | null;
   food_condition_note: string | null;
   delivery_address: string | null;

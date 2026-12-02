@@ -381,6 +381,13 @@ export default function MerchantDetailScreen() {
                           {box.description}
                         </Text>
                       )}
+                      {box.storage_condition_label && (
+                        <Text
+                          style={[styles.boxDesc, { color: colors.muted, fontSize: 11 }]}
+                          numberOfLines={1}>
+                          Simpan: {box.storage_condition_label}
+                        </Text>
+                      )}
 
                       <View style={styles.priceStackRow}>
                         <Text style={[styles.discountPrice, { color: colors.primaryContainer }]}>

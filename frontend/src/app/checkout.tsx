@@ -1,8 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as Linking from 'expo-linking';
 import * as Location from 'expo-location';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -20,10 +18,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LeafletMap } from '@/components/leaflet-map';
 import { OfflineBanner } from '@/components/offline-banner';
+import { openSnapCheckoutUrl } from '@/components/payment-help-card';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import { formatPickupWindow, formatRupiah, getDiscountPercent, getEdibilityMeta } from '@/lib/format';
 import {
+  assistOrderPayment,
   createOrder,
   extractApiErrorMessage,
   fetchDeliveryQuote,
@@ -185,15 +185,11 @@ export default function CheckoutScreen() {
       const payment = response.data.payment;
 
       if (payment.mode === 'snap' && payment.redirect_url) {
+        await openSnapCheckoutUrl(payment.redirect_url);
         try {
-          if (Platform.OS === 'web') {
-            await WebBrowser.openBrowserAsync(payment.redirect_url);
-          } else {
-            const returnUrl = Linking.createURL('payment/callback');
-            await WebBrowser.openAuthSessionAsync(payment.redirect_url, returnUrl);
-          }
+          await assistOrderPayment(response.data.order.id, 'sync_status');
         } catch {
-          // Order is already reserved; continue to ticket view if browser fails or closes early.
+          // Order view offers retry/sandbox payment help if sync fails.
         }
       }
 

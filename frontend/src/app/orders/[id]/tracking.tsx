@@ -15,17 +15,23 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LeafletMap } from '@/components/leaflet-map';
 import { OfflineBanner } from '@/components/offline-banner';
+import { PaymentHelpCard } from '@/components/payment-help-card';
 import { Colors, Radius, Spacing } from '@/constants/theme';
-import { formatRupiah, getDeliveryStatusMeta, getFoodConditionMeta } from '@/lib/format';
+import {
+  formatRupiah,
+  getFoodConditionMeta,
+  getOrderLifecycleMeta,
+} from '@/lib/format';
 import { extractApiErrorMessage, fetchOrderTracking } from '@/services/api';
-import type { DeliveryStatus, OrderTrackingData } from '@/types/sisarasa';
+import type { OrderLifecycleStatus, OrderTrackingData } from '@/types/sisarasa';
 
-const STEPS: { key: DeliveryStatus; label: string }[] = [
-  { key: 'waiting_driver', label: 'Mencari Kurir' },
-  { key: 'assigned', label: 'Menuju Outlet' },
-  { key: 'picking_up', label: 'Diambil' },
-  { key: 'on_the_way', label: 'Diantar' },
-  { key: 'delivered', label: 'Tiba' },
+const STEPS: { key: OrderLifecycleStatus; label: string }[] = [
+  { key: 'belum_dibayar', label: 'Belum Dibayar' },
+  { key: 'mencari_driver', label: 'Mencari Driver' },
+  { key: 'diproses', label: 'Diproses' },
+  { key: 'diambil', label: 'Diambil' },
+  { key: 'diantar', label: 'Diantar' },
+  { key: 'diterima', label: 'Diterima' },
 ];
 
 export default function OrderTrackingScreen() {
@@ -79,9 +85,23 @@ export default function OrderTrackingScreen() {
     return () => clearInterval(timer);
   }, [tracking, loadTracking]);
 
-  const statusMeta = getDeliveryStatusMeta(tracking?.delivery_status, colors);
+  const lifecycle: OrderLifecycleStatus =
+    tracking?.lifecycle_status ??
+    (tracking?.payment_status === 'unpaid' || tracking?.order_status === 'pending'
+      ? 'belum_dibayar'
+      : tracking?.delivery_status === 'delivered'
+        ? 'diterima'
+        : tracking?.delivery_status === 'on_the_way'
+          ? 'diantar'
+          : tracking?.delivery_status === 'picking_up'
+            ? 'diambil'
+            : tracking?.delivery_status === 'assigned'
+              ? 'diproses'
+              : 'mencari_driver');
+
+  const statusMeta = getOrderLifecycleMeta(lifecycle, colors);
   const conditionMeta = getFoodConditionMeta(tracking?.food_condition_status, colors);
-  const activeStepIndex = STEPS.findIndex((s) => s.key === tracking?.delivery_status);
+  const activeStepIndex = STEPS.findIndex((s) => s.key === lifecycle);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
@@ -218,6 +238,14 @@ export default function OrderTrackingScreen() {
             </View>
           </View>
 
+          {lifecycle === 'belum_dibayar' && (
+            <PaymentHelpCard
+              orderId={tracking.order_id}
+              sandboxEnabled={Boolean(tracking.sandbox_payment_enabled)}
+              onUpdated={() => void loadTracking(false)}
+            />
+          )}
+
           {/* Food Condition Card */}
           <View
             style={[
@@ -271,7 +299,9 @@ export default function OrderTrackingScreen() {
               </View>
             ) : (
               <Text style={[styles.bodyText, { color: colors.textSecondary }]}>
-                Menunggu kurir SisaRasa terdekat menerima pesanan Anda...
+                {lifecycle === 'belum_dibayar'
+                  ? 'Selesaikan pembayaran terlebih dahulu sebelum mencari kurir terdekat.'
+                  : 'Menunggu kurir SisaRasa terdekat menerima pesanan Anda...'}
               </Text>
             )}
 
