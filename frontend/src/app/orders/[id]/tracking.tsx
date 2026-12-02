@@ -314,7 +314,7 @@ export default function OrderTrackingScreen() {
             </Text>
           </View>
 
-          {tracking.order_status === 'picked_up' && (
+          {lifecycle === 'diterima' && (
             <Pressable
               accessibilityRole="button"
               onPress={() =>
@@ -327,9 +327,9 @@ export default function OrderTrackingScreen() {
                 styles.claimBtn,
                 { backgroundColor: colors.backgroundContainer, borderColor: colors.border },
               ]}>
-              <Ionicons name="camera-outline" size={16} color={colors.primary} />
+              <Ionicons name="star-outline" size={16} color={colors.primary} />
               <Text style={[styles.claimBtnText, { color: colors.primary }]}>
-                Ajukan Klaim Kualitas (Jika Paket Bermasalah)
+                Beri Rating &amp; Verifikasi Foto Pesanan
               </Text>
             </Pressable>
           )}

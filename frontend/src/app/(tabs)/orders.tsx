@@ -483,14 +483,16 @@ export default function OrdersScreen() {
                         ]}>
                         <Ionicons name="document-text-outline" size={15} color={colors.primary} />
                         <Text style={[styles.mapBtnText, { color: colors.primary }]}>
-                          Lihat Detail Klaim
+                          {order.quality_claim.rating
+                            ? `Ulasan ★ ${order.quality_claim.rating}/5 · Detail`
+                            : 'Lihat Detail Verifikasi'}
                         </Text>
                       </Pressable>
                     </View>
                   );
                 })()}
 
-                {order.order_status === 'picked_up' && !order.quality_claim && (
+                {resolveOrderLifecycleStatus(order) === 'diterima' && !order.quality_claim && (
                   <Pressable
                     accessibilityRole="button"
                     onPress={() =>
@@ -506,9 +508,9 @@ export default function OrdersScreen() {
                         borderColor: colors.border,
                       },
                     ]}>
-                    <Ionicons name="camera-outline" size={16} color={colors.primary} />
+                    <Ionicons name="star-outline" size={16} color={colors.primary} />
                     <Text style={[styles.claimTriggerText, { color: colors.primary }]}>
-                      Ajukan Klaim Kualitas (Kamera Langsung)
+                      Beri Rating &amp; Verifikasi Foto
                     </Text>
                   </Pressable>
                 )}

@@ -600,12 +600,16 @@ export default function DiscoverScreen() {
                           <Ionicons name="star" size={13} color="#E28724" />
                           <Text style={[styles.starText, { color: colors.text }]}>
                             {merchant.reputation_score.toFixed(1)}
+                            {(merchant.rating_count ?? 0) > 0 ? ` (${merchant.rating_count})` : ''}
                           </Text>
                         </View>
                       </View>
 
                       <Text style={[styles.boxTitle, { color: colors.textSecondary }]} numberOfLines={1}>
                         {box.title}
+                        {(box.rating_count ?? 0) > 0 && typeof box.rating_avg === 'number'
+                          ? ` · ★ ${box.rating_avg.toFixed(1)}`
+                          : ''}
                         {merchant.distance_km !== undefined
                           ? ` · ${merchant.distance_km.toFixed(1)} km`
                           : ''}

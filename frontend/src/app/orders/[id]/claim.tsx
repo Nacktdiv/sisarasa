@@ -24,6 +24,7 @@ import {
   formatDateTimeId,
   formatRupiah,
   getClaimStatusMeta,
+  resolveOrderLifecycleStatus,
 } from '@/lib/format';
 import {
   extractApiErrorMessage,
@@ -68,6 +69,8 @@ export default function QualityClaimScreen() {
   const [gpsStatus, setGpsStatus] = useState<string>('Mengambil koordinat GPS...');
   const [fetchingGps, setFetchingGps] = useState(false);
 
+  const [rating, setRating] = useState<number>(5);
+  const [refundRequested, setRefundRequested] = useState<boolean>(false);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -170,13 +173,15 @@ export default function QualityClaimScreen() {
     setSubmitError(null);
 
     const trimmedNotes = notes.trim();
-    const combinedNotes = [selectedCategory, trimmedNotes]
+    const combinedNotes = [refundRequested ? selectedCategory : null, trimmedNotes]
       .filter((part): part is string => Boolean(part))
       .join(': ');
 
     try {
       const createdClaim = await submitQualityClaim(order.id, {
         photoUri: capturedUri,
+        rating,
+        refundRequested,
         latitude: gps?.latitude ?? null,
         longitude: gps?.longitude ?? null,
         notes: combinedNotes,
@@ -205,10 +210,30 @@ export default function QualityClaimScreen() {
 
     const claimMeta = getClaimStatusMeta(claim.claim_status, colors);
     const resolvedPhoto = resolveApiMediaUrl(claim.photo_url);
+    const verdict = claim.ai_verdict_json;
     const aiSummary =
-      typeof claim.ai_verdict_json?.summary === 'string'
-        ? claim.ai_verdict_json.summary
+      typeof verdict?.summary === 'string'
+        ? verdict.summary
         : null;
+    const consistencyVerdict = verdict?.consistency_verdict;
+    const consistencyMeta =
+      consistencyVerdict === 'sesuai_klaim'
+        ? {
+            label: 'Sesuai Klaim Penjual',
+            backgroundColor: colors.secondaryMuted,
+            textColor: colors.onSecondaryMuted,
+          }
+        : consistencyVerdict === 'tidak_sesuai_klaim'
+          ? {
+              label: 'Tidak Sesuai Klaim Penjual',
+              backgroundColor: colors.dangerMuted,
+              textColor: colors.danger,
+            }
+          : {
+              label: 'Sedang / Perlu Tinjauan',
+              backgroundColor: colors.backgroundContainer,
+              textColor: colors.textSecondary,
+            };
 
     return (
       <View style={styles.sectionStack}>
@@ -220,7 +245,7 @@ export default function QualityClaimScreen() {
             ]}>
             <Ionicons name="checkmark-circle-outline" size={20} color={colors.onSecondaryMuted} />
             <Text style={[styles.feedbackText, { color: colors.onSecondaryMuted }]}>
-              Bukti klaim kualitas berhasil dikirim dan sedang diproses AI.
+              Penilaian dan foto verifikasi berhasil dikirim dan sedang dievaluasi AI.
             </Text>
           </View>
         )}
@@ -232,7 +257,7 @@ export default function QualityClaimScreen() {
           ]}>
           <View style={styles.cardHeaderRow}>
             <Text style={[styles.cardTitle, { color: colors.text }]}>
-              Status Klaim Kualitas
+              Hasil Penilaian &amp; Verifikasi
             </Text>
             <View style={[styles.badge, { backgroundColor: claimMeta.backgroundColor }]}>
               <Text style={[styles.badgeText, { color: claimMeta.textColor }]}>
@@ -241,26 +266,61 @@ export default function QualityClaimScreen() {
             </View>
           </View>
 
+          {typeof claim.rating === 'number' && (
+            <View style={styles.existingStarRow}>
+              {[1, 2, 3, 4, 5].map((starIndex) => (
+                <Ionicons
+                  key={starIndex}
+                  name={starIndex <= (claim.rating ?? 0) ? 'star' : 'star-outline'}
+                  size={18}
+                  color="#E28724"
+                />
+              ))}
+              <Text style={[styles.ratingLabelText, { color: colors.text }]}>
+                {claim.rating}/5 Bintang
+              </Text>
+            </View>
+          )}
+
+          {claim.buyer_notes && (
+            <Text style={[styles.metaText, { color: colors.text }]}>
+              Pesan Anda: &ldquo;{claim.buyer_notes}&rdquo;
+            </Text>
+          )}
+
           {resolvedPhoto && (
             <Image
               source={{ uri: resolvedPhoto }}
               style={[styles.capturedImage, { borderColor: colors.border }]}
               contentFit="cover"
-              accessibilityLabel={`Foto bukti klaim pesanan ${targetOrder.qr_token}`}
+              accessibilityLabel={`Foto bukti penerimaan pesanan ${targetOrder.qr_token}`}
             />
           )}
 
           <View style={[styles.infoBox, { backgroundColor: colors.backgroundContainer }]}>
-            <Text style={[styles.infoTitle, { color: colors.primary }]}>
-              Evaluasi Kualitas AI
-            </Text>
+            <View style={styles.cardHeaderRow}>
+              <Text style={[styles.infoTitle, { color: colors.primary }]}>
+                Evaluasi Kesesuaian AI
+              </Text>
+              <View style={[styles.badge, { backgroundColor: consistencyMeta.backgroundColor }]}>
+                <Text style={[styles.badgeText, { color: consistencyMeta.textColor }]}>
+                  {consistencyMeta.label}
+                </Text>
+              </View>
+            </View>
             <Text style={[styles.infoDesc, { color: colors.text }]}>
-              {aiSummary ?? 'Foto bukti sudah disimpan dan sedang dianalisis Gemini Vision.'}
+              {aiSummary ?? 'Foto bukti sudah disimpan dan sedang dibandingkan dengan klaim penjual oleh Gemma AI.'}
             </Text>
           </View>
 
           <Text style={[styles.metaText, { color: colors.textSecondary }]}>
-            Diajukan pada: {formatDateTimeId(claim.created_at)}
+            {claim.refund_requested
+              ? 'Status Refund Mitra: ' + claimMeta.label
+              : 'Anda memilih tidak mengajukan refund untuk pesanan ini.'}
+          </Text>
+
+          <Text style={[styles.metaText, { color: colors.textSecondary }]}>
+            Dikirim pada: {formatDateTimeId(claim.created_at)}
           </Text>
 
           <View style={styles.actionPairRow}>
@@ -316,9 +376,9 @@ export default function QualityClaimScreen() {
               <Ionicons name="arrow-back" size={20} color={colors.text} />
             </Pressable>
             <View style={styles.topTitleGroup}>
-              <Text style={[styles.title, { color: colors.text }]}>Klaim Kualitas</Text>
+              <Text style={[styles.title, { color: colors.text }]}>Penilaian &amp; Verifikasi</Text>
               <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-                Foto langsung di lokasi tanpa unggah galeri
+                Foto langsung barang diterima, beri bintang &amp; ulasan
               </Text>
             </View>
           </View>
@@ -407,7 +467,7 @@ export default function QualityClaimScreen() {
 
               {order.quality_claim ? (
                 renderExistingClaim(order)
-              ) : order.order_status !== 'picked_up' ? (
+              ) : resolveOrderLifecycleStatus(order) !== 'diterima' ? (
                 <View
                   style={[
                     styles.stateCard,
@@ -415,10 +475,10 @@ export default function QualityClaimScreen() {
                   ]}>
                   <Ionicons name="time-outline" size={26} color={colors.accent} />
                   <Text style={[styles.stateTitle, { color: colors.text }]}>
-                    Pesanan Belum Diambil
+                    Pesanan Belum Diterima
                   </Text>
                   <Text style={[styles.stateDesc, { color: colors.textSecondary }]}>
-                    Klaim kualitas hanya tersedia setelah tiket QR dipindai kasir dan status pesanan menjadi Sudah Diambil.
+                    Penilaian bintang, verifikasi foto AI, dan opsi refund hanya terbuka setelah pesanan diterima (diambil di outlet atau diantar kurir).
                   </Text>
                   <Pressable
                     accessibilityRole="button"
@@ -626,39 +686,130 @@ export default function QualityClaimScreen() {
                       { backgroundColor: colors.backgroundElement, borderColor: colors.border },
                     ]}>
                     <Text style={[styles.cardTitle, { color: colors.text }]}>
-                      Kendala &amp; Catatan Kondisi (Opsional)
+                      Beri Rating Bintang (Produk &amp; Toko)
                     </Text>
-                    <View style={styles.chipGrid}>
-                      {ISSUE_CATEGORIES.map((category) => {
-                        const active = selectedCategory === category;
+                    <Text style={[styles.metaText, { color: colors.textSecondary }]}>
+                      Penilaian Anda terakumulasi ke rating produk dan skor reputasi mitra.
+                    </Text>
+                    <View style={styles.starSelectRow}>
+                      {[1, 2, 3, 4, 5].map((starValue) => {
+                        const selected = starValue <= rating;
                         return (
                           <Pressable
-                            key={category}
+                            key={starValue}
                             accessibilityRole="button"
-                            accessibilityState={{ selected: active }}
-                            onPress={() =>
-                              setSelectedCategory((prev) => (prev === category ? null : category))
-                            }
+                            accessibilityLabel={`Beri ${starValue} bintang`}
+                            onPress={() => setRating(starValue)}
                             style={[
-                              styles.issueChip,
+                              styles.starTouchTarget,
                               {
-                                backgroundColor: active
-                                  ? colors.primaryContainer
-                                  : colors.backgroundContainer,
-                                borderColor: active ? colors.primaryContainer : colors.border,
+                                backgroundColor: selected
+                                  ? colors.backgroundContainer
+                                  : colors.background,
+                                borderColor: selected ? '#E28724' : colors.border,
                               },
                             ]}>
-                            <Text
-                              style={[
-                                styles.issueChipText,
-                                { color: active ? colors.onPrimary : colors.text },
-                              ]}>
-                              {category}
-                            </Text>
+                            <Ionicons
+                              name={selected ? 'star' : 'star-outline'}
+                              size={24}
+                              color={selected ? '#E28724' : colors.muted}
+                            />
                           </Pressable>
                         );
                       })}
+                      <Text style={[styles.ratingLabelText, { color: colors.text }]}>
+                        {rating}/5
+                      </Text>
                     </View>
+                  </View>
+
+                  <View
+                    style={[
+                      styles.card,
+                      { backgroundColor: colors.backgroundElement, borderColor: colors.border },
+                    ]}>
+                    <Text style={[styles.cardTitle, { color: colors.text }]}>
+                      Kesesuaian &amp; Pengajuan Refund
+                    </Text>
+                    <Text style={[styles.metaText, { color: colors.textSecondary }]}>
+                      Pilih apakah Anda hanya ingin memberi ulasan atau mengajukan refund ke Mitra karena kondisi tidak sesuai klaim.
+                    </Text>
+                    <View style={styles.refundChoiceRow}>
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() => setRefundRequested(false)}
+                        style={[
+                          styles.refundChoiceBtn,
+                          {
+                            backgroundColor: !refundRequested
+                              ? colors.secondaryMuted
+                              : colors.backgroundContainer,
+                            borderColor: !refundRequested ? colors.secondary : colors.border,
+                          },
+                        ]}>
+                        <Text
+                          style={[
+                            styles.refundChoiceText,
+                            { color: !refundRequested ? colors.onSecondaryMuted : colors.text },
+                          ]}>
+                          Ulasan Saja
+                        </Text>
+                      </Pressable>
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() => setRefundRequested(true)}
+                        style={[
+                          styles.refundChoiceBtn,
+                          {
+                            backgroundColor: refundRequested
+                              ? colors.dangerMuted
+                              : colors.backgroundContainer,
+                            borderColor: refundRequested ? colors.danger : colors.border,
+                          },
+                        ]}>
+                        <Text
+                          style={[
+                            styles.refundChoiceText,
+                            { color: refundRequested ? colors.danger : colors.text },
+                          ]}>
+                          Ajukan Refund ke Mitra
+                        </Text>
+                      </Pressable>
+                    </View>
+
+                    {refundRequested && (
+                      <View style={styles.chipGrid}>
+                        {ISSUE_CATEGORIES.map((category) => {
+                          const active = selectedCategory === category;
+                          return (
+                            <Pressable
+                              key={category}
+                              accessibilityRole="button"
+                              accessibilityState={{ selected: active }}
+                              onPress={() =>
+                                setSelectedCategory((prev) => (prev === category ? null : category))
+                              }
+                              style={[
+                                styles.issueChip,
+                                {
+                                  backgroundColor: active
+                                    ? colors.primaryContainer
+                                    : colors.backgroundContainer,
+                                  borderColor: active ? colors.primaryContainer : colors.border,
+                                },
+                              ]}>
+                              <Text
+                                style={[
+                                  styles.issueChipText,
+                                  { color: active ? colors.onPrimary : colors.text },
+                                ]}>
+                                {category}
+                              </Text>
+                            </Pressable>
+                          );
+                        })}
+                      </View>
+                    )}
 
                     <TextInput
                       value={notes}
@@ -666,7 +817,11 @@ export default function QualityClaimScreen() {
                       maxLength={300}
                       multiline
                       numberOfLines={3}
-                      placeholder="Jelaskan kondisi makanan atau kemasan yang ditemukan..."
+                      placeholder={
+                        refundRequested
+                          ? 'Jelaskan ketidaksesuaian pesanan yang Anda terima...'
+                          : 'Tulis pesan ulasan Anda untuk kualitas makanan dan toko...'
+                      }
                       placeholderTextColor={colors.muted}
                       style={[
                         styles.notesInput,
@@ -712,7 +867,11 @@ export default function QualityClaimScreen() {
                       <Ionicons name="shield-checkmark-outline" size={18} color={colors.onPrimary} />
                     )}
                     <Text style={[styles.primaryBtnText, { color: colors.onPrimary }]}>
-                      {submitting ? 'Mengirim Bukti Klaim...' : 'Kirim Klaim Kualitas'}
+                      {submitting
+                        ? 'Mengirim Penilaian...'
+                        : refundRequested
+                          ? 'Kirim Ulasan & Ajukan Refund'
+                          : 'Kirim Penilaian & Verifikasi Foto'}
                     </Text>
                   </Pressable>
 
@@ -722,7 +881,7 @@ export default function QualityClaimScreen() {
                       { backgroundColor: colors.backgroundContainer },
                     ]}>
                     <Text style={[styles.infoDesc, { color: colors.textSecondary }]}>
-                      Bukti foto langsung dievaluasi oleh AI dan ditinjau admin SisaRasa untuk keputusan refund.
+                      Foto bukti langsung dibandingkan AI terhadap klaim penjual (layak makan / kompos / pakan). Persetujuan refund diputuskan oleh Mitra outlet.
                     </Text>
                   </View>
                 </>
@@ -1026,5 +1185,48 @@ const styles = StyleSheet.create({
   infoDesc: {
     fontSize: 12,
     lineHeight: 18,
+  },
+  existingStarRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  starSelectRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flexWrap: 'wrap',
+  },
+  starTouchTarget: {
+    minWidth: 44,
+    minHeight: 44,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  ratingLabelText: {
+    fontSize: 14,
+    fontWeight: '700',
+    marginLeft: 4,
+  },
+  refundChoiceRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  refundChoiceBtn: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  refundChoiceText: {
+    fontSize: 13,
+    fontWeight: '700',
+    textAlign: 'center',
   },
 });

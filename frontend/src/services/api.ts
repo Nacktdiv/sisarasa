@@ -591,6 +591,8 @@ export async function driverUpdateStatus(
 
 export interface SubmitQualityClaimPayload {
   photoUri: string;
+  rating: number;
+  refundRequested?: boolean;
   latitude?: number | null;
   longitude?: number | null;
   notes?: string;
@@ -629,6 +631,9 @@ export async function submitQualityClaim(
       type: mimeType,
     } as unknown as Blob);
   }
+
+  formData.append('rating', String(Math.max(1, Math.min(5, Math.round(payload.rating)))));
+  formData.append('refund_requested', payload.refundRequested ? '1' : '0');
 
   if (typeof payload.latitude === 'number' && Number.isFinite(payload.latitude)) {
     formData.append('latitude', String(payload.latitude));

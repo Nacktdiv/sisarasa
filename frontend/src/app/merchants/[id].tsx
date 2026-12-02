@@ -247,7 +247,8 @@ export default function MerchantDetailScreen() {
                   <View style={styles.ratingRow}>
                     <Ionicons name="star" size={14} color={colors.accent} />
                     <Text style={[styles.ratingText, { color: colors.text }]}>
-                      {merchant.reputation_score.toFixed(2)}
+                      {merchant.reputation_score.toFixed(1)}
+                      {(merchant.rating_count ?? 0) > 0 ? ` (${merchant.rating_count})` : ''}
                     </Text>
                     {merchant.distance_km !== undefined && (
                       <Text style={[styles.ratingText, { color: colors.muted }]}>
@@ -371,6 +372,17 @@ export default function MerchantDetailScreen() {
                             {edibilityMeta.shortLabel}
                           </Text>
                         </View>
+                        {(box.rating_count ?? 0) > 0 && typeof box.rating_avg === 'number' && (
+                          <View
+                            style={[
+                              styles.stockPill,
+                              { backgroundColor: colors.backgroundContainer },
+                            ]}>
+                            <Text style={[styles.stockPillText, { color: colors.text }]}>
+                              ★ {box.rating_avg.toFixed(1)} ({box.rating_count})
+                            </Text>
+                          </View>
+                        )}
                       </View>
 
                       <Text style={[styles.boxTitle, { color: colors.text }]}>{box.title}</Text>

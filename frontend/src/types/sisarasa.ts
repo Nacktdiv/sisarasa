@@ -31,7 +31,7 @@ export type OrderLifecycleStatus =
 
 export type PaymentHelpAction = 'sync_status' | 'retry_snap' | 'sandbox_confirm';
 
-export type ClaimStatus = 'pending' | 'approved' | 'rejected';
+export type ClaimStatus = 'none' | 'pending' | 'approved' | 'rejected';
 
 export interface User {
   id: number;
@@ -57,6 +57,7 @@ export interface Merchant {
   pickup_start_time: string;
   pickup_end_time: string;
   reputation_score: number;
+  rating_count?: number;
   is_bookmarked?: boolean;
 }
 
@@ -81,6 +82,8 @@ export interface SurpriseBox {
   storage_condition?: string | null;
   storage_condition_label?: string | null;
   storage_detail?: string | null;
+  rating_avg?: number | null;
+  rating_count?: number;
 }
 
 export interface OrderDriverInfo {
@@ -197,6 +200,8 @@ export interface AiVerdictSummary {
   status?: string;
   source?: string;
   model?: string;
+  matches_seller_claim?: boolean | null;
+  consistency_verdict?: 'sesuai_klaim' | 'tidak_sesuai_klaim' | 'perlu_tinjauan' | string;
   condition?: 'spoiled' | 'damaged' | 'acceptable' | 'unclear' | string;
   recommendation?: 'approve_refund' | 'manual_review' | 'reject' | string;
   confidence?: number;
@@ -206,11 +211,16 @@ export interface AiVerdictSummary {
 export interface QualityClaim {
   id: number;
   order_id: number;
+  rating?: number | null;
+  buyer_notes?: string | null;
+  refund_requested?: boolean;
   photo_url: string;
   latitude: number | null;
   longitude: number | null;
   ai_verdict_json: AiVerdictSummary | null;
   claim_status: ClaimStatus;
+  resolved_by?: number | null;
+  resolved_at?: string | null;
   created_at: string | null;
 }
 

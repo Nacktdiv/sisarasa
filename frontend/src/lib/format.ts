@@ -114,9 +114,15 @@ export function getClaimStatusMeta(
   colors: ThemePalette,
 ): { label: string; backgroundColor: string; textColor: string } {
   switch (status) {
+    case 'none':
+      return {
+        label: 'Ulasan Saja',
+        backgroundColor: colors.backgroundContainer,
+        textColor: colors.textSecondary,
+      };
     case 'pending':
       return {
-        label: 'Menunggu Review',
+        label: 'Menunggu Mitra',
         backgroundColor: colors.accentMuted,
         textColor: colors.accent,
       };
@@ -128,7 +134,7 @@ export function getClaimStatusMeta(
       };
     case 'rejected':
       return {
-        label: 'Klaim Ditolak',
+        label: 'Refund Ditolak',
         backgroundColor: colors.dangerMuted,
         textColor: colors.danger,
       };
