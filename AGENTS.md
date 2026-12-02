@@ -6,9 +6,11 @@ Aturan ini berlaku otomatis untuk setiap pengembangan fitur, perbaikan bug, maup
 
 ```text
 main (selalu deployable, clean state)
- ├── feature/fase-2-checkout-qr        (branch singkat 1-3 hari)
- ├── feature/fase-3-claims-wa-bot      (branch singkat 1-3 hari)
- ├── feature/fase-4-portal-hardening   (branch singkat 1-3 hari)
+ ├── feature/fase-5-logo-gemma4        (logo sisarasa.png & Gemma 4 26B)
+ ├── feature/fase-6-box-sample-ai      (foto sampel penjual & slider harga)
+ ├── feature/fase-7-delivery-backend   (ongkir, role driver & tracking API)
+ ├── feature/fase-8-leaflet-3d-driver  (Leaflet 3D open-source & UI driver)
+ ├── feature/fase-9-stitch-ui-parity   (penyelarasan UI/UX Stitch)
  └── fix/<ringkas-masalah>             (perbaikan bug terisolasi)
 ```
 
@@ -16,6 +18,7 @@ main (selalu deployable, clean state)
 - **Penamaan branch**: `feature/<topik>`, `fix/<topik>`, `refactor/<topik>`, `chore/<topik>`, atau `docs/<topik>`.
 - **Hapus branch setelah merge** ke `main` agar tidak menumpuk branch usang.
 - **Paralel backend & frontend**: gunakan `git worktree` (mis. `git worktree add ../sisarasa-api feature/fase-2-api`) bila backend dan frontend dikembangkan paralel.
+- **Aset Logo & Peta Open-Source**: Selalu turunkan aset logo dari `sisarasa.png` di root repository. Simpan ikon 3D peta Leaflet (lisensi MIT/CC0) secara lokal di `backend/public/images/map/` dan `frontend/assets/map/`—hindari hotlink URL gambar pihak ketiga yang rawan putus.
 
 ## 2. Pola Kerja & Pemecahan Commit (Atomic Commits)
 

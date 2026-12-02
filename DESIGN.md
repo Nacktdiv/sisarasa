@@ -238,3 +238,26 @@ The design system adopts a **Level 2 (Rounded)** shape language, utilizing round
 
 ### 7. Promo & Flash Deal Carousel
 - High-contrast promo banner cards styled with subtle woodcut textures or baked-good photography, framed with 16px rounded corners and amber-gold accent callouts.
+
+### 8. Brand Logo (`sisarasa.png`)
+- **Sumber Aset Tunggal**: Root repository `sisarasa.png` (2048×2048 RGBA) digunakan seragam di semua permukaan produk:
+  - **Mobile App (`frontend/`)**: Ikon launcher Android/iOS, adaptive icon foreground, splash screen (`#7F2C15` background), header layar Beranda (bersanding dengan nama lokasi), dan layar Masuk/Daftar.
+  - **Web Portal (`backend/`)**: Logo header sidebar kiri & mobile drawer (`PortalLayout`), kartu judul halaman `/login`, serta `favicon.png`.
+
+### 9. AI Food Sample Quality Gauge & Price Range Slider (Web Portal `/stok`)
+- **Quality Gauge**: Progress bar horizontal dengan persentase besar (`0%–100%`) dan badge klasifikasi kontras:
+  - **Layak Makan (`edible`)**: Latar `#CFE8B7`, teks `#384C29` (Olive Sage).
+  - **Tidak Layak Makan — Pakan Ternak / Kompos (`inedible_compost_feed`)**: Latar `#FFDCC1`, teks `#6C3A00` (Warm Earth Amber).
+- **Price Range Slider**: Komponen slider (`accent-color: #9E432A`) yang terkunci antara `ai_price_min` dan `ai_price_max` dari Gemma 4 26B. Menampilkan penanda harga minimum, harga terpilih penjual (`discount_price`) dalam Rupiah tebal, persentase diskon otomatis, dan batas maksimum.
+
+### 10. Edibility Classification & Non-Consumption Notice (Mobile)
+- Setiap kartu Surprise Box di Beranda dan Menu Outlet menampilkan thumbnail foto sampel (bila ada), pill skor kelayakan AI (`86% Layak` atau `34% Kompos/Pakan`), dan filter klasifikasi.
+- Khusus paket berstatus `inedible_compost_feed`, layar Menu Outlet dan Checkout wajib menampilkan kartu peringatan lembut berborder `#E28724` / `#6C3A00`: *"Produk ini diklasifikasikan tidak layak konsumsi manusia dan ditujukan untuk pakan ternak atau kompos."*
+
+### 11. Live Tracking Map (`Leaflet.js` + 3D Open-Source Icons) & Driver Mode
+- **Peta Full Leaflet.js**: Menggunakan tile OpenStreetMap + custom marker 3D open-source (berlisensi MIT, disimpan lokal di `backend/public/images/map/` dan `frontend/assets/map/`):
+  - `merchant-3d.png`: Pin outlet penjual.
+  - `driver-3d.png`: Ikon skuter/pengendara 3D bergerak real-time.
+  - `buyer-3d.png`: Pin lokasi antar konsumen.
+- **Consumer Tracking Sheet**: Peta `Leaflet.js` di separuh atas layar diikuti bottom sheet `#FFFFFF` (`rounded-xl` atas) berisi stepper 4 tahap (*Menunggu Driver → Ambil di Toko → Diantar → Tiba*), estimasi ongkir/jarak, serta kartu **Status Kondisi Makanan** dari kurir.
+- **Driver Mode Workspace (Role `driver`)**: Antarmuka ringkas ala kurir pesan-antar dengan status online GPS, daftar tugas berjarak terdekat, peta navigasi `Leaflet.js` 3D aktif, pemilih cepat kondisi kemasan makanan (*Aman & Utuh*, *Perlu Hati-hati*), dan tombol aksi bertahap berukuran minimal tinggi 48px.

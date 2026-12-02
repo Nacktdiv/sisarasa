@@ -11,24 +11,31 @@ Dokumen ini menjadi panduan eksekusi bertahap untuk **SisaRasa** (`backend/` Lar
 ## Keputusan Arsitektur & Batasan Ruang Lingkup
 
 ### Keputusan Disepakati
-- **Autentikasi Mobile (Fase 1)**: Email + Password standar Laravel Sanctum (`users.email`, `users.password`).
-- **Mode Pembayaran Dev (Fase 2)**: Jika `MIDTRANS_SERVER_KEY` di `backend/.env` kosong, `MidtransClient` berjalan dalam mode sandbox lokal (*auto-paid*) agar alur Tiket QR dapat langsung diuji.
-- **Tanpa SDK Pihak Ketiga Baru**: Integrasi Midtrans, Gemini Vision, WhatsApp Gateway, dan FCM menggunakan `Illuminate\Support\Facades\Http` bawaan Laravel.
+- **Autentikasi Mobile (Fase 1 & Fase 7)**: Email + Password standar Laravel Sanctum (`users.email`, `users.password`) untuk peran `buyer` dan `driver`.
+- **Mode Pembayaran Dev (Fase 2)**: Jika `MIDTRANS_SERVER_KEY` di `backend/.env` kosong, `MidtransClient` berjalan dalam mode sandbox lokal (*auto-paid*) agar alur Tiket QR & Delivery dapat langsung diuji.
+- **Tanpa SDK Pihak Ketiga Baru (Backend)**: Integrasi Midtrans, Gemma/Gemini Vision, WhatsApp Gateway, dan FCM tetap menggunakan `Illuminate\Support\Facades\Http` bawaan Laravel.
+- **Engine AI Vision Gemma 4 26B (Fase 5–6)**: Seluruh panggilan AI Vision memakai **`gemma-4-26b-a4b-it`** melalui deep module `GemmaVisionClient`. Karena Gemma 4 26B tidak mendukung `responseMimeType: application/json`, `responseSchema`, atau `systemInstruction`, seluruh aturan keluaran ditulis dalam prompt strict bertag `<SISARASA_OUTPUT>...</SISARASA_OUTPUT>` dan diurai oleh parser manual multi-tahap (tag JSON -> fence JSON -> regex key-value).
+- **Mode Fulfillment Ganda & Peta Leaflet 3D (Fase 7–8)**: Konsumen memilih **Self-Pickup QR** atau **Pesan Antar (Delivery)**. Peta penuh memakai **`Leaflet.js`** + OpenStreetMap + aset ikon 3D open-source lokal (`backend/public/images/map/` dan `frontend/assets/map/`). Di mobile Android/iOS, `Leaflet.js` dirender via `react-native-webview` agar tetap kompatibel penuh dengan Expo Go. Tracking kurir menggunakan HTTP polling tiap 4 detik (`shortcut: HTTP polling 4 detik; upgrade ke Laravel Reverb bila kurir aktif konkuren >100`).
+- **Logo Resmi Proyek (Fase 5)**: Seluruh ikon aplikasi mobile, splash screen, favicon, sidebar Web Portal, dan header memakai logo [sisarasa.png](./sisarasa.png) di root repository.
 
 ### Pemangkasan Scope Mockup Stitch (YAGNI)
-Mockup visual Stitch memuat beberapa elemen konseptual yang **tidak ada pada PRD & skema database SisaRasa**, sehingga sengaja dipotong:
-- **Dipotong**: Mode **Pesan Antar (Delivery)** dan dompet **SisarasaPay / Top Up** pada layar *Beranda* — sistem fokus penuh pada **Self-Pickup QR** + **Midtrans**.
-- **Dipotong**: Opsi **Tunai di Tempat** dan keranjang multi-outlet — sesuai kolom `orders.box_id`, 1 transaksi checkout memesan 1 jenis Surprise Box (`quantity` / 1 paket).
+Mockup visual Stitch memuat beberapa elemen konseptual yang **tidak ada pada PRD & skema database SisaRasa**, sehingga tetap dipotong:
+- **Dipotong**: Dompet **SisarasaPay / Top Up** pada layar *Beranda* — pembayaran menggunakan **Midtrans** (atau mode dev *auto-paid*).
+- **Dipotong**: Opsi **Tunai di Tempat (COD)** dan keranjang multi-outlet — sesuai kolom `orders.box_id`, 1 transaksi checkout memesan 1 jenis Surprise Box (`quantity` / 1 paket) baik untuk *Self-Pickup* maupun *Delivery*.
 
 ### Peta Deep Modules (`backend/app/Services/` & `frontend/src/services/`)
 
 | Modul | Tanggung Jawab Tersembunyi | Antarmuka Publik Ringkas |
 | :--- | :--- | :--- |
-| `OrderCheckoutService` | `DB::transaction`, `lockForUpdate()`, hitung kupon, buat `qr_token`, `locked_until`, hadiah poin/CO2e, dan pengembalian stok kedaluwarsa | `reserveBox()`, `markPaid()`, `releaseExpiredOrders()`, `completePickup()` |
-| `MidtransClient` | Payload HTTP Snap/QRIS, verifikasi signature SHA-512, fallback sandbox dev | `createPayment()`, `verifySignature()` |
-| `QualityClaimService` | Simpan foto lokal, validasi kepemilikan & status order, dispatch job Gemini Vision | `submitClaim()`, `evaluateWithGemini()` |
+| `GemmaVisionClient` | Endpoint `gemma-4-26b-a4b-it`, payload multimodal tanpa `responseSchema`/`responseMimeType`, prompt strict `<SISARASA_OUTPUT>`, parser JSON manual + fallback key-value regex | `analyzeImage()` |
+| `BoxSampleVerificationService` | Simpan foto sampel harian penjual, audit kelayakan makan (`0–100%`), klasifikasi `edible` vs `inedible_compost_feed`, hitung & clamp rentang harga wajar AI | `analyzeSample()` |
+| `OrderCheckoutService` | `DB::transaction`, `lockForUpdate()`, hitung kupon & ongkir delivery, buat `qr_token`, `locked_until`, hadiah poin/CO2e (`awardRescueRewards`), pengembalian stok kedaluwarsa | `reserveBox()`, `markPaid()`, `releaseExpiredOrders()`, `completePickup()`, `awardRescueRewards()` |
+| `DeliveryService` | State machine kurir atomik (`waiting_driver -> assigned -> picking_up -> on_the_way -> delivered`), koordinat GPS driver, status kondisi makanan | `availableJobs()`, `acceptOrder()`, `updateDriverLocation()`, `updateStatusAndCondition()` |
+| `MidtransClient` | Payload HTTP Snap/QRIS, verifikasi signature SHA-512, fallback sandbox dev | `createTransaction()`, `verifySignature()` |
+| `QualityClaimService` | Simpan foto klaim lokal, validasi kepemilikan & status order, dispatch job evaluasi via `GemmaVisionClient` | `submitClaim()`, `evaluateWithGemini()` |
 | `WhatsAppBotService` | Verifikasi webhook secret, parser perintah mitra (`STOK`, `BUKA`, `TUTUP`), kirim pesan pengingat | `handleIncoming()`, `sendStockReminder()` |
-| `frontend/src/services/api.ts` | Penyimpanan token `SecureStore`, header Bearer, normalisasi `ApiError` | `login()`, `register()`, `fetchNearbyBoxes()`, `fetchMerchantDetail()`, `createOrder()`, `fetchOrders()`, `submitQualityClaim()` |
+| `LeafletMap` (`frontend/` & `backend/`) | Inisialisasi `Leaflet.js` + tile OSM, ikon 3D open-source (`driver-3d.png`, `merchant-3d.png`, `buyer-3d.png`), update koordinat marker mulus tanpa reload | `<LeafletMap />` / `<DeliveryMap />` |
+| `frontend/src/services/api.ts` | Penyimpanan token `SecureStore`, header Bearer, timeout & retry `GET`, normalisasi `ApiError` | `login()`, `register()`, `fetchNearbyBoxes()`, `fetchMerchantDetail()`, `createOrder()`, `fetchOrderTracking()`, `driverAcceptOrder()`, `submitQualityClaim()` |
 
 ---
 
@@ -148,32 +155,149 @@ cd frontend && npx tsc --noEmit && npm run lint
 ```
 - Manual: uji login Web Portal sebagai `mitra@sisarasa.id` vs `admin@sisarasa.id` dan pastikan role `buyer` tidak dapat mengakses portal web maupun data mitra lain.
 
+---
+
+## Fase 5 — Branding Logo `sisarasa.png` & Migrasi AI ke `gemma-4-26b-a4b-it`
+
+**Tujuan**: Menggunakan [sisarasa.png](./sisarasa.png) sebagai logo resmi Web & Mobile serta mengisolasi integrasi Vision AI ke **`gemma-4-26b-a4b-it`** dengan prompt strict dan parser manual tanpa mode JSON API.
+
+### Checklist Backend (`backend/`)
+- [ ] Salin & olah [sisarasa.png](./sisarasa.png) ke `public/images/sisarasa-logo.png` dan `public/favicon.png`; pasang di `resources/views/app.blade.php`, `resources/js/Layouts/PortalLayout.tsx`, dan `resources/js/Pages/Login.tsx`.
+- [ ] Perbarui default `GEMINI_MODEL` pada `config/services.php` dan `.env.example` menjadi `gemma-4-26b-a4b-it`.
+- [ ] Buat deep module `app/Services/GemmaVisionClient.php` (`analyzeImage()`): kirim payload multimodal tanpa `responseMimeType`, `responseSchema`, maupun `systemInstruction`; paksa output strict bertag `<SISARASA_OUTPUT>...</SISARASA_OUTPUT>` dan parse lewat tahapan: ekstrak tag -> bersihkan markdown fence -> ekstrak `{...}` seimbang -> `json_decode` -> fallback key-value regex.
+- [ ] Refaktor `app/Services/QualityClaimService.php` agar memanggil `GemmaVisionClient` (menghapus kode HTTP & JSON decoder duplikat).
+- [ ] Tambah Unit/Feature Test `tests/Unit/GemmaVisionClientTest.php` & update `tests/Feature/ApiPhase3Test.php` untuk memverifikasi payload bebas `responseMimeType` dan parser multi-tahap.
+
+### Checklist Frontend (`frontend/`)
+- [ ] Salin & generate aset dari [sisarasa.png](./sisarasa.png) ke `assets/images/icon.png`, `splash-icon.png`, `android-icon-foreground.png`, `favicon.png`, dan `brand-logo.png`.
+- [ ] Perbarui `app.json` serta tampilkan `brand-logo.png` pada header `src/app/(tabs)/index.tsx` dan `src/app/login.tsx`.
+
+### Verifikasi Fase 5
+```bash
+docker compose exec app php artisan test
+cd backend && npm run typecheck && npm run build
+cd frontend && npx tsc --noEmit && npm run lint
+```
+
+---
+
+## Fase 6 — Verifikasi Foto Sampel Penjual, Klasifikasi Layak/Kompos & Slider Harga AI
+
+**Tujuan**: Sebelum memposting paket harian, penjual memfoto/mengunggah sampel makanan; `gemma-4-26b-a4b-it` menghasilkan persentase kelayakan (`0–100%`), klasifikasi *Layak Makan* vs *Tidak Layak Makan (Pakan Ternak / Kompos)*, dan rentang harga wajar untuk slider penjual.
+
+### Checklist Backend (`backend/`)
+- [ ] Buat migrasi `add_quality_verification_to_surprise_boxes_table.php` (`sample_photo_url`, `edibility_status` enum `edible` | `inedible_compost_feed`, `quality_score`, `ai_price_min`, `ai_price_max`, `ai_analysis_json`).
+- [ ] Perbarui `app/Models/SurpriseBox.php` dan `app/Http/Resources/Api/V1/SurpriseBoxResource.php` (plus filter `edibility_status` di `SurpriseBoxController::nearby`).
+- [ ] Buat deep module `app/Services/BoxSampleVerificationService.php` (`analyzeSample()`): simpan foto ke `storage/app/public/box-samples`, panggil `GemmaVisionClient`, klasifikasi `edible` vs `inedible_compost_feed`, hitung & clamp `[suggested_price_min, suggested_price_max]` (kelipatan Rp 500, aman `>= 500` dan `<= original_price`, fallback wajar saat API key kosong).
+- [ ] Tambah endpoint `POST /stok/analyze-sample` (Web Portal) dan `POST /api/v1/merchant/boxes/analyze-sample` (API Sanctum role `merchant`/`admin`), serta perbarui `PortalController::storeBox` untuk menyimpan hasil verifikasi & memvalidasi harga dalam rentang AI.
+- [ ] Tambah `tests/Feature/Phase6BoxSampleVerificationTest.php`.
+
+### Checklist Frontend & Web Portal (`backend/resources/js/` & `frontend/`)
+- [ ] Perbarui `backend/resources/js/Pages/StockManagement.tsx`: tambah langkah wajib foto/kamera sampel makanan -> panel skor persentase kelayakan & badge klasifikasi AI -> **Range Slider harga (`ai_price_min` – `ai_price_max`)** -> tombol Upload/Simpan Paket.
+- [ ] Perbarui `frontend/src/types/sisarasa.ts`, `src/app/(tabs)/index.tsx`, `src/app/merchants/[id].tsx`, dan `src/app/checkout.tsx`: tampilkan foto sampel, skor `%`, badge *Layak Makan* vs *Pakan Ternak / Kompos*, filter kategori di Beranda, dan banner peringatan khusus non-konsumsi saat checkout item pakan ternak/kompos.
+
+### Verifikasi Fase 6
+```bash
+docker compose exec app php artisan test
+cd backend && npm run typecheck && npm run build
+cd frontend && npx tsc --noEmit && npm run lint
+```
+
+---
+
+## Fase 7 — Backend Fulfillment Delivery, Ongkir, Role `driver` & Live Tracking API
+
+**Tujuan**: Mengaktifkan mode `delivery`, biaya ongkir berbasis jarak, role akun `driver`, state machine pengantaran atomik, serta API live GPS tracking.
+
+### Checklist Backend (`backend/`)
+- [ ] Buat migrasi `add_delivery_support_to_users_and_orders.php`: perluas `users.role` (`buyer`, `merchant`, `admin`, `driver` — aman untuk PostgreSQL `CHECK` & SQLite) dan tambah kolom delivery pada `orders` (`fulfillment_type`, `delivery_status`, `driver_id`, `delivery_address`, `delivery_latitude`, `delivery_longitude`, `delivery_fee`, `delivery_notes`, `food_condition_status`, `food_condition_note`, `driver_latitude`, `driver_longitude`, `driver_location_updated_at`).
+- [ ] Perbarui `app/Models/Order.php`, `app/Models/User.php`, `app/Http/Resources/Api/V1/OrderResource.php`, dan `database/seeders/DatabaseSeeder.php` (tambah `driver@sisarasa.id` / `password`).
+- [ ] Perbarui `app/Services/OrderCheckoutService.php`: dukung `fulfillmentType` (`pickup` | `delivery`), hitung ongkir Haversine (`Rp 5.000` dasar + `Rp 2.000/km`), set `delivery_status = 'waiting_driver'` saat lunas, dan ekstrak `awardRescueRewards()`.
+- [ ] Buat `app/Services/DeliveryService.php`, `app/Http/Middleware/EnsureApiRole.php`, dan `app/Http/Controllers/Api/V1/DriverOrderController.php`:
+  - `GET /api/v1/orders/{order}/tracking` (untuk pemilik order)
+  - `GET /api/v1/driver/orders/available`, `GET /api/v1/driver/orders/active`, `POST /api/v1/driver/orders/{order}/accept`, `PATCH /api/v1/driver/orders/{order}/location`, `PATCH /api/v1/driver/orders/{order}/status`.
+- [ ] Tambah `tests/Feature/Phase7DeliveryTest.php` (uji ongkir, guard role `driver`, atomic accept tanpa race condition, update GPS & kondisi makanan, serta reward saat `delivered`).
+
+### Verifikasi Fase 7
+```bash
+docker compose exec app php artisan test
+```
+
+---
+
+## Fase 8 — Peta `Leaflet.js` (Ikon 3D Open-Source), Live Tracking Konsumen & Antarmuka Driver
+
+**Tujuan**: Menghadirkan peta penuh `Leaflet.js` + OpenStreetMap dengan ikon 3D open-source di Web & Mobile, layar pantau kurir untuk konsumen, dan tampilan operasional akun Driver.
+
+### Checklist Aset & Komponen Peta (`backend/` & `frontend/`)
+- [ ] Unduh dan simpan lokal aset ikon 3D open-source lisensi MIT (mis. FluentUI Emoji 3D) ke `backend/public/images/map/` dan `frontend/assets/map/` (`driver-3d.png`, `merchant-3d.png`, `buyer-3d.png`).
+- [ ] Buat komponen `frontend/src/components/leaflet-map.tsx` (memakai `react-native-webview` di Android/iOS dan DOM/iframe di Expo Web) dengan update koordinat marker 3D mulus via `injectedJavaScript`/`postMessage` dan polyline rute.
+- [ ] Buat komponen `backend/resources/js/Components/DeliveryMap.tsx` (React + `leaflet`) untuk memantau pengantaran aktif di Web Portal.
+
+### Checklist Aplikasi Konsumen & Driver (`frontend/`)
+- [ ] Perbarui `src/app/checkout.tsx`: tambah *Fulfillment Toggle* (**Ambil Sendiri** vs **Pesan Antar**), pemilih titik antar pada peta Leaflet, input alamat/catatan, dan ringkasan ongkir live.
+- [ ] Buat `src/app/orders/[id]/tracking.tsx` & perbarui `src/app/(tabs)/orders.tsx`: tampilkan peta live `Leaflet.js` 3D (polling 4 detik), stepper status pengantaran, info kurir, dan status kondisi makanan saat diantar.
+- [ ] Buat mode khusus `role === 'driver'` di `src/app/_layout.tsx` dan `src/app/(driver)/` (`index.tsx` daftar order masuk, `active.tsx` navigasi peta Leaflet 3D + `expo-location` live GPS + kontrol kondisi makanan & tahap antar, `profile.tsx`).
+
+### Verifikasi Fase 8
+```bash
+cd backend && npm run typecheck && npm run build
+cd frontend && npx tsc --noEmit && npm run lint && npx expo export --platform web
+```
+
+---
+
+## Fase 9 — Penyelarasan UI/UX Presisi Google Stitch (Web Dashboard & Mobile Android)
+
+**Tujuan**: Memastikan tampilan visual, tata letak, tipografi `Plus Jakarta Sans`, dan komponen Web Portal serta Aplikasi Android mirip presisi dengan referensi Stitch (`projects/13011924737019683193`) dan [DESIGN.md](./DESIGN.md).
+
+### Checklist Stitch & Frontend/Web
+- [ ] Unduh & simpan snapshot HTML/PNG dari seluruh layar Stitch di [.agents/skills/sisarasa-stitch/references/screens.md](./.agents/skills/sisarasa-stitch/references/screens.md); generate desain Stitch baru untuk layar *Verifikasi Sampel & Slider*, *Live Tracking*, dan *Mode Driver* dengan design system `assets/d49673a18f014aefae9014feb4625b88`.
+- [ ] Muat font `Plus Jakarta Sans` di `frontend/` (`@expo-google-fonts/plus-jakarta-sans` + `expo-font`).
+- [ ] Implementasikan `Konfirmasi Pesanan Web (Desktop)` (`5ffd59e88e7841748268b092de9f2870`) dan selaraskan `Dashboard.tsx`, `StockManagement.tsx`, `MerchantVerification.tsx`, `AnalyticsAndClaims.tsx`, dan `Login.tsx` terhadap HTML/screenshot Stitch.
+- [ ] Selaraskan seluruh layar mobile (`(tabs)/index.tsx`, `merchants/[id].tsx`, `checkout.tsx`, `(tabs)/orders.tsx`, `orders/[id]/claim.tsx`, `app-tabs.tsx` dengan *Fulfillment Toggle*, banner promo, kartu produk 2-kolom, dan indikator titik tab aktif `#9E432A`) agar persis dengan Stitch Mobile.
+
+### Verifikasi Fase 9
+```bash
+docker compose exec app php artisan test
+cd backend && npm run typecheck && npm run build
+cd frontend && npx tsc --noEmit && npm run lint && npx expo export --platform web
+```
+- Manual: bandingkan screenshot Web Dashboard & Android terhadap gambar referensi Stitch untuk memverifikasi kesamaan visual.
+
 
 ---
 
 ## Git Workflow Tree & Aturan Commit Pengembangan Selanjutnya
 
-Aturan lengkap tersimpan di [AGENTS.md](./AGENTS.md) dan catatan rilis di [CHANGELOG.md](./CHANGELOG.md). Setiap fase berikutnya dikerjakan pada branch singkat dari `main` dengan urutan *atomic commits*:
+Aturan lengkap tersimpan di [AGENTS.md](./AGENTS.md) dan catatan rilis di [CHANGELOG.md](./CHANGELOG.md). Setiap fase dikerjakan pada branch singkat dari `main` dengan urutan *atomic commits*:
 
 ```text
-main (v0.1.0, selalu deployable)
- ├── feature/fase-2-checkout-qr
- │     ├── 1. feat(api): add MidtransClient and OrderCheckoutService
- │     ├── 2. feat(api): add OrderController, midtrans webhook, and expiry schedule
- │     ├── 3. refactor(backend-portal): reuse OrderCheckoutService for cashier pickup
- │     ├── 4. test(backend): add atomic checkout, coupon, and webhook feature tests
- │     ├── 5. feat(mobile): add checkout screen and live QR ticket integration
- │     └── 6. docs(workflow): update ROADMAP.md Fase 2 and CHANGELOG.md
- ├── feature/fase-3-claims-wa-bot
- │     ├── 1. feat(api): add QualityClaimService and Gemini Vision queue job
- │     ├── 2. feat(api): add WhatsAppBotService, stock webhook, and 19:30 reminder
- │     ├── 3. test(backend): add fake HTTP and queue tests for claims and bot
- │     ├── 4. feat(mobile): add live camera quality claim screen
- │     └── 5. docs(workflow): update ROADMAP.md Fase 3 and CHANGELOG.md
- └── feature/fase-4-portal-hardening
-       ├── 1. feat(backend-portal): add session auth and merchant/admin role scoping
-       ├── 2. chore(api): add rate limiting and PostGIS ST_DWithin upgrade
-       ├── 3. test(backend): add role authorization and throttle tests
-       ├── 4. feat(mobile): add deep linking and offline retry handling
-       └── 5. docs(workflow): mark Fase 4 complete and tag v0.2.0 in CHANGELOG.md
+main (v0.2.0, selalu deployable)
+ ├── feature/fase-5-logo-gemma4
+ │     ├── 1. feat(branding): apply sisarasa.png across web portal and mobile app
+ │     ├── 2. feat(api): add GemmaVisionClient for gemma-4-26b-a4b-it strict parsing
+ │     ├── 3. refactor(api): delegate QualityClaimService to GemmaVisionClient
+ │     └── 4. test(backend): add unit and feature tests for GemmaVisionClient
+ ├── feature/fase-6-box-sample-ai
+ │     ├── 1. feat(database): add sample verification and AI pricing fields to surprise_boxes
+ │     ├── 2. feat(api): add BoxSampleVerificationService and sample analysis endpoints
+ │     ├── 3. feat(backend-portal): add sample photo check and price range slider on /stok
+ │     ├── 4. feat(mobile): display edibility badges, sample photo, and compost filter
+ │     └── 5. test(backend): add feature tests for box sample verification and price bounds
+ ├── feature/fase-7-delivery-backend
+ │     ├── 1. feat(database): add driver role and delivery tracking fields to orders
+ │     ├── 2. feat(api): add DeliveryService, DriverOrderController, and tracking endpoint
+ │     ├── 3. refactor(api): extend OrderCheckoutService with delivery fee and shared rewards
+ │     └── 4. test(backend): add delivery checkout, driver guard, and GPS tracking tests
+ ├── feature/fase-8-leaflet-3d-driver
+ │     ├── 1. feat(assets): bundle open-source MIT 3D map icons locally
+ │     ├── 2. feat(mobile): add Leaflet.js 3D map component and consumer live tracking
+ │     ├── 3. feat(mobile): add ShopeeFood-style driver mode workspace and GPS updates
+ │     └── 4. feat(backend-portal): add active delivery Leaflet.js monitor map
+ └── feature/fase-9-stitch-ui-parity
+       ├── 1. docs(stitch): snapshot Stitch HTML/PNG references and new screen designs
+       ├── 2. style(backend-portal): align web dashboard and add OrderConfirmation page
+       ├── 3. style(mobile): load Plus Jakarta Sans and align mobile UI to Stitch
+       └── 4. docs(workflow): update ROADMAP.md and tag v0.3.0 in CHANGELOG.md
 ```

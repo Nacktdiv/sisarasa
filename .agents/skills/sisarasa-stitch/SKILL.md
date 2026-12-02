@@ -42,12 +42,15 @@ Jika [DESIGN.md](../../../DESIGN.md) di repository diubah:
 ### A. Web Dashboard (`backend/` — Laravel 13 + Inertia + React 19 + Tailwind CSS v4)
 - Petakan token warna & tipografi dari `DESIGN.md` / HTML Stitch (`Plus Jakarta Sans`, `#9E432A`, `#7F2C15`, `#4F653E`, `#FFF8F5`, dll.) ke `@theme` di `backend/resources/css/app.css`.
 - Konversi HTML hasil `download_file` menjadi komponen `.tsx` di `backend/resources/js/Pages/`:
+  - Pertahankan struktur grid, proporsi kartu, warna surface, dan spacing presisi dari HTML & screenshot Stitch (simpan referensi unduhan bila perlu di `.agents/skills/sisarasa-stitch/references/snapshots/`).
   - Ganti `<script src="https://cdn.tailwindcss.com">` dan inline `<script>`/event handler DOM menjadi state React + props typed Inertia (`@inertiajs/react`).
   - Ganti icon `material-symbols-outlined` menjadi ikon `lucide-react` yang sudah terpasang di `backend/package.json`.
+  - Gunakan aset logo resmi `/images/sisarasa-logo.png` (diturunkan dari root `sisarasa.png`).
   - Pastikan setiap halaman tetap terhubung ke route di `backend/routes/web.php` tanpa mematahkan kontrak props dari Laravel.
 
 ### B. Mobile App (`frontend/` — Expo SDK 58 + React Native + Expo Router)
-- Gunakan HTML dan screenshot Stitch sebagai blueprint visual, lalu implementasikan dengan komponen native (`View`, `Text`, `Pressable`, `ScrollView`, `StyleSheet`) di `frontend/src/app/`.
+- Gunakan HTML dan screenshot Stitch sebagai blueprint visual ("plek ketiplek"), lalu implementasikan dengan komponen native (`View`, `Text`, `Pressable`, `ScrollView`, `StyleSheet`) di `frontend/src/app/`.
+- Muat tipografi `Plus Jakarta Sans` via `expo-font` agar cocok dengan desain Stitch, dan gunakan aset logo dari `sisarasa.png` pada header serta splash screen.
 - Simpan dan gunakan token warna/jarak secara terpusat di `frontend/src/constants/theme.ts` (pertahankan dukungan `light` dan `dark` via `useColorScheme()`).
 - Pertahankan kontrak tipe data pada `frontend/src/types/sisarasa.ts`.
 
