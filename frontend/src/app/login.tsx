@@ -55,10 +55,11 @@ export default function LoginScreen() {
 
     setSubmitting(true);
     try {
+      let signedUser = null;
       if (mode === 'login') {
-        await signIn(email.trim(), password);
+        signedUser = await signIn(email.trim(), password);
       } else {
-        await signUp({
+        signedUser = await signUp({
           name: name.trim(),
           email: email.trim(),
           phone: phone.trim() || undefined,
@@ -66,7 +67,9 @@ export default function LoginScreen() {
           password_confirmation: passwordConfirmation,
         });
       }
-      if (router.canGoBack()) {
+      if (signedUser?.role === 'driver') {
+        router.replace('/(driver)');
+      } else if (router.canGoBack()) {
         router.back();
       } else {
         router.replace('/(tabs)');

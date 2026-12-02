@@ -96,10 +96,12 @@ export default function RootLayout() {
         <ThemeProvider value={navigationTheme}>
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="(driver)" />
             <Stack.Screen name="login" />
             <Stack.Screen name="merchants/[id]" />
             <Stack.Screen name="checkout" />
             <Stack.Screen name="orders/[id]/claim" />
+            <Stack.Screen name="orders/[id]/tracking" />
           </Stack>
         </ThemeProvider>
       </AuthProvider>
