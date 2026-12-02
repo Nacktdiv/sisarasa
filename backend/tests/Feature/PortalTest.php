@@ -19,6 +19,8 @@ class PortalTest extends TestCase
     public function test_all_portal_pages_render_successfully(): void
     {
         $this->seed(DatabaseSeeder::class);
+        $admin = User::where('email', 'admin@sisarasa.id')->firstOrFail();
+        $this->actingAs($admin);
 
         $this->get('/')
             ->assertStatus(200)
@@ -51,6 +53,8 @@ class PortalTest extends TestCase
     public function test_merchant_active_status_can_be_toggled(): void
     {
         $this->seed(DatabaseSeeder::class);
+        $merchantUser = User::where('email', 'mitra@sisarasa.id')->firstOrFail();
+        $this->actingAs($merchantUser);
         $merchant = Merchant::firstOrFail();
         $initial = $merchant->is_active;
 
@@ -63,6 +67,8 @@ class PortalTest extends TestCase
     public function test_cashier_can_verify_paid_pickup_token_and_reject_invalid_tokens(): void
     {
         $this->seed(DatabaseSeeder::class);
+        $merchantUser = User::where('email', 'mitra@sisarasa.id')->firstOrFail();
+        $this->actingAs($merchantUser);
         $buyer = User::where('role', 'buyer')->firstOrFail();
         $box = SurpriseBox::firstOrFail();
 
@@ -95,6 +101,8 @@ class PortalTest extends TestCase
     public function test_stock_crud_and_validation_work(): void
     {
         $this->seed(DatabaseSeeder::class);
+        $merchantUser = User::where('email', 'mitra@sisarasa.id')->firstOrFail();
+        $this->actingAs($merchantUser);
         $merchant = Merchant::firstOrFail();
 
         $this->post('/stok', [
@@ -132,6 +140,8 @@ class PortalTest extends TestCase
     public function test_halal_verification_and_quality_claims_and_csv_export(): void
     {
         $this->seed(DatabaseSeeder::class);
+        $admin = User::where('email', 'admin@sisarasa.id')->firstOrFail();
+        $this->actingAs($admin);
         $merchant = Merchant::firstOrFail();
         $buyer = User::where('role', 'buyer')->firstOrFail();
         $box = SurpriseBox::firstOrFail();

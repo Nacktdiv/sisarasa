@@ -12,9 +12,11 @@ class ExampleTest extends TestCase
 
     public function test_dashboard_returns_a_successful_response(): void
     {
-        $response = $this->get('/');
+        $this->seed(DatabaseSeeder::class);
+        $this->get('/')->assertRedirect('/login');
 
-        $response->assertStatus(200);
+        $merchantUser = \App\Models\User::where('email', 'mitra@sisarasa.id')->firstOrFail();
+        $this->actingAs($merchantUser)->get('/')->assertStatus(200);
     }
 
     public function test_api_v1_health_returns_ok(): void

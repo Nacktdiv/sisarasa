@@ -212,7 +212,8 @@ class ApiPhase3Test extends TestCase
         $this->assertSame('approve_refund', $verdict['recommendation'] ?? null);
         $this->assertSame(0.94, $verdict['confidence'] ?? null);
 
-        $this->get('/analitik')
+        $admin = User::where('email', 'admin@sisarasa.id')->firstOrFail();
+        $this->actingAs($admin)->get('/analitik')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
                 ->component('AnalyticsAndClaims')

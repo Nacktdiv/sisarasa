@@ -224,7 +224,9 @@ class ApiPhase2Test extends TestCase
             'box_id' => $box->id,
         ])->json('data.order.qr_token');
 
-        $this->post('/pickup/verify', ['qr_token' => $qrToken])
+        $merchantOwner = User::where('email', 'mitra@sisarasa.id')->firstOrFail();
+        $this->actingAs($merchantOwner)
+            ->post('/pickup/verify', ['qr_token' => $qrToken])
             ->assertRedirect()
             ->assertSessionHas('success');
 
