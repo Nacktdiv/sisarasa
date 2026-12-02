@@ -11,6 +11,7 @@ use App\Models\Bookmark;
 use App\Models\Merchant;
 use App\Models\SurpriseBox;
 use App\Services\BoxSampleVerificationService;
+use App\Support\Geo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -73,7 +74,7 @@ class SurpriseBoxController extends Controller
                 return str_contains($haystack, $search);
             })
             ->map(function (SurpriseBox $box) use ($userLat, $userLng, $bookmarkedIds): SurpriseBox {
-                $box->merchant->setAttribute('distance_km', $this->haversineKm(
+                $box->merchant->setAttribute('distance_km', Geo::distanceKm(
                     $userLat,
                     $userLng,
                     $box->merchant->latitude,
@@ -113,7 +114,7 @@ class SurpriseBoxController extends Controller
         ]);
 
         if (isset($validated['lat'], $validated['lng'])) {
-            $merchant->setAttribute('distance_km', $this->haversineKm(
+            $merchant->setAttribute('distance_km', Geo::distanceKm(
                 (float) $validated['lat'],
                 (float) $validated['lng'],
                 $merchant->latitude,
@@ -189,6 +190,25 @@ class SurpriseBoxController extends Controller
         ]);
     }
 
+    public function deliveryQuote(Request $request, SurpriseBox $box): JsonResponse
+    {
+        $validated = $request->validate([
+            'lat' => ['required', 'numeric', 'between:-90,90'],
+            'lng' => ['required', 'numeric', 'between:-180,180'],
+        ]);
+
+        $box->loadMissing('merchant');
+        if (! $box->merchant) {
+            abort(404);
+        }
+
+        $quote = Geo::deliveryQuote($box->merchant, (float) $validated['lat'], (float) $validated['lng']);
+
+        return response()->json([
+            'data' => $quote,
+        ]);
+    }
+
     /**
      * @return array<int, int>
      */
@@ -203,17 +223,5 @@ class SurpriseBoxController extends Controller
             ->pluck('merchant_id')
             ->map(fn ($id) => (int) $id)
             ->all();
-    }
-
-    private function haversineKm(float $lat1, float $lng1, float $lat2, float $lng2): float
-    {
-        $earthRadiusKm = 6371.0;
-        $dLat = deg2rad($lat2 - $lat1);
-        $dLng = deg2rad($lng2 - $lng1);
-
-        $a = sin($dLat / 2) ** 2
-            + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng / 2) ** 2;
-
-        return 2 * $earthRadiusKm * asin(min(1.0, sqrt($a)));
     }
 }

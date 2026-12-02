@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\DriverOrderController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\QualityClaimController;
 use App\Http\Controllers\Api\V1\SurpriseBoxController;
@@ -32,6 +33,7 @@ Route::prefix('v1')->group(function (): void {
     });
 
     Route::get('/boxes/nearby', [SurpriseBoxController::class, 'nearby']);
+    Route::get('/boxes/{box}/delivery-quote', [SurpriseBoxController::class, 'deliveryQuote']);
     Route::get('/merchants/{merchant}', [SurpriseBoxController::class, 'showMerchant']);
 
     Route::middleware('throttle:webhooks')->group(function (): void {
@@ -46,9 +48,18 @@ Route::prefix('v1')->group(function (): void {
 
         Route::get('/orders', [OrderController::class, 'index']);
         Route::get('/orders/{order}', [OrderController::class, 'show']);
+        Route::get('/orders/{order}/tracking', [OrderController::class, 'tracking']);
 
         Route::middleware('api.role:merchant,admin')->group(function (): void {
             Route::post('/merchant/boxes/analyze-sample', [SurpriseBoxController::class, 'analyzeSample']);
+        });
+
+        Route::middleware('api.role:driver')->prefix('driver')->group(function (): void {
+            Route::get('/orders/available', [DriverOrderController::class, 'available']);
+            Route::get('/orders/active', [DriverOrderController::class, 'active']);
+            Route::post('/orders/{order}/accept', [DriverOrderController::class, 'accept']);
+            Route::patch('/orders/{order}/location', [DriverOrderController::class, 'updateLocation']);
+            Route::patch('/orders/{order}/status', [DriverOrderController::class, 'updateStatus']);
         });
 
         Route::middleware('throttle:checkout')->group(function (): void {
