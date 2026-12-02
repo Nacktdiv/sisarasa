@@ -12,6 +12,7 @@ use App\Models\Merchant;
 use App\Models\SurpriseBox;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class SurpriseBoxController extends Controller
 {
@@ -32,16 +33,23 @@ class SurpriseBoxController extends Controller
         $search = isset($validated['q']) ? mb_strtolower(trim($validated['q'])) : '';
 
         $bookmarkedIds = $this->bookmarkedMerchantIds($request);
+        $usePostGis = DB::connection()->getDriverName() === 'pgsql';
 
-        // shortcut: Haversine in PHP for <500 merchants, upgrade to PostGIS ST_DWithin in Fase 4.
+        // Use PostGIS ST_DWithin with geography cast on PostgreSQL; fall back to Haversine for SQLite tests.
         $boxes = SurpriseBox::query()
             ->with('merchant')
             ->where('is_active', true)
             ->where('stock_available', '>', 0)
-            ->whereHas('merchant', function ($query) use ($halalStatus): void {
+            ->whereHas('merchant', function ($query) use ($halalStatus, $usePostGis, $userLng, $userLat, $radiusKm): void {
                 $query->where('is_active', true);
                 if ($halalStatus !== null) {
                     $query->where('halal_status', $halalStatus);
+                }
+                if ($usePostGis) {
+                    $query->whereRaw(
+                        'ST_DWithin(ST_SetSRID(ST_MakePoint(longitude::double precision, latitude::double precision), 4326)::geography, ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography, ?)',
+                        [$userLng, $userLat, $radiusKm * 1000.0],
+                    );
                 }
             })
             ->get()

@@ -26,14 +26,18 @@ Route::prefix('v1')->group(function (): void {
         ]);
     });
 
-    Route::post('/auth/register', [AuthController::class, 'register']);
-    Route::post('/auth/login', [AuthController::class, 'login']);
+    Route::middleware('throttle:auth')->group(function (): void {
+        Route::post('/auth/register', [AuthController::class, 'register']);
+        Route::post('/auth/login', [AuthController::class, 'login']);
+    });
 
     Route::get('/boxes/nearby', [SurpriseBoxController::class, 'nearby']);
     Route::get('/merchants/{merchant}', [SurpriseBoxController::class, 'showMerchant']);
 
-    Route::post('/webhooks/midtrans', [WebhookController::class, 'midtrans']);
-    Route::post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'handle']);
+    Route::middleware('throttle:webhooks')->group(function (): void {
+        Route::post('/webhooks/midtrans', [WebhookController::class, 'midtrans']);
+        Route::post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'handle']);
+    });
 
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('/user', [AuthController::class, 'me']);
@@ -41,8 +45,11 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/merchants/{merchant}/bookmark', [SurpriseBoxController::class, 'toggleBookmark']);
 
         Route::get('/orders', [OrderController::class, 'index']);
-        Route::post('/orders', [OrderController::class, 'store']);
         Route::get('/orders/{order}', [OrderController::class, 'show']);
-        Route::post('/orders/{order}/claims', [QualityClaimController::class, 'store']);
+
+        Route::middleware('throttle:checkout')->group(function (): void {
+            Route::post('/orders', [OrderController::class, 'store']);
+            Route::post('/orders/{order}/claims', [QualityClaimController::class, 'store']);
+        });
     });
 });
