@@ -147,7 +147,7 @@ export default function QualityClaimScreen() {
     setSubmitError(null);
     try {
       const picture = await cameraRef.current.takePictureAsync({
-        quality: 0.75,
+        quality: 0.6,
       });
       if (picture?.uri) {
         setCapturedUri(picture.uri);

@@ -42,6 +42,7 @@ export function resolveApiMediaUrl(pathOrUrl: string | null | undefined): string
 }
 
 const REQUEST_TIMEOUT_MS = 12000;
+const UPLOAD_TIMEOUT_MS = 45000;
 const GET_RETRY_DELAYS_MS = [450, 1000] as const;
 
 type ReachabilityListener = (isOffline: boolean) => void;
@@ -170,6 +171,102 @@ async function fetchWithTimeout(url: string, init: RequestInit): Promise<Respons
   }
 }
 
+async function parseApiPayload<T>(
+  status: number,
+  ok: boolean,
+  text: string,
+  options: Pick<ExecuteOptions, 'authenticated' | 'fallbackErrorMessage'>,
+): Promise<T> {
+  let data: unknown = null;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = text;
+    }
+  }
+
+  if (!ok) {
+    if (status === 401 && options.authenticated) {
+      await clearAuthToken();
+    }
+
+    const message =
+      typeof data === 'object' && data !== null && 'message' in data
+        ? String((data as { message: unknown }).message)
+        : `${options.fallbackErrorMessage} (${status})`;
+    throw new ApiError(message, status, data, false);
+  }
+
+  return data as T;
+}
+
+function uploadMultipartJson<T>(
+  path: string,
+  formData: FormData,
+  options: Pick<ExecuteOptions, 'authenticated' | 'fallbackErrorMessage'> & {
+    headers?: Record<string, string>;
+    timeoutMs?: number;
+  },
+): Promise<T> {
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const url = `${API_BASE_URL}${normalizedPath}`;
+
+  // Use XMLHttpRequest instead of global fetch because Expo 58's fetch rejects `{ uri, name, type }` FormData parts.
+  return new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url, true);
+    xhr.timeout = options.timeoutMs ?? UPLOAD_TIMEOUT_MS;
+
+    if (options.headers) {
+      for (const [key, value] of Object.entries(options.headers)) {
+        xhr.setRequestHeader(key, value);
+      }
+    }
+
+    xhr.onload = () => {
+      notifyReachability(false);
+      const ok = xhr.status >= 200 && xhr.status < 300;
+      const responseText = typeof xhr.responseText === 'string' ? xhr.responseText : '';
+      void parseApiPayload<T>(xhr.status, ok, responseText, options).then(resolve, reject);
+    };
+
+    xhr.ontimeout = () => {
+      notifyReachability(true);
+      reject(
+        new ApiError(
+          'Koneksi ke server melebihi batas waktu. Periksa jaringan Anda lalu coba lagi.',
+          0,
+          null,
+          true,
+        ),
+      );
+    };
+
+    xhr.onerror = () => {
+      const nativeError =
+        typeof xhr.responseText === 'string' && xhr.responseText.trim() !== ''
+          ? xhr.responseText.trim()
+          : '';
+      if (nativeError.startsWith('Could not retrieve file')) {
+        reject(new ApiError('File foto kamera tidak dapat dibaca. Silakan ambil foto ulang.', 0, null, false));
+        return;
+      }
+      notifyReachability(true);
+      reject(
+        new ApiError(
+          'Tidak dapat terhubung ke server SisaRasa. Periksa koneksi internet atau status backend Anda.',
+          0,
+          null,
+          true,
+        ),
+      );
+    };
+
+    xhr.send(formData);
+  });
+}
+
 async function executeFetchJson<T>(
   path: string,
   init: RequestInit,
@@ -194,31 +291,23 @@ async function executeFetchJson<T>(
       notifyReachability(false);
 
       const text = await response.text();
-      let data: unknown = null;
-      if (text) {
-        try {
-          data = JSON.parse(text);
-        } catch {
-          data = text;
-        }
-      }
-
-      if (!response.ok) {
-        if (response.status === 401 && options.authenticated) {
-          await clearAuthToken();
-        }
-
-        const message =
-          typeof data === 'object' && data !== null && 'message' in data
-            ? String((data as { message: unknown }).message)
-            : `${options.fallbackErrorMessage} (${response.status})`;
-        throw new ApiError(message, response.status, data, false);
-      }
-
-      return data as T;
+      return await parseApiPayload<T>(response.status, response.ok, text, options);
     } catch (error) {
       if (error instanceof ApiError && !error.isNetworkError) {
         throw error;
+      }
+
+      const isTimeout = error instanceof Error && error.name === 'AbortError';
+      const isTransportFailure =
+        isTimeout ||
+        error instanceof TypeError ||
+        (error instanceof Error &&
+          (error.name === 'FetchError' || error.message.startsWith('fetch failed:')));
+
+      if (!isTransportFailure) {
+        const message =
+          error instanceof Error && error.message ? error.message : options.fallbackErrorMessage;
+        throw new ApiError(message, 0, null, false);
       }
 
       const canRetry = attempt < maxAttempts - 1 && !isBrowserNavigatorOffline();
@@ -233,7 +322,6 @@ async function executeFetchJson<T>(
         throw error;
       }
 
-      const isTimeout = error instanceof Error && error.name === 'AbortError';
       const detail = isTimeout
         ? 'Koneksi ke server melebihi batas waktu. Periksa jaringan Anda lalu coba lagi.'
         : 'Tidak dapat terhubung ke server SisaRasa. Periksa koneksi internet atau status backend Anda.';
@@ -496,11 +584,23 @@ export interface SubmitQualityClaimPayload {
   notes?: string;
 }
 
+function resolveUploadMimeAndName(uri: string): { mimeType: string; fileName: string } {
+  const lower = uri.toLowerCase();
+  if (lower.includes('.png')) {
+    return { mimeType: 'image/png', fileName: 'claim.png' };
+  }
+  if (lower.includes('.webp')) {
+    return { mimeType: 'image/webp', fileName: 'claim.webp' };
+  }
+  return { mimeType: 'image/jpeg', fileName: 'claim.jpg' };
+}
+
 export async function submitQualityClaim(
   orderId: number,
   payload: SubmitQualityClaimPayload,
 ): Promise<QualityClaim> {
   const formData = new FormData();
+  const { mimeType, fileName } = resolveUploadMimeAndName(payload.photoUri);
 
   if (
     Platform.OS === 'web' ||
@@ -509,12 +609,12 @@ export async function submitQualityClaim(
   ) {
     const fileResponse = await fetch(payload.photoUri);
     const blob = await fileResponse.blob();
-    formData.append('photo', blob, 'claim.jpg');
+    formData.append('photo', blob, fileName);
   } else {
     formData.append('photo', {
       uri: payload.photoUri,
-      name: 'claim.jpg',
-      type: 'image/jpeg',
+      name: fileName,
+      type: mimeType,
     } as unknown as Blob);
   }
 
@@ -536,18 +636,15 @@ export async function submitQualityClaim(
     headers.Authorization = `Bearer ${token}`;
   }
 
-  // Omit Content-Type so React Native / browser sets the multipart boundary automatically.
-  const response = await executeFetchJson<QualityClaimResponse>(
+  // Omit Content-Type so XHR/OkHttp generates the multipart boundary automatically.
+  const response = await uploadMultipartJson<QualityClaimResponse>(
     `/orders/${orderId}/claims`,
+    formData,
     {
-      method: 'POST',
       headers,
-      body: formData,
-    },
-    {
       authenticated: true,
       fallbackErrorMessage: 'Pengajuan klaim gagal dengan status',
-      retryable: false,
+      timeoutMs: UPLOAD_TIMEOUT_MS,
     },
   );
 
