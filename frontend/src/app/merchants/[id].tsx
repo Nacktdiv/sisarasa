@@ -374,15 +374,39 @@ export default function MerchantDetailScreen() {
                       </Text>
                     </View>
 
-                    <View
+                    <Pressable
+                      accessibilityRole="button"
+                      disabled={soldOut}
+                      onPress={() => {
+                        if (!user) {
+                          router.push('/login');
+                          return;
+                        }
+                        router.push({
+                          pathname: '/checkout',
+                          params: {
+                            boxId: String(box.id),
+                            merchantId: String(merchant.id),
+                          },
+                        });
+                      }}
                       style={[
-                        styles.phase2Badge,
-                        { backgroundColor: colors.backgroundContainer, borderColor: colors.border },
+                        styles.orderBtn,
+                        {
+                          backgroundColor: soldOut
+                            ? colors.backgroundContainer
+                            : colors.primaryContainer,
+                          borderColor: soldOut ? colors.border : colors.primaryContainer,
+                        },
                       ]}>
-                      <Text style={[styles.phase2Text, { color: colors.textSecondary }]}>
-                        Checkout hadir di Fase 2
+                      <Text
+                        style={[
+                          styles.orderBtnText,
+                          { color: soldOut ? colors.muted : colors.onPrimary },
+                        ]}>
+                        {soldOut ? 'Habis' : 'Pesan Box'}
                       </Text>
-                    </View>
+                    </Pressable>
                   </View>
                 </View>
               );
@@ -593,14 +617,16 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textDecorationLine: 'line-through',
   },
-  phase2Badge: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: Radius.md,
+  orderBtn: {
+    minHeight: 44,
+    paddingHorizontal: 18,
+    borderRadius: Radius.pill,
     borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  phase2Text: {
-    fontSize: 12,
-    fontWeight: '600',
+  orderBtnText: {
+    fontSize: 13,
+    fontWeight: '700',
   },
 });

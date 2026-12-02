@@ -4,10 +4,13 @@ import { Platform } from 'react-native';
 import type {
   AuthResponse,
   BookmarkToggleResponse,
+  CreateOrderResponse,
   HealthResponse,
   MerchantDetailResponse,
   NearbyBoxesParams,
   NearbyBoxesResponse,
+  OrderDetailResponse,
+  OrdersListResponse,
   User,
 } from '@/types/sisarasa';
 
@@ -216,4 +219,27 @@ export function toggleMerchantBookmark(merchantId: number): Promise<BookmarkTogg
   return apiRequest<BookmarkToggleResponse>(`/merchants/${merchantId}/bookmark`, {
     method: 'POST',
   });
+}
+
+export function createOrder(
+  boxId: number,
+  couponCode?: string,
+): Promise<CreateOrderResponse> {
+  const payload: { box_id: number; coupon_code?: string } = { box_id: boxId };
+  if (couponCode && couponCode.trim() !== '') {
+    payload.coupon_code = couponCode.trim();
+  }
+
+  return apiRequest<CreateOrderResponse>('/orders', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchOrders(): Promise<OrdersListResponse> {
+  return apiRequest<OrdersListResponse>('/orders');
+}
+
+export function fetchOrderDetail(orderId: number): Promise<OrderDetailResponse> {
+  return apiRequest<OrderDetailResponse>(`/orders/${orderId}`);
 }

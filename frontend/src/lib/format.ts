@@ -1,5 +1,5 @@
 import { Colors } from '@/constants/theme';
-import type { HalalStatus } from '@/types/sisarasa';
+import type { HalalStatus, OrderStatus } from '@/types/sisarasa';
 
 type ThemePalette = (typeof Colors)['light'] | (typeof Colors)['dark'];
 
@@ -9,6 +9,22 @@ export function formatRupiah(amount: number): string {
 
 export function formatPickupWindow(start: string, end: string): string {
   return `${start.slice(0, 5)} - ${end.slice(0, 5)} WIB`;
+}
+
+export function formatDateTimeId(iso: string | null): string {
+  if (!iso) {
+    return '-';
+  }
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
+    return '-';
+  }
+  return date.toLocaleString('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }
 
 export function getDiscountPercent(originalPrice: number, discountPrice: number): number {
@@ -46,6 +62,38 @@ export function getHalalBadgeColors(
       };
     case 'non_halal':
       return {
+        backgroundColor: colors.dangerMuted,
+        textColor: colors.danger,
+      };
+  }
+}
+
+export function getOrderStatusMeta(
+  status: OrderStatus,
+  colors: ThemePalette,
+): { label: string; backgroundColor: string; textColor: string } {
+  switch (status) {
+    case 'paid':
+      return {
+        label: 'Siap Diambil',
+        backgroundColor: colors.secondaryMuted,
+        textColor: colors.onSecondaryMuted,
+      };
+    case 'picked_up':
+      return {
+        label: 'Sudah Diambil',
+        backgroundColor: colors.primaryMuted,
+        textColor: colors.onPrimaryMuted,
+      };
+    case 'pending':
+      return {
+        label: 'Menunggu Bayar',
+        backgroundColor: colors.accentMuted,
+        textColor: colors.accent,
+      };
+    case 'refunded':
+      return {
+        label: 'Direfund',
         backgroundColor: colors.dangerMuted,
         textColor: colors.danger,
       };

@@ -1,5 +1,14 @@
-import { Link } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { Link, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import {
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useColorScheme,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Colors, Radius, Spacing } from '@/constants/theme';
@@ -9,7 +18,22 @@ import { formatRupiah } from '@/lib/format';
 export default function ImpactScreen() {
   const scheme = useColorScheme();
   const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
-  const { user, loading } = useAuth();
+  const { user, loading, refreshUser } = useAuth();
+  const [refreshing, setRefreshing] = useState(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (user) {
+        void refreshUser();
+      }
+    }, [user?.id, refreshUser]),
+  );
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await refreshUser();
+    setRefreshing(false);
+  }, [refreshUser]);
 
   const co2Saved = user ? user.total_co2_saved : 0;
   const points = user ? user.points_balance : 0;
@@ -17,7 +41,15 @@ export default function ImpactScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.primaryContainer}
+          />
+        }>
         <Text style={[styles.title, { color: colors.text }]}>Dampak Food Hero</Text>
         <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
           Setiap 1 Surprise Box yang diselamatkan setara dengan ±0,5 kg pangan layak konsumsi dan ±1,25 kg CO2e emisi tercegah.

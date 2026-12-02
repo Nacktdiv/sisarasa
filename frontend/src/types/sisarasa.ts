@@ -60,7 +60,28 @@ export interface Order {
   coupon_id: number | null;
   locked_until: string | null;
   picked_up_at: string | null;
-  created_at: string;
+  created_at: string | null;
+}
+
+export interface CheckoutPaymentInfo {
+  mode: 'auto_paid' | 'snap';
+  redirect_url: string | null;
+  snap_token: string | null;
+}
+
+export interface CreateOrderResponse {
+  data: {
+    order: Order;
+    payment: CheckoutPaymentInfo;
+  };
+}
+
+export interface OrdersListResponse {
+  data: Order[];
+}
+
+export interface OrderDetailResponse {
+  data: Order;
 }
 
 export interface QualityClaim {

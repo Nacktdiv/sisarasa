@@ -1,55 +1,315 @@
-import { ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Link, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import {
+  ActivityIndicator,
+  Linking,
+  Platform,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  Share,
+  StyleSheet,
+  Text,
+  useColorScheme,
+  View,
+} from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Colors, Radius, Spacing } from '@/constants/theme';
-
-const SAMPLE_QR_TOKEN = 'SISARASA-ORDER-DEMO-0001';
+import { useAuth } from '@/hooks/use-auth';
+import {
+  formatDateTimeId,
+  formatPickupWindow,
+  formatRupiah,
+  getOrderStatusMeta,
+} from '@/lib/format';
+import { extractApiErrorMessage, fetchOrders } from '@/services/api';
+import type { Order } from '@/types/sisarasa';
 
 export default function OrdersScreen() {
   const scheme = useColorScheme();
   const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
+  const { user, loading: authLoading } = useAuth();
+
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [copiedToken, setCopiedToken] = useState<string | null>(null);
+
+  const loadOrders = useCallback(async () => {
+    if (!user) {
+      setOrders([]);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    setErrorMessage(null);
+    try {
+      const response = await fetchOrders();
+      setOrders(response.data);
+    } catch (error) {
+      setErrorMessage(
+        extractApiErrorMessage(error, 'Gagal memuat tiket pesanan Anda.'),
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!authLoading) {
+        void loadOrders();
+      }
+    }, [authLoading, loadOrders]),
+  );
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await loadOrders();
+    setRefreshing(false);
+  }, [loadOrders]);
+
+  const handleCopyOrShareToken = async (token: string) => {
+    if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard) {
+      try {
+        await navigator.clipboard.writeText(token);
+        setCopiedToken(token);
+        setTimeout(() => setCopiedToken((prev) => (prev === token ? null : prev)), 2000);
+        return;
+      } catch {
+        // Fallback to native Share sheet below.
+      }
+    }
+    try {
+      await Share.share({ message: `Token Pengambilan SisaRasa: ${token}` });
+    } catch {
+      // Cancelled by user.
+    }
+  };
+
+  const handleOpenDirections = (lat: number, lng: number) => {
+    const url = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+    void Linking.openURL(url).catch(() => {
+      setErrorMessage('Tidak dapat membuka aplikasi peta pada perangkat ini.');
+    });
+  };
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.primaryContainer}
+          />
+        }>
         <Text style={[styles.title, { color: colors.text }]}>Tiket Self-Pickup</Text>
         <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-          Tunjukkan QR Code ini kepada kasir mitra saat mengambil Surprise Box. Tiket aktif otomatis tampil setelah integrasi checkout di Fase 2.
+          Tunjukkan QR Code atau kode token pesanan kepada kasir mitra saat mengambil Surprise Box.
         </Text>
 
-        <View
-          style={[
-            styles.ticketCard,
-            { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-          ]}>
-          <View style={[styles.demoPill, { backgroundColor: colors.accentMuted }]}>
-            <Text style={[styles.demoText, { color: colors.accent }]}>Pratinjau Tiket Demo</Text>
-          </View>
-          <Text style={[styles.storeName, { color: colors.secondary }]}>
-            Roti Hangat Brawijaya
-          </Text>
-          <Text style={[styles.boxTitle, { color: colors.text }]}>
-            Surprise Box Bakery Malam (Demo)
-          </Text>
-
-          <View style={[styles.qrWrapper, { borderColor: colors.border }]}>
-            <QRCode value={SAMPLE_QR_TOKEN} size={180} />
-          </View>
-
-          <Text style={[styles.tokenText, { color: colors.muted }]}>
-            {SAMPLE_QR_TOKEN}
-          </Text>
-
-          <View style={[styles.safetyBox, { backgroundColor: colors.backgroundContainer }]}>
-            <Text style={[styles.safetyTitle, { color: colors.primary }]}>
-              Digital Food Safety Timestamp
+        {!authLoading && !user ? (
+          <View
+            style={[
+              styles.stateCard,
+              { backgroundColor: colors.backgroundElement, borderColor: colors.border },
+            ]}>
+            <Ionicons name="ticket-outline" size={28} color={colors.primary} />
+            <Text style={[styles.stateTitle, { color: colors.text }]}>
+              Masuk untuk melihat tiket Anda
             </Text>
-            <Text style={[styles.safetyDetail, { color: colors.text }]}>
-              Dikemas: 19:30 WIB · Baik dikonsumsi sebelum: +12 jam
+            <Text style={[styles.stateDesc, { color: colors.textSecondary }]}>
+              Riwayat pembelian dan QR Code self-pickup tersimpan aman pada akun Food Hero Anda.
+            </Text>
+            <Link href="/login" asChild>
+              <Pressable
+                accessibilityRole="button"
+                style={[styles.primaryBtn, { backgroundColor: colors.primaryContainer }]}>
+                <Text style={[styles.primaryBtnText, { color: colors.onPrimary }]}>
+                  Masuk Akun Food Hero
+                </Text>
+              </Pressable>
+            </Link>
+          </View>
+        ) : loading ? (
+          <View
+            style={[
+              styles.stateCard,
+              { backgroundColor: colors.backgroundElement, borderColor: colors.border },
+            ]}>
+            <ActivityIndicator size="small" color={colors.primaryContainer} />
+            <Text style={[styles.stateDesc, { color: colors.textSecondary }]}>
+              Memuat daftar tiket pesanan...
             </Text>
           </View>
-        </View>
+        ) : errorMessage ? (
+          <View
+            style={[
+              styles.stateCard,
+              { backgroundColor: colors.dangerMuted, borderColor: colors.border },
+            ]}>
+            <Ionicons name="alert-circle-outline" size={26} color={colors.danger} />
+            <Text style={[styles.stateTitle, { color: colors.text }]}>
+              Gagal Memuat Tiket
+            </Text>
+            <Text style={[styles.stateDesc, { color: colors.textSecondary }]}>
+              {errorMessage}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => void loadOrders()}
+              style={[styles.primaryBtn, { backgroundColor: colors.primaryContainer }]}>
+              <Text style={[styles.primaryBtnText, { color: colors.onPrimary }]}>Coba Lagi</Text>
+            </Pressable>
+          </View>
+        ) : orders.length === 0 ? (
+          <View
+            style={[
+              styles.stateCard,
+              { backgroundColor: colors.backgroundElement, borderColor: colors.border },
+            ]}>
+            <Ionicons name="bag-outline" size={28} color={colors.muted} />
+            <Text style={[styles.stateTitle, { color: colors.text }]}>
+              Belum ada tiket pesanan
+            </Text>
+            <Text style={[styles.stateDesc, { color: colors.textSecondary }]}>
+              Pilih Surprise Box di tab Jelajah untuk mendapatkan QR Code pengambilan.
+            </Text>
+            <Link href="/(tabs)" asChild>
+              <Pressable
+                accessibilityRole="button"
+                style={[styles.primaryBtn, { backgroundColor: colors.primaryContainer }]}>
+                <Text style={[styles.primaryBtnText, { color: colors.onPrimary }]}>
+                  Cari Surprise Box
+                </Text>
+              </Pressable>
+            </Link>
+          </View>
+        ) : (
+          orders.map((order) => {
+            const statusMeta = getOrderStatusMeta(order.order_status, colors);
+            const merchant = order.box?.merchant;
+            const showQr = order.order_status === 'paid' || order.order_status === 'pending';
+
+            return (
+              <View
+                key={order.id}
+                style={[
+                  styles.ticketCard,
+                  { backgroundColor: colors.backgroundElement, borderColor: colors.border },
+                ]}>
+                <View style={styles.ticketHeader}>
+                  <View
+                    style={[
+                      styles.statusPill,
+                      { backgroundColor: statusMeta.backgroundColor },
+                    ]}>
+                    <Text style={[styles.statusText, { color: statusMeta.textColor }]}>
+                      {statusMeta.label}
+                    </Text>
+                  </View>
+                  <Text style={[styles.paidText, { color: colors.primary }]}>
+                    {formatRupiah(order.total_paid)}
+                  </Text>
+                </View>
+
+                <Text style={[styles.storeName, { color: colors.secondary }]}>
+                  {merchant?.store_name ?? 'Mitra SisaRasa'}
+                </Text>
+                <Text style={[styles.boxTitle, { color: colors.text }]}>
+                  {order.box?.title ?? 'Surprise Box'}
+                </Text>
+
+                {showQr && (
+                  <>
+                    <View style={[styles.qrWrapper, { borderColor: colors.border }]}>
+                      <QRCode value={order.qr_token} size={172} />
+                    </View>
+
+                    <View style={styles.tokenRow}>
+                      <Text style={[styles.tokenText, { color: colors.text }]}>
+                        {order.qr_token}
+                      </Text>
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() => void handleCopyOrShareToken(order.qr_token)}
+                        style={[
+                          styles.copyBtn,
+                          {
+                            backgroundColor: colors.backgroundContainer,
+                            borderColor: colors.border,
+                          },
+                        ]}>
+                        <Ionicons name="copy-outline" size={14} color={colors.primary} />
+                        <Text style={[styles.copyText, { color: colors.primary }]}>
+                          {copiedToken === order.qr_token ? 'Tersalin' : 'Salin'}
+                        </Text>
+                      </Pressable>
+                    </View>
+                  </>
+                )}
+
+                {order.order_status === 'pending' && order.locked_until && (
+                  <View style={[styles.warningBox, { backgroundColor: colors.accentMuted }]}>
+                    <Text style={[styles.warningText, { color: colors.accent }]}>
+                      Selesaikan pembayaran sebelum {formatDateTimeId(order.locked_until)}
+                    </Text>
+                  </View>
+                )}
+
+                {order.order_status === 'picked_up' && order.picked_up_at && (
+                  <View style={[styles.warningBox, { backgroundColor: colors.primaryMuted }]}>
+                    <Text style={[styles.warningText, { color: colors.onPrimaryMuted }]}>
+                      Diambil pada {formatDateTimeId(order.picked_up_at)} · Token {order.qr_token}
+                    </Text>
+                  </View>
+                )}
+
+                {(order.box?.packed_at || order.box?.best_before) && (
+                  <View style={[styles.safetyBox, { backgroundColor: colors.backgroundContainer }]}>
+                    <Text style={[styles.safetyTitle, { color: colors.primary }]}>
+                      Digital Food Safety Timestamp
+                    </Text>
+                    <Text style={[styles.safetyDetail, { color: colors.text }]}>
+                      Dikemas: {formatDateTimeId(order.box?.packed_at ?? null)} · Baik dikonsumsi sebelum:{' '}
+                      {formatDateTimeId(order.box?.best_before ?? null)}
+                    </Text>
+                  </View>
+                )}
+
+                {merchant && (
+                  <View style={styles.footerActions}>
+                    <Text style={[styles.pickupWindowText, { color: colors.textSecondary }]}>
+                      Ambil: {formatPickupWindow(merchant.pickup_start_time, merchant.pickup_end_time)}
+                    </Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => handleOpenDirections(merchant.latitude, merchant.longitude)}
+                      style={[
+                        styles.mapBtn,
+                        {
+                          backgroundColor: colors.backgroundContainer,
+                          borderColor: colors.border,
+                        },
+                      ]}>
+                      <Ionicons name="navigate-outline" size={15} color={colors.primary} />
+                      <Text style={[styles.mapBtnText, { color: colors.primary }]}>
+                        Petunjuk Arah
+                      </Text>
+                    </Pressable>
+                  </View>
+                )}
+              </View>
+            );
+          })
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -71,30 +331,68 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
   },
-  ticketCard: {
+  stateCard: {
     padding: Spacing.four,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  stateTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+  stateDesc: {
+    fontSize: 13,
+    textAlign: 'center',
+    lineHeight: 19,
+  },
+  primaryBtn: {
+    marginTop: Spacing.one,
+    minHeight: 44,
+    paddingHorizontal: 20,
+    borderRadius: Radius.pill,
+    justifyContent: 'center',
+  },
+  primaryBtnText: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  ticketCard: {
+    padding: Spacing.three,
     borderRadius: Radius.xl,
     borderWidth: 1,
     alignItems: 'center',
     gap: Spacing.two,
   },
-  demoPill: {
-    paddingHorizontal: 12,
+  ticketHeader: {
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  statusPill: {
+    paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: Radius.pill,
   },
-  demoText: {
+  statusText: {
     fontSize: 11,
     fontWeight: '700',
+  },
+  paidText: {
+    fontSize: 15,
+    fontWeight: '800',
   },
   storeName: {
     fontSize: 13,
     fontWeight: '700',
+    marginTop: 2,
   },
   boxTitle: {
     fontSize: 17,
     fontWeight: '700',
-    marginBottom: Spacing.two,
     textAlign: 'center',
   },
   qrWrapper: {
@@ -102,17 +400,46 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: Radius.lg,
     borderWidth: 1,
+    marginTop: Spacing.one,
+  },
+  tokenRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: Spacing.one,
   },
   tokenText: {
+    fontSize: 14,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  copyBtn: {
+    minHeight: 44,
+    paddingHorizontal: 12,
+    borderRadius: Radius.pill,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  copyText: {
     fontSize: 12,
-    fontWeight: '600',
-    marginTop: Spacing.one,
+    fontWeight: '700',
+  },
+  warningBox: {
+    width: '100%',
+    padding: 10,
+    borderRadius: Radius.md,
+  },
+  warningText: {
+    fontSize: 12,
+    fontWeight: '700',
+    textAlign: 'center',
   },
   safetyBox: {
     width: '100%',
     padding: 12,
     borderRadius: Radius.md,
-    marginTop: Spacing.two,
     gap: 4,
   },
   safetyTitle: {
@@ -120,6 +447,33 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   safetyDetail: {
-    fontSize: 13,
+    fontSize: 12,
+    lineHeight: 18,
+  },
+  footerActions: {
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: Spacing.two,
+    marginTop: 2,
+  },
+  pickupWindowText: {
+    flex: 1,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  mapBtn: {
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: Radius.pill,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  mapBtnText: {
+    fontSize: 12,
+    fontWeight: '700',
   },
 });
