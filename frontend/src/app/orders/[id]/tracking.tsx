@@ -157,6 +157,7 @@ export default function OrderTrackingScreen() {
         <ScrollView contentContainerStyle={styles.content}>
           <LeafletMap
             height={300}
+            deliveryStatus={tracking.delivery_status}
             merchant={
               tracking.merchant
                 ? {

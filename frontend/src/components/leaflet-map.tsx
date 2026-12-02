@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, type ComponentType, type RefObject } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState, type ComponentType, type RefObject } from 'react';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import {
   WebView,
   type WebViewMessageEvent,
@@ -12,6 +12,12 @@ const NativeWebView = WebView as unknown as ComponentType<
 
 import { BUYER_3D_ICON_URI, DRIVER_3D_ICON_URI, MERCHANT_3D_ICON_URI } from '@/components/map-icons';
 import { Colors, Radius } from '@/constants/theme';
+import {
+  fetchEffectiveRoadRoute,
+  formatRoadRouteEta,
+  resolveDeliveryWaypoints,
+  type RoadRouteResult,
+} from '@/lib/routing';
 
 export interface MapCoordinatePoint {
   lat: number;
@@ -23,25 +29,28 @@ export interface LeafletMapProps {
   merchant?: MapCoordinatePoint | null;
   buyer?: MapCoordinatePoint | null;
   driver?: MapCoordinatePoint | null;
+  deliveryStatus?: string | null;
   interactivePin?: boolean;
   onSelectLocation?: (lat: number, lng: number) => void;
   height?: number;
 }
 
 /**
- * Renders an OpenStreetMap Leaflet.js map with open-source 3D markers across Web and native WebView.
+ * Renders an OpenStreetMap Leaflet.js map with open-source 3D markers and cached OSRM road routes.
  * Coordinate updates flow via postMessage/injectJavaScript so the map does not reload or flicker.
  */
 export function LeafletMap({
   merchant = null,
   buyer = null,
   driver = null,
+  deliveryStatus = null,
   interactivePin = false,
   onSelectLocation,
   height = 260,
 }: LeafletMapProps) {
   const webViewRef = useRef<WebView>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const [roadRoute, setRoadRoute] = useState<RoadRouteResult | null>(null);
   const initialCenter = useMemo(() => {
     const first = driver ?? merchant ?? buyer ?? { lat: -7.817, lng: 112.011 };
     return { lat: first.lat, lng: first.lng };
@@ -49,14 +58,49 @@ export function LeafletMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    const waypoints = resolveDeliveryWaypoints({
+      merchant,
+      buyer,
+      driver,
+      deliveryStatus,
+    });
+
+    if (waypoints.length < 2) {
+      setRoadRoute(null);
+      return;
+    }
+
+    const controller = new AbortController();
+    void fetchEffectiveRoadRoute(waypoints, controller.signal).then((result) => {
+      if (!controller.signal.aborted) {
+        setRoadRoute(result);
+      }
+    });
+
+    return () => {
+      controller.abort();
+    };
+  }, [
+    merchant?.lat,
+    merchant?.lng,
+    buyer?.lat,
+    buyer?.lng,
+    driver?.lat,
+    driver?.lng,
+    deliveryStatus,
+  ]);
+
   const statePayload = useMemo(
     () => ({
       merchant,
       buyer,
       driver,
       interactivePin,
+      routeCoordinates: roadRoute?.coordinates ?? null,
+      routeIsRoad: Boolean(roadRoute?.isRoadRoute),
     }),
-    [merchant, buyer, driver, interactivePin],
+    [merchant, buyer, driver, interactivePin, roadRoute],
   );
 
   const html = useMemo(() => {
@@ -154,15 +198,24 @@ export function LeafletMap({
           map.removeLayer(routeLine);
           routeLine = null;
         }
-        if (path.length >= 2) {
-          routeLine = L.polyline(path, { color: '#9E432A', weight: 4, dashArray: '8, 8', opacity: 0.85 }).addTo(map);
+        var drawCoords = Array.isArray(currentState.routeCoordinates) && currentState.routeCoordinates.length >= 2
+          ? currentState.routeCoordinates
+          : path;
+        if (drawCoords.length >= 2) {
+          var isRoad = Boolean(currentState.routeIsRoad);
+          routeLine = L.polyline(drawCoords, {
+            color: '#9E432A',
+            weight: isRoad ? 5 : 4,
+            dashArray: isRoad ? null : '8, 8',
+            opacity: isRoad ? 0.92 : 0.72
+          }).addTo(map);
         }
 
-        if (!hasFitted && path.length > 0) {
-          if (path.length === 1) {
-            map.setView(path[0], 15);
+        if (!hasFitted && drawCoords.length > 0) {
+          if (drawCoords.length === 1) {
+            map.setView(drawCoords[0], 15);
           } else {
-            map.fitBounds(L.latLngBounds(path), { padding: [38, 38], maxZoom: 16 });
+            map.fitBounds(L.latLngBounds(drawCoords), { padding: [38, 38], maxZoom: 16 });
           }
           hasFitted = true;
         }
@@ -242,6 +295,8 @@ export function LeafletMap({
     }
   };
 
+  const roadEtaText = useMemo(() => formatRoadRouteEta(roadRoute), [roadRoute]);
+
   return (
     <View style={[styles.wrapper, { height, borderColor: Colors.light.border }]}>
       {Platform.OS === 'web' ? (
@@ -262,6 +317,11 @@ export function LeafletMap({
           style={styles.webview}
         />
       )}
+      {roadEtaText && (
+        <View pointerEvents="none" style={styles.etaBadge}>
+          <Text style={styles.etaBadgeText}>{roadEtaText}</Text>
+        </View>
+      )}
     </View>
   );
 }
@@ -269,10 +329,27 @@ export function LeafletMap({
 const styles = StyleSheet.create({
   wrapper: {
     width: '100%',
+    position: 'relative',
     borderRadius: Radius.lg,
     borderWidth: 1,
     overflow: 'hidden',
     backgroundColor: Colors.light.background,
+  },
+  etaBadge: {
+    position: 'absolute',
+    left: 10,
+    bottom: 10,
+    backgroundColor: 'rgba(255, 248, 245, 0.94)',
+    borderColor: '#E5DCD5',
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  etaBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#221A15',
   },
   webview: {
     flex: 1,

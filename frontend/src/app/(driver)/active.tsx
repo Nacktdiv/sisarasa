@@ -260,6 +260,7 @@ export default function DriverActiveDeliveryScreen() {
           <>
             <LeafletMap
               height={280}
+              deliveryStatus={activeOrder.delivery_status}
               merchant={
                 merchant
                   ? { lat: merchant.latitude, lng: merchant.longitude, label: merchant.store_name }
