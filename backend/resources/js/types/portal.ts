@@ -85,6 +85,10 @@ export interface StockBoxRow {
     stock_available: number;
     packed_at: string | null;
     best_before: string | null;
+    produced_at?: string | null;
+    storage_condition?: string | null;
+    storage_condition_label?: string | null;
+    storage_detail?: string | null;
     is_active: boolean;
 }
 
@@ -94,6 +98,9 @@ export interface SampleAnalysisResult {
     edibility_status: EdibilityStatus;
     suggested_price_min: number;
     suggested_price_max: number;
+    produced_at?: string | null;
+    storage_condition?: string | null;
+    storage_detail?: string | null;
     ai_analysis: {
         status?: string;
         source?: string;

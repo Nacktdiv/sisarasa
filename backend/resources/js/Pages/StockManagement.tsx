@@ -24,9 +24,20 @@ interface MerchantOption {
 interface StockManagementProps {
     boxes: StockBoxRow[];
     merchants: MerchantOption[];
+    storageConditions: Record<string, string>;
 }
 
-export default function StockManagement({ boxes, merchants }: StockManagementProps) {
+function defaultProducedAtInput(): string {
+    const d = new Date(Date.now() - 2 * 60 * 60 * 1000);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+export default function StockManagement({
+    boxes,
+    merchants,
+    storageConditions = {},
+}: StockManagementProps) {
     const [searchQuery, setSearchQuery] = useState('');
     const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
     const [busyBoxId, setBusyBoxId] = useState<number | null>(null);
@@ -38,10 +49,15 @@ export default function StockManagement({ boxes, merchants }: StockManagementPro
     const [sampleError, setSampleError] = useState<string | null>(null);
     const [analysisResult, setAnalysisResult] = useState<SampleAnalysisResult | null>(null);
 
+    const storageOptions = useMemo(() => Object.entries(storageConditions), [storageConditions]);
+
     const createForm = useForm({
         merchant_id: merchants[0]?.id ? String(merchants[0].id) : '',
         title: '',
         description: '',
+        produced_at: defaultProducedAtInput(),
+        storage_condition: Object.keys(storageConditions)[3] ?? 'closed_room_temp',
+        storage_detail: '',
         sample_photo_url: '',
         edibility_status: 'edible',
         quality_score: '',
@@ -158,6 +174,14 @@ export default function StockManagement({ boxes, merchants }: StockManagementPro
             setSampleError('Ambil atau unggah foto sampel makanan terlebih dahulu.');
             return;
         }
+        if (!createForm.data.produced_at) {
+            setSampleError('Isi tanggal & jam pembuatan makanan terlebih dahulu.');
+            return;
+        }
+        if (!createForm.data.storage_condition) {
+            setSampleError('Pilih kondisi tempat penyimpanan makanan.');
+            return;
+        }
         const csrfToken =
             document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? '';
 
@@ -167,6 +191,11 @@ export default function StockManagement({ boxes, merchants }: StockManagementPro
             const payload = new FormData();
             payload.append('merchant_id', createForm.data.merchant_id);
             payload.append('original_price', createForm.data.original_price);
+            payload.append('produced_at', createForm.data.produced_at);
+            payload.append('storage_condition', createForm.data.storage_condition);
+            if (createForm.data.storage_detail.trim()) {
+                payload.append('storage_detail', createForm.data.storage_detail.trim());
+            }
             if (createForm.data.title.trim()) {
                 payload.append('title', createForm.data.title.trim());
             }
@@ -422,6 +451,21 @@ export default function StockManagement({ boxes, merchants }: StockManagementPro
                                         </p>
                                     )}
 
+                                    {(box.produced_at || box.storage_condition_label) && (
+                                        <p className="mt-1.5 text-xs text-muted">
+                                            {box.produced_at
+                                                ? `Dibuat: ${new Date(box.produced_at).toLocaleString('id-ID', {
+                                                      day: '2-digit',
+                                                      month: 'short',
+                                                      hour: '2-digit',
+                                                      minute: '2-digit',
+                                                  })}`
+                                                : ''}
+                                            {box.produced_at && box.storage_condition_label ? ' · ' : ''}
+                                            {box.storage_condition_label ?? ''}
+                                        </p>
+                                    )}
+
                                     <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2 rounded-xl bg-surface-container-low px-4 py-3">
                                         <div className="flex items-baseline gap-2">
                                             <span className="text-lg font-bold text-primary">
@@ -628,6 +672,82 @@ export default function StockManagement({ boxes, merchants }: StockManagementPro
                                         className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface"
                                     />
                                 </div>
+                            </div>
+
+                            {/* Freshness & Storage Context (Required before AI Check) */}
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <div>
+                                    <label
+                                        htmlFor="box-produced-at"
+                                        className="block text-xs font-semibold text-on-surface-variant"
+                                    >
+                                        Tanggal &amp; Jam Pembuatan (Wajib)
+                                    </label>
+                                    <input
+                                        id="box-produced-at"
+                                        type="datetime-local"
+                                        required
+                                        value={createForm.data.produced_at}
+                                        onChange={(event) => {
+                                            createForm.setData('produced_at', event.target.value);
+                                            setAnalysisResult(null);
+                                        }}
+                                        className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface"
+                                    />
+                                </div>
+                                <div>
+                                    <label
+                                        htmlFor="box-storage-condition"
+                                        className="block text-xs font-semibold text-on-surface-variant"
+                                    >
+                                        Kondisi Tempat Penyimpanan (Wajib)
+                                    </label>
+                                    <select
+                                        id="box-storage-condition"
+                                        required
+                                        value={createForm.data.storage_condition}
+                                        onChange={(event) => {
+                                            createForm.setData('storage_condition', event.target.value);
+                                            setAnalysisResult(null);
+                                        }}
+                                        className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface"
+                                    >
+                                        {(storageOptions.length > 0
+                                            ? storageOptions
+                                            : [
+                                                  ['chiller_fridge', 'Kulkas / Chiller (0–4°C)'],
+                                                  ['freezer', 'Freezer (<0°C)'],
+                                                  ['warm_display', 'Penghangat / Warmer (>60°C)'],
+                                                  ['closed_room_temp', 'Wadah Tertutup (Suhu Ruang)'],
+                                                  ['open_display_room_temp', 'Etalase / Meja Terbuka (Suhu Ruang)'],
+                                              ]
+                                        ).map(([value, label]) => (
+                                            <option key={value} value={value}>
+                                                {label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label
+                                    htmlFor="box-storage-detail"
+                                    className="block text-xs font-semibold text-on-surface-variant"
+                                >
+                                    Detail Lokasi Simpan (Opsional)
+                                </label>
+                                <input
+                                    id="box-storage-detail"
+                                    type="text"
+                                    value={createForm.data.storage_detail}
+                                    onChange={(event) => {
+                                        createForm.setData('storage_detail', event.target.value);
+                                        setAnalysisResult(null);
+                                    }}
+                                    placeholder="Contoh: Disimpan di etalase kaca berpendingin sejak jam 10 pagi"
+                                    className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface placeholder:text-muted"
+                                />
                             </div>
 
                             {/* Daily Sample Photo & AI Quality Verification */}

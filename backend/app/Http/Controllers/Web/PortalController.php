@@ -229,6 +229,10 @@ class PortalController extends Controller
                 'stock_available' => $box->stock_available,
                 'packed_at' => $box->packed_at?->toIso8601String(),
                 'best_before' => $box->best_before?->toIso8601String(),
+                'produced_at' => $box->produced_at?->toIso8601String(),
+                'storage_condition' => $box->storage_condition,
+                'storage_condition_label' => $box->storageConditionLabel(),
+                'storage_detail' => $box->storage_detail,
                 'is_active' => $box->is_active,
             ]);
 
@@ -237,16 +241,21 @@ class PortalController extends Controller
         return Inertia::render('StockManagement', [
             'boxes' => $boxes,
             'merchants' => $merchants,
+            'storageConditions' => SurpriseBox::STORAGE_CONDITION_LABELS,
         ]);
     }
 
     public function analyzeBoxSample(Request $request, BoxSampleVerificationService $verifier): JsonResponse
     {
-        $validated = $request->validate([
+        $validated = $request->validate(array_merge([
             'merchant_id' => ['required', 'integer', 'exists:merchants,id'],
             'photo' => ['required', 'image', 'max:5120'],
             'original_price' => ['required', 'numeric', 'min:1000', 'max:10000000'],
             'title' => ['nullable', 'string', 'max:100'],
+        ], BoxSampleVerificationService::freshnessValidationRules(true)), [
+            'produced_at.required' => 'Tanggal dan jam pembuatan makanan wajib diisi sebelum analisis AI.',
+            'produced_at.before_or_equal' => 'Tanggal pembuatan makanan tidak boleh melebihi waktu saat ini.',
+            'storage_condition.required' => 'Kondisi tempat penyimpanan makanan wajib dipilih.',
         ]);
 
         $merchant = Merchant::findOrFail($validated['merchant_id']);
@@ -256,6 +265,9 @@ class PortalController extends Controller
             $request->file('photo'),
             (float) $validated['original_price'],
             $validated['title'] ?? null,
+            $validated['produced_at'],
+            $validated['storage_condition'],
+            $validated['storage_detail'] ?? null,
         );
 
         return response()->json([
@@ -265,7 +277,7 @@ class PortalController extends Controller
 
     public function storeBox(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
+        $validated = $request->validate(array_merge([
             'merchant_id' => ['required', 'integer', 'exists:merchants,id'],
             'title' => ['required', 'string', 'max:100'],
             'description' => ['nullable', 'string', 'max:500'],
@@ -279,7 +291,7 @@ class PortalController extends Controller
             'discount_price' => ['required', 'numeric', 'min:500', 'lte:original_price'],
             'stock_available' => ['required', 'integer', 'min:0', 'max:500'],
             'is_active' => ['sometimes', 'boolean'],
-        ], [
+        ], BoxSampleVerificationService::freshnessValidationRules(false)), [
             'discount_price.lte' => 'Harga diskon tidak boleh lebih besar dari harga normal.',
         ]);
 
@@ -308,6 +320,8 @@ class PortalController extends Controller
                 'edibility_status' => $edibilityStatus,
                 'suggested_price_min' => $aiMin,
                 'suggested_price_max' => $aiMax,
+                'produced_at' => $validated['produced_at'] ?? null,
+                'storage_condition' => $validated['storage_condition'] ?? null,
                 'summary' => $validated['ai_summary'] ?? null,
             ];
         }
@@ -327,6 +341,11 @@ class PortalController extends Controller
             'stock_available' => $validated['stock_available'],
             'packed_at' => now(),
             'best_before' => now()->addHours(12),
+            'produced_at' => $validated['produced_at'] ?? null,
+            'storage_condition' => $validated['storage_condition'] ?? null,
+            'storage_detail' => isset($validated['storage_detail']) && trim($validated['storage_detail']) !== ''
+                ? trim($validated['storage_detail'])
+                : null,
             'is_active' => $validated['is_active'] ?? true,
         ]);
 
