@@ -16,6 +16,10 @@ class Order extends Model
         'box_id',
         'coupon_id',
         'qr_token',
+        'midtrans_order_id',
+        'payment_url',
+        'snap_token',
+        'payment_attempts',
         'fulfillment_type',
         'payment_status',
         'order_status',
@@ -41,6 +45,7 @@ class Order extends Model
         return [
             'total_paid' => 'float',
             'delivery_fee' => 'float',
+            'payment_attempts' => 'integer',
             'delivery_latitude' => 'float',
             'delivery_longitude' => 'float',
             'driver_latitude' => 'float',
@@ -49,6 +54,36 @@ class Order extends Model
             'locked_until' => 'datetime',
             'picked_up_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Maps raw payment/order/delivery flags into the canonical 6-stage lifecycle + terminal states.
+     */
+    public function lifecycleStatus(): string
+    {
+        if ($this->order_status === 'refunded') {
+            return 'direfund';
+        }
+
+        if (in_array($this->payment_status, ['failed', 'expired'], true)) {
+            return 'kadaluarsa';
+        }
+
+        if ($this->payment_status !== 'paid') {
+            return 'belum_dibayar';
+        }
+
+        if (($this->fulfillment_type ?? 'pickup') === 'delivery') {
+            return match ($this->delivery_status) {
+                'assigned' => 'diproses',
+                'picking_up' => 'diambil',
+                'on_the_way' => 'diantar',
+                'delivered' => 'diterima',
+                default => 'mencari_driver',
+            };
+        }
+
+        return $this->order_status === 'picked_up' ? 'diterima' : 'diproses';
     }
 
     public function buyer(): BelongsTo
