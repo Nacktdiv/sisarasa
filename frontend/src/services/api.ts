@@ -346,6 +346,9 @@ export function fetchNearbyBoxes(params: NearbyBoxesParams): Promise<NearbyBoxes
   if (params.halal_status) {
     query.set('halal_status', params.halal_status);
   }
+  if (params.edibility_status) {
+    query.set('edibility_status', params.edibility_status);
+  }
   if (params.q && params.q.trim() !== '') {
     query.set('q', params.q.trim());
   }

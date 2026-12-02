@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import {
@@ -20,12 +21,14 @@ import {
   formatPickupWindow,
   formatRupiah,
   getDiscountPercent,
+  getEdibilityMeta,
   getHalalBadgeColors,
   getHalalBadgeLabel,
 } from '@/lib/format';
 import {
   extractApiErrorMessage,
   fetchMerchantDetail,
+  resolveApiMediaUrl,
   toggleMerchantBookmark,
 } from '@/services/api';
 import type { Merchant, SurpriseBox } from '@/types/sisarasa';
@@ -326,6 +329,12 @@ export default function MerchantDetailScreen() {
             visibleBoxes.map((box) => {
               const soldOut = box.stock_available <= 0;
               const discountPercent = getDiscountPercent(box.original_price, box.discount_price);
+              const edibilityMeta = getEdibilityMeta(
+                box.edibility_status,
+                box.quality_score,
+                colors,
+              );
+              const sampleUri = resolveApiMediaUrl(box.sample_photo_url);
 
               return (
                 <View
@@ -338,21 +347,41 @@ export default function MerchantDetailScreen() {
                       opacity: soldOut ? 0.72 : 1,
                     },
                   ]}>
+                  {sampleUri && (
+                    <Image
+                      source={{ uri: sampleUri }}
+                      style={[styles.sampleBanner, { borderColor: colors.border }]}
+                      contentFit="cover"
+                      accessibilityLabel={`Foto sampel ${box.title}`}
+                    />
+                  )}
+
                   <View style={styles.boxTop}>
-                    <View
-                      style={[
-                        styles.stockPill,
-                        {
-                          backgroundColor: soldOut ? colors.dangerMuted : colors.primaryMuted,
-                        },
-                      ]}>
-                      <Text
+                    <View style={styles.boxBadgeRow}>
+                      <View
                         style={[
-                          styles.stockPillText,
-                          { color: soldOut ? colors.danger : colors.onPrimaryMuted },
+                          styles.stockPill,
+                          {
+                            backgroundColor: soldOut ? colors.dangerMuted : colors.primaryMuted,
+                          },
                         ]}>
-                        {soldOut ? 'Habis Terjual' : `Tersisa ${box.stock_available}`}
-                      </Text>
+                        <Text
+                          style={[
+                            styles.stockPillText,
+                            { color: soldOut ? colors.danger : colors.onPrimaryMuted },
+                          ]}>
+                          {soldOut ? 'Habis Terjual' : `Tersisa ${box.stock_available}`}
+                        </Text>
+                      </View>
+                      <View
+                        style={[
+                          styles.stockPill,
+                          { backgroundColor: edibilityMeta.backgroundColor },
+                        ]}>
+                        <Text style={[styles.stockPillText, { color: edibilityMeta.textColor }]}>
+                          {edibilityMeta.label}
+                        </Text>
+                      </View>
                     </View>
 
                     <View style={[styles.discountPill, { backgroundColor: colors.accentMuted }]}>
@@ -367,6 +396,14 @@ export default function MerchantDetailScreen() {
                     <Text style={[styles.boxDesc, { color: colors.textSecondary }]}>
                       {box.description}
                     </Text>
+                  )}
+                  {edibilityMeta.isInedible && (
+                    <View style={[styles.compostNotice, { backgroundColor: colors.accentMuted }]}>
+                      <Ionicons name="leaf-outline" size={14} color={colors.accent} />
+                      <Text style={[styles.compostNoticeText, { color: colors.accent }]}>
+                        Tidak layak konsumsi manusia — khusus pakan ternak / kompos.
+                      </Text>
+                    </View>
                   )}
 
                   <View style={styles.boxFooter}>
@@ -584,6 +621,32 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 6,
+  },
+  boxBadgeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    flex: 1,
+  },
+  sampleBanner: {
+    width: '100%',
+    height: 150,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+  },
+  compostNotice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: Radius.sm,
+  },
+  compostNoticeText: {
+    flex: 1,
+    fontSize: 12,
+    fontWeight: '700',
   },
   stockPill: {
     paddingHorizontal: 10,

@@ -23,11 +23,12 @@ import {
   formatPickupWindow,
   formatRupiah,
   getDiscountPercent,
+  getEdibilityMeta,
   getHalalBadgeColors,
   getHalalBadgeLabel,
 } from '@/lib/format';
-import { extractApiErrorMessage, fetchNearbyBoxes } from '@/services/api';
-import type { HalalStatus, SurpriseBox } from '@/types/sisarasa';
+import { extractApiErrorMessage, fetchNearbyBoxes, resolveApiMediaUrl } from '@/services/api';
+import type { EdibilityStatus, HalalStatus, SurpriseBox } from '@/types/sisarasa';
 
 const DEFAULT_KEDIRI_COORDS = {
   lat: -7.817,
@@ -43,6 +44,12 @@ const HALAL_FILTERS: { id: 'all' | HalalStatus; label: string }[] = [
   { id: 'non_halal', label: 'Non-Halal' },
 ];
 
+const EDIBILITY_FILTERS: { id: 'all' | EdibilityStatus; label: string }[] = [
+  { id: 'all', label: 'Semua Kondisi' },
+  { id: 'edible', label: 'Layak Makan' },
+  { id: 'inedible_compost_feed', label: 'Pakan Ternak / Kompos' },
+];
+
 export default function DiscoverScreen() {
   const scheme = useColorScheme();
   const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
@@ -53,6 +60,7 @@ export default function DiscoverScreen() {
   const [locationReady, setLocationReady] = useState(false);
   const [radiusKm, setRadiusKm] = useState<1 | 3 | 5>(3);
   const [halalFilter, setHalalFilter] = useState<'all' | HalalStatus>('all');
+  const [edibilityFilter, setEdibilityFilter] = useState<'all' | EdibilityStatus>('all');
   const [searchInput, setSearchInput] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
 
@@ -106,6 +114,7 @@ export default function DiscoverScreen() {
           lng: targetCoords.lng,
           radius: radiusKm,
           halal_status: halalFilter === 'all' ? undefined : halalFilter,
+          edibility_status: edibilityFilter === 'all' ? undefined : edibilityFilter,
           q: debouncedQuery || undefined,
         });
 
@@ -129,7 +138,7 @@ export default function DiscoverScreen() {
         }
       }
     },
-    [coords, radiusKm, halalFilter, debouncedQuery],
+    [coords, radiusKm, halalFilter, edibilityFilter, debouncedQuery],
   );
 
   // Resolve GPS once on mount before triggering the initial nearby query.
@@ -161,12 +170,14 @@ export default function DiscoverScreen() {
     setRefreshing(false);
   }, [resolveDeviceLocation, loadBoxes]);
 
-  const hasActiveFilter = debouncedQuery !== '' || halalFilter !== 'all';
+  const hasActiveFilter =
+    debouncedQuery !== '' || halalFilter !== 'all' || edibilityFilter !== 'all';
 
   const resetFilters = () => {
     setSearchInput('');
     setDebouncedQuery('');
     setHalalFilter('all');
+    setEdibilityFilter('all');
     setRadiusKm(5);
   };
 
@@ -327,6 +338,34 @@ export default function DiscoverScreen() {
               );
             })}
           </ScrollView>
+
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow}>
+            {EDIBILITY_FILTERS.map((filter) => {
+              const active = edibilityFilter === filter.id;
+              return (
+                <Pressable
+                  key={filter.id}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  onPress={() => setEdibilityFilter(filter.id)}
+                  style={[
+                    styles.filterChip,
+                    {
+                      backgroundColor: active ? colors.accent : colors.backgroundElement,
+                      borderColor: active ? colors.accent : colors.border,
+                    },
+                  ]}>
+                  <Text
+                    style={[
+                      styles.filterLabel,
+                      { color: active ? colors.onPrimary : colors.textSecondary },
+                    ]}>
+                    {filter.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
         </View>
 
         <View style={styles.sectionHeader}>
@@ -401,6 +440,8 @@ export default function DiscoverScreen() {
             }
             const discountPercent = getDiscountPercent(box.original_price, box.discount_price);
             const halalColors = getHalalBadgeColors(merchant.halal_status, colors);
+            const edibilityMeta = getEdibilityMeta(box.edibility_status, box.quality_score, colors);
+            const sampleUri = resolveApiMediaUrl(box.sample_photo_url);
 
             return (
               <Link
@@ -425,14 +466,25 @@ export default function DiscoverScreen() {
                     },
                   ])}>
                   <View style={styles.cardTop}>
-                    <View
-                      style={[
-                        styles.halalBadge,
-                        { backgroundColor: halalColors.backgroundColor },
-                      ]}>
-                      <Text style={[styles.badgeText, { color: halalColors.textColor }]}>
-                        {getHalalBadgeLabel(merchant.halal_status)}
-                      </Text>
+                    <View style={styles.badgeCluster}>
+                      <View
+                        style={[
+                          styles.halalBadge,
+                          { backgroundColor: halalColors.backgroundColor },
+                        ]}>
+                        <Text style={[styles.badgeText, { color: halalColors.textColor }]}>
+                          {getHalalBadgeLabel(merchant.halal_status)}
+                        </Text>
+                      </View>
+                      <View
+                        style={[
+                          styles.halalBadge,
+                          { backgroundColor: edibilityMeta.backgroundColor },
+                        ]}>
+                        <Text style={[styles.badgeText, { color: edibilityMeta.textColor }]}>
+                          {edibilityMeta.shortLabel}
+                        </Text>
+                      </View>
                     </View>
 
                     <Text style={[styles.metaText, { color: colors.muted }]}>
@@ -443,10 +495,27 @@ export default function DiscoverScreen() {
                     </Text>
                   </View>
 
-                  <Text style={[styles.storeName, { color: colors.secondary }]}>
-                    {merchant.store_name}
-                  </Text>
-                  <Text style={[styles.boxTitle, { color: colors.text }]}>{box.title}</Text>
+                  <View style={styles.cardBodyRow}>
+                    {sampleUri && (
+                      <Image
+                        source={{ uri: sampleUri }}
+                        style={[styles.sampleThumb, { borderColor: colors.border }]}
+                        contentFit="cover"
+                        accessibilityLabel={`Sampel ${box.title}`}
+                      />
+                    )}
+                    <View style={styles.cardTextCol}>
+                      <Text style={[styles.storeName, { color: colors.secondary }]}>
+                        {merchant.store_name}
+                      </Text>
+                      <Text style={[styles.boxTitle, { color: colors.text }]}>{box.title}</Text>
+                      {edibilityMeta.isInedible && (
+                        <Text style={[styles.compostHint, { color: colors.accent }]}>
+                          Khusus pakan ternak / kompos (bukan konsumsi manusia)
+                        </Text>
+                      )}
+                    </View>
+                  </View>
 
                   <View style={styles.pickupBadgeRow}>
                     <View
@@ -658,7 +727,33 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 6,
     marginBottom: 2,
+  },
+  badgeCluster: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    flex: 1,
+  },
+  cardBodyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  sampleThumb: {
+    width: 68,
+    height: 68,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+  },
+  cardTextCol: {
+    flex: 1,
+    gap: 2,
+  },
+  compostHint: {
+    fontSize: 11,
+    fontWeight: '700',
   },
   halalBadge: {
     paddingHorizontal: 10,

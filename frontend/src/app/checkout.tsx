@@ -20,7 +20,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { OfflineBanner } from '@/components/offline-banner';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
-import { formatPickupWindow, formatRupiah, getDiscountPercent } from '@/lib/format';
+import { formatPickupWindow, formatRupiah, getDiscountPercent, getEdibilityMeta } from '@/lib/format';
 import { createOrder, extractApiErrorMessage, fetchMerchantDetail } from '@/services/api';
 import type { Merchant, SurpriseBox } from '@/types/sisarasa';
 
@@ -194,7 +194,8 @@ export default function CheckoutScreen() {
                 <View style={styles.itemInfo}>
                   <Text style={[styles.itemTitle, { color: colors.text }]}>1x {box.title}</Text>
                   <Text style={[styles.itemMeta, { color: colors.textSecondary }]}>
-                    Tersisa {box.stock_available} · Hemat{' '}
+                    {getEdibilityMeta(box.edibility_status, box.quality_score, colors).label} · Tersisa{' '}
+                    {box.stock_available} · Hemat{' '}
                     {getDiscountPercent(box.original_price, box.discount_price)}%
                   </Text>
                 </View>
@@ -207,6 +208,18 @@ export default function CheckoutScreen() {
                   </Text>
                 </View>
               </View>
+              {box.edibility_status === 'inedible_compost_feed' && (
+                <View
+                  style={[
+                    styles.timePill,
+                    { backgroundColor: colors.accentMuted, marginTop: 6 },
+                  ]}>
+                  <Ionicons name="leaf-outline" size={15} color={colors.accent} />
+                  <Text style={[styles.timeText, { color: colors.accent, flex: 1 }]}>
+                    Paket ini tidak layak konsumsi manusia dan ditujukan untuk pakan ternak atau kompos.
+                  </Text>
+                </View>
+              )}
             </View>
 
             {/* Coupon Code Input */}

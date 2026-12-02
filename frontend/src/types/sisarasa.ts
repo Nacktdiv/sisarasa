@@ -2,6 +2,8 @@ export type UserRole = 'buyer' | 'merchant' | 'admin';
 
 export type HalalStatus = 'verified_mui' | 'self_declare' | 'non_halal';
 
+export type EdibilityStatus = 'edible' | 'inedible_compost_feed';
+
 export type PaymentStatus = 'unpaid' | 'paid' | 'failed' | 'expired';
 
 export type OrderStatus = 'pending' | 'paid' | 'picked_up' | 'refunded';
@@ -41,6 +43,12 @@ export interface SurpriseBox {
   merchant?: Merchant;
   title: string;
   description: string | null;
+  sample_photo_url: string | null;
+  edibility_status: EdibilityStatus;
+  quality_score: number | null;
+  ai_price_min: number | null;
+  ai_price_max: number | null;
+  ai_summary: string | null;
   original_price: number;
   discount_price: number;
   stock_available: number;
@@ -129,6 +137,7 @@ export interface NearbyBoxesParams {
   lng: number;
   radius?: number;
   halal_status?: HalalStatus;
+  edibility_status?: EdibilityStatus;
   q?: string;
 }
 

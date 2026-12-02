@@ -1,5 +1,5 @@
 import { Colors } from '@/constants/theme';
-import type { ClaimStatus, HalalStatus, OrderStatus } from '@/types/sisarasa';
+import type { ClaimStatus, EdibilityStatus, HalalStatus, OrderStatus } from '@/types/sisarasa';
 
 type ThemePalette = (typeof Colors)['light'] | (typeof Colors)['dark'];
 
@@ -124,4 +124,31 @@ export function getClaimStatusMeta(
         textColor: colors.danger,
       };
   }
+}
+
+export function getEdibilityMeta(
+  status: EdibilityStatus | undefined,
+  qualityScore: number | null | undefined,
+  colors: ThemePalette,
+): { label: string; shortLabel: string; backgroundColor: string; textColor: string; isInedible: boolean } {
+  const isInedible = status === 'inedible_compost_feed';
+  const scoreSuffix = typeof qualityScore === 'number' ? ` · ${qualityScore}%` : '';
+
+  if (isInedible) {
+    return {
+      label: `Pakan Ternak / Kompos${scoreSuffix}`,
+      shortLabel: `Kompos / Pakan${scoreSuffix}`,
+      backgroundColor: colors.accentMuted,
+      textColor: colors.accent,
+      isInedible: true,
+    };
+  }
+
+  return {
+    label: `Layak Makan${scoreSuffix}`,
+    shortLabel: `Layak Makan${scoreSuffix}`,
+    backgroundColor: colors.secondaryMuted,
+    textColor: colors.onSecondaryMuted,
+    isInedible: false,
+  };
 }
