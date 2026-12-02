@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\SurpriseBoxController;
+use App\Http\Controllers\Api\V1\WebhookController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -28,9 +30,15 @@ Route::prefix('v1')->group(function (): void {
     Route::get('/boxes/nearby', [SurpriseBoxController::class, 'nearby']);
     Route::get('/merchants/{merchant}', [SurpriseBoxController::class, 'showMerchant']);
 
+    Route::post('/webhooks/midtrans', [WebhookController::class, 'midtrans']);
+
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('/user', [AuthController::class, 'me']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::post('/merchants/{merchant}/bookmark', [SurpriseBoxController::class, 'toggleBookmark']);
+
+        Route::get('/orders', [OrderController::class, 'index']);
+        Route::post('/orders', [OrderController::class, 'store']);
+        Route::get('/orders/{order}', [OrderController::class, 'show']);
     });
 });
