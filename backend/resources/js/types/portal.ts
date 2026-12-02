@@ -43,6 +43,8 @@ export interface DashboardMerchantSummary {
     id: number;
     store_name: string;
     address: string | null;
+    latitude?: number;
+    longitude?: number;
     halal_status: HalalStatus;
     halal_cert_number: string | null;
     pickup_start_time: string;
@@ -54,6 +56,8 @@ export interface DashboardMerchantSummary {
 export interface RecentOrderRow {
     id: number;
     qr_token: string;
+    fulfillment_type?: 'pickup' | 'delivery';
+    delivery_status?: string | null;
     payment_status: PaymentStatus;
     order_status: OrderStatus;
     total_paid: number;
@@ -102,6 +106,8 @@ export interface MerchantRow {
     id: number;
     store_name: string;
     address: string | null;
+    latitude?: number;
+    longitude?: number;
     halal_status: HalalStatus;
     halal_cert_number: string | null;
     halal_cert_document_url: string | null;

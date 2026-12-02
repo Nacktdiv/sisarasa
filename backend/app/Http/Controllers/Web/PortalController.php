@@ -59,10 +59,36 @@ class PortalController extends Controller
                 'payment_status' => $order->payment_status,
                 'order_status' => $order->order_status,
                 'total_paid' => (float) $order->total_paid,
+                'fulfillment_type' => $order->fulfillment_type ?? 'pickup',
+                'delivery_status' => $order->delivery_status,
                 'picked_up_at' => $order->picked_up_at?->toIso8601String(),
                 'created_at' => $order->created_at?->toIso8601String(),
                 'buyer_name' => $order->buyer?->name ?? 'Pembeli',
                 'box_title' => $order->surpriseBox?->title ?? 'Surprise Box',
+            ]);
+
+        $activeDeliveries = (clone $orderBaseQuery)
+            ->with(['surpriseBox.merchant', 'driver:id,name,phone'])
+            ->where('fulfillment_type', 'delivery')
+            ->where('payment_status', 'paid')
+            ->whereIn('delivery_status', ['waiting_driver', 'assigned', 'picking_up', 'on_the_way'])
+            ->latest()
+            ->limit(10)
+            ->get()
+            ->filter(fn (Order $order) => $order->surpriseBox?->merchant !== null)
+            ->values()
+            ->map(fn (Order $order) => [
+                'id' => $order->id,
+                'qr_token' => $order->qr_token,
+                'store_name' => $order->surpriseBox->merchant->store_name,
+                'merchant_lat' => (float) $order->surpriseBox->merchant->latitude,
+                'merchant_lng' => (float) $order->surpriseBox->merchant->longitude,
+                'buyer_lat' => $order->delivery_latitude !== null ? (float) $order->delivery_latitude : null,
+                'buyer_lng' => $order->delivery_longitude !== null ? (float) $order->delivery_longitude : null,
+                'driver_lat' => $order->driver_latitude !== null ? (float) $order->driver_latitude : null,
+                'driver_lng' => $order->driver_longitude !== null ? (float) $order->driver_longitude : null,
+                'delivery_status' => $order->delivery_status,
+                'food_condition_note' => $order->food_condition_note,
             ]);
 
         $activeBoxes = SurpriseBox::query()
@@ -95,6 +121,8 @@ class PortalController extends Controller
                 'id' => $primaryMerchant->id,
                 'store_name' => $primaryMerchant->store_name,
                 'address' => $primaryMerchant->address,
+                'latitude' => (float) $primaryMerchant->latitude,
+                'longitude' => (float) $primaryMerchant->longitude,
                 'halal_status' => $primaryMerchant->halal_status,
                 'halal_cert_number' => $primaryMerchant->halal_cert_number,
                 'pickup_start_time' => $primaryMerchant->pickup_start_time,
@@ -111,6 +139,7 @@ class PortalController extends Controller
                 ]),
             ] : null,
             'recentOrders' => $recentOrders,
+            'activeDeliveries' => $activeDeliveries,
         ]);
     }
 

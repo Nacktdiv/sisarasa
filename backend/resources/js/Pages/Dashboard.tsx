@@ -10,6 +10,7 @@ import {
     Store,
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import DeliveryMap, { type ActiveDeliveryMapItem } from '@/Components/DeliveryMap';
 import PortalLayout from '@/Layouts/PortalLayout';
 import {
     formatPickupWindow,
@@ -31,9 +32,15 @@ interface DashboardProps {
     };
     merchant: DashboardMerchantSummary | null;
     recentOrders: RecentOrderRow[];
+    activeDeliveries?: ActiveDeliveryMapItem[];
 }
 
-export default function Dashboard({ stats, merchant, recentOrders }: DashboardProps) {
+export default function Dashboard({
+    stats,
+    merchant,
+    recentOrders,
+    activeDeliveries = [],
+}: DashboardProps) {
     const [togglingMerchant, setTogglingMerchant] = useState(false);
 
     const verifyForm = useForm({
@@ -456,6 +463,49 @@ export default function Dashboard({ stats, merchant, recentOrders }: DashboardPr
                         )}
                     </div>
                 </div>
+            </section>
+
+            {/* Active Delivery Monitor (Leaflet.js 3D Map) */}
+            <section className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 sm:p-6">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 className="text-base font-bold text-on-surface">
+                            Monitor Pengantaran Delivery Live (Leaflet.js 3D)
+                        </h2>
+                        <p className="text-xs text-on-surface-variant">
+                            Pantau posisi outlet, kurir 3D, dan titik penerima secara langsung
+                        </p>
+                    </div>
+                    <span className="rounded-full bg-surface-container px-3 py-1 text-xs font-bold text-on-surface">
+                        {activeDeliveries.length} Pengantaran Aktif
+                    </span>
+                </div>
+                <DeliveryMap
+                    deliveries={
+                        activeDeliveries.length > 0
+                            ? activeDeliveries
+                            : merchant &&
+                                typeof merchant.latitude === 'number' &&
+                                typeof merchant.longitude === 'number'
+                              ? [
+                                    {
+                                        id: 0,
+                                        qr_token: 'STANDBY',
+                                        store_name: merchant.store_name,
+                                        merchant_lat: merchant.latitude,
+                                        merchant_lng: merchant.longitude,
+                                        buyer_lat: null,
+                                        buyer_lng: null,
+                                        driver_lat: null,
+                                        driver_lng: null,
+                                        delivery_status: null,
+                                        food_condition_note: null,
+                                    },
+                                ]
+                              : []
+                    }
+                    heightClass="h-72"
+                />
             </section>
         </PortalLayout>
     );
