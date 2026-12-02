@@ -215,37 +215,62 @@ export default function AnalyticsAndClaims({
                             {claims.map((claim) => {
                                 const badge = getClaimStatusBadge(claim.claim_status);
                                 const isBusy = updatingClaimId === claim.id;
+                                const safePhotoUrl =
+                                    claim.photo_url &&
+                                    (claim.photo_url.startsWith('/') ||
+                                        claim.photo_url.startsWith('https://') ||
+                                        claim.photo_url.startsWith('http://'))
+                                        ? claim.photo_url
+                                        : null;
 
                                 return (
                                     <li
                                         key={claim.id}
                                         className="flex flex-col justify-between gap-4 rounded-xl border border-outline-variant bg-surface-container-low p-4 sm:flex-row sm:items-center"
                                     >
-                                        <div className="space-y-1">
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <span className="font-mono text-xs font-bold text-primary">
-                                                    {claim.qr_token}
-                                                </span>
-                                                <span
-                                                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge.className}`}
+                                        <div className="flex items-start gap-3">
+                                            {safePhotoUrl && (
+                                                <a
+                                                    href={safePhotoUrl}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    aria-label={`Buka foto bukti klaim ${claim.qr_token}`}
+                                                    className="block h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-outline-variant bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                                                 >
-                                                    {badge.label}
-                                                </span>
-                                            </div>
-                                            <p className="text-sm font-bold text-on-surface">
-                                                {claim.box_title} ({claim.store_name})
-                                            </p>
-                                            <p className="text-xs text-on-surface-variant">
-                                                Pelapor: {claim.buyer_name}
-                                            </p>
-                                            {claim.ai_verdict_json && (
-                                                <p className="text-xs font-medium text-primary">
-                                                    Ringkasan Evaluasi AI:{' '}
-                                                    {typeof claim.ai_verdict_json.summary === 'string'
-                                                        ? claim.ai_verdict_json.summary
-                                                        : JSON.stringify(claim.ai_verdict_json)}
-                                                </p>
+                                                    <img
+                                                        src={safePhotoUrl}
+                                                        alt={`Bukti klaim kualitas ${claim.qr_token}`}
+                                                        className="h-full w-full object-cover"
+                                                    />
+                                                </a>
                                             )}
+
+                                            <div className="space-y-1">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <span className="font-mono text-xs font-bold text-primary">
+                                                        {claim.qr_token}
+                                                    </span>
+                                                    <span
+                                                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge.className}`}
+                                                    >
+                                                        {badge.label}
+                                                    </span>
+                                                </div>
+                                                <p className="text-sm font-bold text-on-surface">
+                                                    {claim.box_title} ({claim.store_name})
+                                                </p>
+                                                <p className="text-xs text-on-surface-variant">
+                                                    Pelapor: {claim.buyer_name}
+                                                </p>
+                                                {claim.ai_verdict_json && (
+                                                    <p className="text-xs font-medium text-primary">
+                                                        Ringkasan Evaluasi AI:{' '}
+                                                        {typeof claim.ai_verdict_json.summary === 'string'
+                                                            ? claim.ai_verdict_json.summary
+                                                            : JSON.stringify(claim.ai_verdict_json)}
+                                                    </p>
+                                                )}
+                                            </div>
                                         </div>
 
                                         <div className="flex flex-wrap items-center gap-2">
