@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -40,7 +42,7 @@ final class GemmaVisionClient
         string $mimeType,
         string $instructionPrompt,
         array $expectedKeys = [],
-        int $timeoutSeconds = 30,
+        int $timeoutSeconds = 55,
     ): array {
         $apiKey = trim((string) config('services.gemini.api_key', ''));
         if ($apiKey === '') {
@@ -48,6 +50,15 @@ final class GemmaVisionClient
         }
 
         $model = $this->modelName();
+        $generationConfig = [
+            'temperature' => 0.1,
+            'maxOutputTokens' => 700,
+        ];
+
+        // Limit reasoning tokens on Gemma 4 / Gemini 3+ so image evaluation responds within web/queue timeouts.
+        if (str_starts_with($model, 'gemma-4') || str_starts_with($model, 'gemini-3') || str_starts_with($model, 'gemini-4')) {
+            $generationConfig['thinkingConfig'] = ['thinkingLevel' => 'MINIMAL'];
+        }
 
         // Gemma 4 models reject responseMimeType/responseSchema and systemInstruction on some endpoints;
         // keep all strict formatting rules inside the user prompt and parse manually.
@@ -55,7 +66,21 @@ final class GemmaVisionClient
             'x-goog-api-key' => $apiKey,
         ])
             ->acceptJson()
+            ->connectTimeout(10)
             ->timeout($timeoutSeconds)
+            ->retry(
+                3,
+                300,
+                static function (\Throwable $exception): bool {
+                    if ($exception instanceof ConnectionException) {
+                        return true;
+                    }
+
+                    return $exception instanceof RequestException
+                        && in_array($exception->response->status(), [429, 503], true);
+                },
+                throw: false,
+            )
             ->post(self::API_BASE."/{$model}:generateContent", [
                 'contents' => [[
                     'parts' => [
@@ -68,10 +93,7 @@ final class GemmaVisionClient
                         ],
                     ],
                 ]],
-                'generationConfig' => [
-                    'temperature' => 0.1,
-                    'maxOutputTokens' => 700,
-                ],
+                'generationConfig' => $generationConfig,
             ]);
 
         if (! $response->successful()) {
@@ -135,24 +157,40 @@ final class GemmaVisionClient
             return '';
         }
 
-        $texts = [];
+        $finalTexts = [];
+        $allTexts = [];
+
         foreach ($parts as $part) {
-            if (is_array($part) && isset($part['text']) && is_string($part['text'])) {
-                $texts[] = $part['text'];
+            if (! is_array($part) || ! isset($part['text']) || ! is_string($part['text'])) {
+                continue;
+            }
+
+            $allTexts[] = $part['text'];
+            if (empty($part['thought'])) {
+                $finalTexts[] = $part['text'];
             }
         }
 
-        return trim(implode("\n", $texts));
+        $selected = $finalTexts !== [] ? $finalTexts : $allTexts;
+
+        return trim(implode("\n", $selected));
     }
 
     private function extractTaggedBlock(string $text): string
     {
         $pattern = '/'.preg_quote(self::OPEN_TAG, '/').'\s*(.*?)\s*'.preg_quote(self::CLOSE_TAG, '/').'/is';
-        if (preg_match($pattern, $text, $matches) === 1) {
-            return trim($matches[1]);
+        if (preg_match_all($pattern, $text, $matches) >= 1 && ! empty($matches[1])) {
+            foreach (array_reverse($matches[1]) as $candidate) {
+                $trimmed = trim($candidate);
+                if (str_contains($trimmed, '{')) {
+                    return $trimmed;
+                }
+            }
+
+            return trim((string) end($matches[1]));
         }
 
-        $openPos = stripos($text, self::OPEN_TAG);
+        $openPos = strripos($text, self::OPEN_TAG);
         if ($openPos !== false) {
             return trim(substr($text, $openPos + strlen(self::OPEN_TAG)));
         }

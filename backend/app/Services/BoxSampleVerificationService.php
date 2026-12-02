@@ -73,7 +73,7 @@ final class BoxSampleVerificationService
                 $mimeType,
                 $this->buildSampleAuditPrompt($safeOriginal, $title),
                 ['quality_score', 'edibility_status', 'suggested_price_min', 'suggested_price_max', 'summary'],
-                30,
+                55,
             );
 
             return $this->normalizeAiResult($photoUrl, $safeOriginal, $result['model'], $result['data']);

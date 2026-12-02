@@ -119,7 +119,7 @@ final class QualityClaimService
             $image['mime_type'],
             $this->buildEvaluationPrompt($claim, $buyerNotes),
             ['condition', 'recommendation', 'confidence', 'summary'],
-            25,
+            55,
         );
 
         $parsed = $result['data'];
