@@ -12,19 +12,27 @@ class QualityClaim extends Model
 
     protected $fillable = [
         'order_id',
+        'rating',
+        'buyer_notes',
+        'refund_requested',
         'photo_url',
         'latitude',
         'longitude',
         'ai_verdict_json',
         'claim_status',
+        'resolved_by',
+        'resolved_at',
     ];
 
     protected function casts(): array
     {
         return [
+            'rating' => 'integer',
+            'refund_requested' => 'boolean',
             'latitude' => 'float',
             'longitude' => 'float',
             'ai_verdict_json' => 'array',
+            'resolved_at' => 'datetime',
         ];
     }
 

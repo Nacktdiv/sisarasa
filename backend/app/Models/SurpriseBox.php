@@ -38,6 +38,8 @@ class SurpriseBox extends Model
         'storage_condition',
         'storage_detail',
         'is_active',
+        'rating_avg',
+        'rating_count',
     ];
 
     protected function casts(): array
@@ -54,6 +56,8 @@ class SurpriseBox extends Model
             'best_before' => 'datetime',
             'produced_at' => 'datetime',
             'is_active' => 'boolean',
+            'rating_avg' => 'float',
+            'rating_count' => 'integer',
         ];
     }
 

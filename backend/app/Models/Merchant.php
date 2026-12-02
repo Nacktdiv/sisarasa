@@ -24,6 +24,7 @@ class Merchant extends Model
         'pickup_start_time',
         'pickup_end_time',
         'reputation_score',
+        'rating_count',
         'is_active',
     ];
 
@@ -33,6 +34,7 @@ class Merchant extends Model
             'latitude' => 'float',
             'longitude' => 'float',
             'reputation_score' => 'float',
+            'rating_count' => 'integer',
             'is_active' => 'boolean',
         ];
     }
