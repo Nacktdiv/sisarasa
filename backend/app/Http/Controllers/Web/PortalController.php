@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\QualityClaim;
 use App\Models\SurpriseBox;
 use App\Models\User;
+use App\Services\OrderCheckoutService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -90,7 +91,7 @@ class PortalController extends Controller
         return back()->with('success', "Outlet {$merchant->store_name} berhasil {$statusLabel}.");
     }
 
-    public function verifyPickup(Request $request): RedirectResponse
+    public function verifyPickup(Request $request, OrderCheckoutService $checkout): RedirectResponse
     {
         $validated = $request->validate([
             'qr_token' => ['required', 'string', 'max:100'],
@@ -101,7 +102,6 @@ class PortalController extends Controller
         $token = trim($validated['qr_token']);
 
         $order = Order::query()
-            ->with(['buyer', 'surpriseBox'])
             ->whereRaw('LOWER(qr_token) = ?', [mb_strtolower($token)])
             ->first();
 
@@ -111,38 +111,12 @@ class PortalController extends Controller
             ]);
         }
 
-        if ($order->order_status === 'picked_up') {
-            return back()->withErrors([
-                'qr_token' => "Pesanan {$order->qr_token} sudah diambil sebelumnya.",
-            ]);
-        }
+        $completed = $checkout->completePickup($order);
 
-        if ($order->payment_status !== 'paid') {
-            return back()->withErrors([
-                'qr_token' => "Status pembayaran {$order->qr_token} masih '{$order->payment_status}' dan belum lunas.",
-            ]);
-        }
+        $boxTitle = $completed->surpriseBox?->title ?? 'Surprise Box';
+        $buyerName = $completed->buyer?->name ?? 'Pembeli';
 
-        DB::transaction(function () use ($order): void {
-            $order->update([
-                'order_status' => 'picked_up',
-                'picked_up_at' => now(),
-            ]);
-
-            if ($order->buyer) {
-                $moneySaved = max(0.0, (float) ($order->surpriseBox?->original_price ?? 0) - (float) $order->total_paid);
-                $order->buyer->increment('points_balance', 25);
-                $order->buyer->increment('total_co2_saved', 1.25);
-                if ($moneySaved > 0) {
-                    $order->buyer->increment('total_money_saved', $moneySaved);
-                }
-            }
-        });
-
-        $boxTitle = $order->surpriseBox?->title ?? 'Surprise Box';
-        $buyerName = $order->buyer?->name ?? 'Pembeli';
-
-        return back()->with('success', "Pesanan {$order->qr_token} ({$boxTitle}) terverifikasi dan diserahkan ke {$buyerName}.");
+        return back()->with('success', "Pesanan {$completed->qr_token} ({$boxTitle}) terverifikasi dan diserahkan ke {$buyerName}.");
     }
 
     public function stockIndex(): Response
