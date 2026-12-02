@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DriverOrderController;
+use App\Http\Controllers\Api\V1\FeedbackReportController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\QualityClaimController;
 use App\Http\Controllers\Api\V1\SurpriseBoxController;
@@ -50,8 +51,10 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/orders/{order}', [OrderController::class, 'show']);
         Route::get('/orders/{order}/tracking', [OrderController::class, 'tracking']);
         Route::post('/orders/{order}/payment-help', [OrderController::class, 'paymentHelp']);
+        Route::get('/feedback', [FeedbackReportController::class, 'index']);
+        Route::post('/feedback', [FeedbackReportController::class, 'store']);
 
-        Route::middleware('api.role:merchant,admin')->group(function (): void {
+        Route::middleware('api.role:merchant')->group(function (): void {
             Route::post('/merchant/boxes/analyze-sample', [SurpriseBoxController::class, 'analyzeSample']);
         });
 
