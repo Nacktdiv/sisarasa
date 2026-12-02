@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\QualityClaimController;
 use App\Http\Controllers\Api\V1\SurpriseBoxController;
 use App\Http\Controllers\Api\V1\WebhookController;
+use App\Http\Controllers\Api\V1\WhatsAppWebhookController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -32,6 +33,7 @@ Route::prefix('v1')->group(function (): void {
     Route::get('/merchants/{merchant}', [SurpriseBoxController::class, 'showMerchant']);
 
     Route::post('/webhooks/midtrans', [WebhookController::class, 'midtrans']);
+    Route::post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'handle']);
 
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('/user', [AuthController::class, 'me']);
