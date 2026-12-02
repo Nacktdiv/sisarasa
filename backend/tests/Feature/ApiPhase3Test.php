@@ -177,7 +177,7 @@ class ApiPhase3Test extends TestCase
 
         config([
             'services.gemini.api_key' => 'test-gemini-key',
-            'services.gemini.model' => 'gemini-2.5-flash',
+            'services.gemini.model' => 'gemma-4-26b-a4b-it',
         ]);
 
         Http::fake([
@@ -185,12 +185,12 @@ class ApiPhase3Test extends TestCase
                 'candidates' => [[
                     'content' => [
                         'parts' => [[
-                            'text' => json_encode([
+                            'text' => "<SISARASA_OUTPUT>\n".json_encode([
                                 'condition' => 'spoiled',
                                 'recommendation' => 'approve_refund',
                                 'confidence' => 0.94,
                                 'summary' => 'Terlihat bercak jamur pada permukaan roti; disarankan refund.',
-                            ]),
+                            ])."\n</SISARASA_OUTPUT>",
                         ]],
                     ],
                 ]],
@@ -200,9 +200,12 @@ class ApiPhase3Test extends TestCase
         (new EvaluateQualityClaimJob($claim->id, 'Ada bercak hijau di bagian atas roti'))->handle(app(QualityClaimService::class));
 
         Http::assertSent(function ($request): bool {
+            $genConfig = $request['generationConfig'] ?? [];
+
             return $request->hasHeader('x-goog-api-key', 'test-gemini-key')
-                && str_contains($request->url(), 'gemini-2.5-flash:generateContent')
-                && ($request['generationConfig']['responseMimeType'] ?? null) === 'application/json'
+                && str_contains($request->url(), 'gemma-4-26b-a4b-it:generateContent')
+                && ! array_key_exists('responseMimeType', $genConfig)
+                && ! array_key_exists('responseSchema', $genConfig)
                 && isset($request['contents'][0]['parts'][1]['inlineData']['data']);
         });
 

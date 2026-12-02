@@ -26,7 +26,7 @@ return [
     // SisaRasa Third-Party Integrations (PRD Section 4.2)
     'gemini' => [
         'api_key' => env('GEMINI_API_KEY'),
-        'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
+        'model' => env('GEMINI_MODEL', 'gemma-4-26b-a4b-it'),
     ],
 
     'midtrans' => [

@@ -10,18 +10,22 @@ use App\Models\QualityClaim;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Handles quality claim submission, local evidence storage, and Gemini Vision evaluation.
+ * Handles quality claim submission, local evidence storage, and Gemma Vision evaluation.
  */
 final class QualityClaimService
 {
-    private const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
+    private const VALID_CONDITIONS = ['spoiled', 'damaged', 'acceptable', 'unclear'];
+    private const VALID_RECOMMENDATIONS = ['approve_refund', 'manual_review', 'reject'];
+
+    public function __construct(
+        private readonly GemmaVisionClient $vision,
+    ) {}
 
     public function submitClaim(
         User $buyer,
@@ -78,14 +82,13 @@ final class QualityClaimService
     }
 
     /**
-     * Evaluates a claim photo using Gemini Vision and saves a structured verdict to ai_verdict_json.
+     * Evaluates a claim photo using Gemma 4 26B Vision and saves a structured verdict to ai_verdict_json.
      *
      * @return array<string, mixed>
      */
     public function evaluateWithGemini(QualityClaim $claim, ?string $buyerNotes = null): array
     {
-        $apiKey = trim((string) config('services.gemini.api_key', ''));
-        if ($apiKey === '') {
+        if (! $this->vision->isConfigured()) {
             $fallback = $this->fallbackVerdict(
                 'skipped',
                 'GEMINI_API_KEY belum dikonfigurasi; klaim menunggu review manual admin.',
@@ -97,7 +100,7 @@ final class QualityClaimService
 
         $image = $this->readClaimImage($claim->photo_url);
         if ($image === null) {
-            Log::warning('Foto klaim tidak ditemukan saat evaluasi Gemini Vision.', [
+            Log::warning('Foto klaim tidak ditemukan saat evaluasi Gemma Vision.', [
                 'claim_id' => $claim->id,
                 'photo_url' => $claim->photo_url,
             ]);
@@ -111,65 +114,35 @@ final class QualityClaimService
             return $missing;
         }
 
-        $model = trim((string) config('services.gemini.model', 'gemini-2.5-flash'));
-        if ($model === '') {
-            $model = 'gemini-2.5-flash';
-        }
+        $result = $this->vision->analyzeImage(
+            $image['bytes'],
+            $image['mime_type'],
+            $this->buildEvaluationPrompt($claim, $buyerNotes),
+            ['condition', 'recommendation', 'confidence', 'summary'],
+            25,
+        );
 
-        $response = Http::withHeaders([
-            'x-goog-api-key' => $apiKey,
-        ])
-            ->acceptJson()
-            ->timeout(25)
-            ->post(self::GEMINI_API_BASE."/{$model}:generateContent", [
-                'contents' => [[
-                    'parts' => [
-                        ['text' => $this->buildEvaluationPrompt($claim, $buyerNotes)],
-                        [
-                            'inlineData' => [
-                                'mimeType' => $image['mime_type'],
-                                'data' => base64_encode($image['bytes']),
-                            ],
-                        ],
-                    ],
-                ]],
-                'generationConfig' => [
-                    'responseMimeType' => 'application/json',
-                    'responseSchema' => [
-                        'type' => 'OBJECT',
-                        'properties' => [
-                            'condition' => [
-                                'type' => 'STRING',
-                                'enum' => ['spoiled', 'damaged', 'acceptable', 'unclear'],
-                            ],
-                            'recommendation' => [
-                                'type' => 'STRING',
-                                'enum' => ['approve_refund', 'manual_review', 'reject'],
-                            ],
-                            'confidence' => ['type' => 'NUMBER'],
-                            'summary' => ['type' => 'STRING'],
-                        ],
-                        'required' => ['condition', 'recommendation', 'confidence', 'summary'],
-                    ],
-                ],
-            ]);
+        $parsed = $result['data'];
+        $rawCondition = (string) ($parsed['condition'] ?? 'unclear');
+        $rawRecommendation = (string) ($parsed['recommendation'] ?? 'manual_review');
 
-        if (! $response->successful()) {
-            throw new \RuntimeException("Gemini Vision API gagal (HTTP {$response->status()}).");
-        }
+        $condition = in_array($rawCondition, self::VALID_CONDITIONS, true) ? $rawCondition : 'unclear';
+        $recommendation = in_array($rawRecommendation, self::VALID_RECOMMENDATIONS, true)
+            ? $rawRecommendation
+            : 'manual_review';
 
-        $rawText = (string) $response->json('candidates.0.content.parts.0.text', '');
-        $parsed = $this->decodeVerdictJson($rawText);
+        $confidence = isset($parsed['confidence']) ? max(0.0, min(1.0, (float) $parsed['confidence'])) : 0.0;
+        $summary = trim((string) ($parsed['summary'] ?? ''));
 
         $verdict = [
             'status' => 'evaluated',
-            'source' => 'gemini',
-            'model' => $model,
-            'condition' => $parsed['condition'] ?? 'unclear',
-            'recommendation' => $parsed['recommendation'] ?? 'manual_review',
-            'confidence' => isset($parsed['confidence']) ? round((float) $parsed['confidence'], 2) : 0.0,
-            'summary' => trim((string) ($parsed['summary'] ?? '')) !== ''
-                ? trim((string) $parsed['summary'])
+            'source' => 'gemma',
+            'model' => $result['model'],
+            'condition' => $condition,
+            'recommendation' => $recommendation,
+            'confidence' => round($confidence, 2),
+            'summary' => $summary !== ''
+                ? $summary
                 : 'Hasil evaluasi AI tidak memberikan ringkasan; lanjutkan review manual.',
         ];
 
@@ -191,7 +164,11 @@ Anda adalah auditor keamanan pangan SisaRasa. Evaluasi foto makanan dari Surpris
 {$noteLine}
 
 Periksa indikasi visual jamur, basi, perubahan warna ekstrem, kerusakan kemasan parah, atau ketidaksesuaian kondisi layak konsumsi.
-Jawab strictly dalam JSON sesuai skema dengan ringkasan bahasa Indonesia yang singkat dan objektif (maksimal 2 kalimat) pada field "summary".
+Nilai empat field berikut:
+- "condition": pilih tepat satu dari "spoiled", "damaged", "acceptable", atau "unclear".
+- "recommendation": pilih tepat satu dari "approve_refund", "manual_review", atau "reject".
+- "confidence": angka desimal 0.00 sampai 1.00.
+- "summary": ringkasan bahasa Indonesia yang singkat dan objektif (maksimal 2 kalimat).
 PROMPT;
     }
 
@@ -222,21 +199,6 @@ PROMPT;
             'bytes' => $bytes,
             'mime_type' => is_string($mimeType) && $mimeType !== '' ? $mimeType : 'image/jpeg',
         ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function decodeVerdictJson(string $rawText): array
-    {
-        $cleaned = trim($rawText);
-        if (str_starts_with($cleaned, '```')) {
-            $cleaned = preg_replace('/^```(?:json)?\s*|\s*```$/', '', $cleaned) ?? $cleaned;
-        }
-
-        $decoded = json_decode(trim($cleaned), true);
-
-        return is_array($decoded) ? $decoded : [];
     }
 
     /**
