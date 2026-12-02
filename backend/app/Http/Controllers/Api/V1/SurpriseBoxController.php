@@ -10,6 +10,7 @@ use App\Http\Resources\Api\V1\SurpriseBoxResource;
 use App\Models\Bookmark;
 use App\Models\Merchant;
 use App\Models\SurpriseBox;
+use App\Services\BoxSampleVerificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +24,7 @@ class SurpriseBoxController extends Controller
             'lng' => ['required', 'numeric', 'between:-180,180'],
             'radius' => ['nullable', 'numeric', 'min:0.5', 'max:25'],
             'halal_status' => ['nullable', 'in:verified_mui,self_declare,non_halal'],
+            'edibility_status' => ['nullable', 'in:edible,inedible_compost_feed'],
             'q' => ['nullable', 'string', 'max:80'],
         ]);
 
@@ -30,6 +32,7 @@ class SurpriseBoxController extends Controller
         $userLng = (float) $validated['lng'];
         $radiusKm = (float) ($validated['radius'] ?? 3.0);
         $halalStatus = $validated['halal_status'] ?? null;
+        $edibilityStatus = $validated['edibility_status'] ?? null;
         $search = isset($validated['q']) ? mb_strtolower(trim($validated['q'])) : '';
 
         $bookmarkedIds = $this->bookmarkedMerchantIds($request);
@@ -40,6 +43,10 @@ class SurpriseBoxController extends Controller
             ->with('merchant')
             ->where('is_active', true)
             ->where('stock_available', '>', 0)
+            ->when(
+                $edibilityStatus !== null,
+                fn ($query) => $query->where('edibility_status', $edibilityStatus),
+            )
             ->whereHas('merchant', function ($query) use ($halalStatus, $usePostGis, $userLng, $userLat, $radiusKm): void {
                 $query->where('is_active', true);
                 if ($halalStatus !== null) {
@@ -160,6 +167,25 @@ class SurpriseBoxController extends Controller
                 'merchant_id' => $merchant->id,
                 'is_bookmarked' => $isBookmarked,
             ],
+        ]);
+    }
+
+    public function analyzeSample(Request $request, BoxSampleVerificationService $verifier): JsonResponse
+    {
+        $validated = $request->validate([
+            'photo' => ['required', 'image', 'max:5120'],
+            'original_price' => ['required', 'numeric', 'min:1000', 'max:10000000'],
+            'title' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $result = $verifier->analyzeSample(
+            $request->file('photo'),
+            (float) $validated['original_price'],
+            $validated['title'] ?? null,
+        );
+
+        return response()->json([
+            'data' => $result,
         ]);
     }
 

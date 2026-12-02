@@ -8,7 +8,9 @@ use App\Models\Order;
 use App\Models\QualityClaim;
 use App\Models\SurpriseBox;
 use App\Models\User;
+use App\Services\BoxSampleVerificationService;
 use App\Services\OrderCheckoutService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -187,6 +189,12 @@ class PortalController extends Controller
                     : null,
                 'title' => $box->title,
                 'description' => $box->description,
+                'sample_photo_url' => $box->sample_photo_url,
+                'edibility_status' => $box->edibility_status ?? 'edible',
+                'quality_score' => $box->quality_score,
+                'ai_price_min' => $box->ai_price_min !== null ? (float) $box->ai_price_min : null,
+                'ai_price_max' => $box->ai_price_max !== null ? (float) $box->ai_price_max : null,
+                'ai_summary' => is_array($box->ai_analysis_json) ? ($box->ai_analysis_json['summary'] ?? null) : null,
                 'original_price' => (float) $box->original_price,
                 'discount_price' => (float) $box->discount_price,
                 'stock_available' => $box->stock_available,
@@ -203,12 +211,41 @@ class PortalController extends Controller
         ]);
     }
 
+    public function analyzeBoxSample(Request $request, BoxSampleVerificationService $verifier): JsonResponse
+    {
+        $validated = $request->validate([
+            'merchant_id' => ['required', 'integer', 'exists:merchants,id'],
+            'photo' => ['required', 'image', 'max:5120'],
+            'original_price' => ['required', 'numeric', 'min:1000', 'max:10000000'],
+            'title' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $merchant = Merchant::findOrFail($validated['merchant_id']);
+        $this->authorizeMerchantAccess($request->user(), $merchant);
+
+        $analysis = $verifier->analyzeSample(
+            $request->file('photo'),
+            (float) $validated['original_price'],
+            $validated['title'] ?? null,
+        );
+
+        return response()->json([
+            'data' => $analysis,
+        ]);
+    }
+
     public function storeBox(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'merchant_id' => ['required', 'integer', 'exists:merchants,id'],
             'title' => ['required', 'string', 'max:100'],
             'description' => ['nullable', 'string', 'max:500'],
+            'sample_photo_url' => ['nullable', 'string', 'max:500'],
+            'edibility_status' => ['nullable', 'in:edible,inedible_compost_feed'],
+            'quality_score' => ['nullable', 'integer', 'between:0,100'],
+            'ai_price_min' => ['nullable', 'numeric', 'min:500'],
+            'ai_price_max' => ['nullable', 'numeric', 'min:500'],
+            'ai_summary' => ['nullable', 'string', 'max:600'],
             'original_price' => ['required', 'numeric', 'min:1000'],
             'discount_price' => ['required', 'numeric', 'min:500', 'lte:original_price'],
             'stock_available' => ['required', 'integer', 'min:0', 'max:500'],
@@ -217,13 +254,45 @@ class PortalController extends Controller
             'discount_price.lte' => 'Harga diskon tidak boleh lebih besar dari harga normal.',
         ]);
 
+        $aiMin = isset($validated['ai_price_min']) ? (float) $validated['ai_price_min'] : null;
+        $aiMax = isset($validated['ai_price_max']) ? (float) $validated['ai_price_max'] : null;
+        $discountPrice = (float) $validated['discount_price'];
+
+        if ($aiMin !== null && $aiMax !== null && ($discountPrice < $aiMin || $discountPrice > $aiMax)) {
+            return back()->withErrors([
+                'discount_price' => 'Harga jual harus berada dalam rentang wajar rekomendasi AI.',
+            ])->withInput();
+        }
+
+        $sampleUrl = isset($validated['sample_photo_url']) && str_starts_with($validated['sample_photo_url'], '/storage/')
+            ? $validated['sample_photo_url']
+            : null;
+
         $merchant = Merchant::findOrFail($validated['merchant_id']);
         $this->authorizeMerchantAccess($request->user(), $merchant);
+
+        $edibilityStatus = $validated['edibility_status'] ?? 'edible';
+        $aiAnalysisJson = null;
+        if (isset($validated['quality_score']) || isset($validated['ai_summary'])) {
+            $aiAnalysisJson = [
+                'quality_score' => $validated['quality_score'] ?? null,
+                'edibility_status' => $edibilityStatus,
+                'suggested_price_min' => $aiMin,
+                'suggested_price_max' => $aiMax,
+                'summary' => $validated['ai_summary'] ?? null,
+            ];
+        }
 
         $box = SurpriseBox::create([
             'merchant_id' => $validated['merchant_id'],
             'title' => trim($validated['title']),
             'description' => isset($validated['description']) ? trim($validated['description']) : null,
+            'sample_photo_url' => $sampleUrl,
+            'edibility_status' => $edibilityStatus,
+            'quality_score' => $validated['quality_score'] ?? null,
+            'ai_price_min' => $aiMin,
+            'ai_price_max' => $aiMax,
+            'ai_analysis_json' => $aiAnalysisJson,
             'original_price' => $validated['original_price'],
             'discount_price' => $validated['discount_price'],
             'stock_available' => $validated['stock_available'],

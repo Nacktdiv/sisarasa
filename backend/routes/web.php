@@ -19,6 +19,7 @@ Route::middleware(['auth', 'portal.role:merchant,admin'])->group(function (): vo
     Route::post('/pickup/verify', [PortalController::class, 'verifyPickup'])->name('pickup.verify');
 
     Route::get('/stok', [PortalController::class, 'stockIndex'])->name('stock.index');
+    Route::post('/stok/analyze-sample', [PortalController::class, 'analyzeBoxSample'])->name('stock.analyze-sample');
     Route::post('/stok', [PortalController::class, 'storeBox'])->name('stock.store');
     Route::patch('/stok/{box}', [PortalController::class, 'updateBox'])->name('stock.update');
     Route::delete('/stok/{box}', [PortalController::class, 'destroyBox'])->name('stock.destroy');
