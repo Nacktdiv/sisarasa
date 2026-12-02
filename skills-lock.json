@@ -1,0 +1,54 @@
+{
+  "version": 2,
+  "skills": {
+    "API Contract Sync Manager": {
+      "source": "ananddtyagi/cc-marketplace",
+      "commit": "b643305146890bda9b2e694d2c42206ae4d0a4df",
+      "sourceType": "github",
+      "skillPath": "plugins/api-contract-sync-manager/skills/api-contract-sync/SKILL.md",
+      "computedHash": "fd03d0f8a87877cd7f4a75a4850eccd11517a9ce2d0e76f595d5ccb121830ce1"
+    },
+    "code-reviewer": {
+      "source": "google-gemini/gemini-cli",
+      "commit": "e98c23e8a77afc4fea24b014a37a8d38d4483169",
+      "sourceType": "github",
+      "skillPath": ".gemini/skills/code-reviewer/SKILL.md",
+      "computedHash": "3060534db08f76b408defdbd892ec49bf5bf032e04b797cd76004131ca5eadc3"
+    },
+    "expo-react-native-typescript": {
+      "source": "Mindrally/skills",
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "sourceType": "github",
+      "skillPath": "expo-react-native-typescript/SKILL.md",
+      "computedHash": "82340805f81ab85de16f9034aed43eff6f3140546419e04f271e01db6e81f91d"
+    },
+    "git-workflow-and-versioning": {
+      "source": "addyosmani/agent-skills",
+      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "sourceType": "github",
+      "skillPath": "skills/git-workflow-and-versioning/SKILL.md",
+      "computedHash": "860b88bf82d823eaed15b9b9fa9ce4273f94c7bdcf3aeaa3e6649eb578763d4b"
+    },
+    "laravel-specialist": {
+      "source": "Jeffallan/claude-skills",
+      "commit": "111c923e6f2dd4ce293265af55662f1c36deb823",
+      "sourceType": "github",
+      "skillPath": "plugin/skills/laravel-specialist/SKILL.md",
+      "computedHash": "73b5e1dc7d92f052acf7ec86ceeb7c673d6f8a14213ac82553e8be66dbb24f8c"
+    },
+    "ponytail": {
+      "source": "DietrichGebert/ponytail",
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "sourceType": "github",
+      "skillPath": "skills/ponytail/SKILL.md",
+      "computedHash": "56d72677aca02689ac89bd48734e8c19b40ab86716d1257eaf5f1238b43cda6b"
+    },
+    "software-design-philosophy": {
+      "source": "wondelai/skills",
+      "commit": "436074a61568d7805e94607bdedec4a73784a6da",
+      "sourceType": "github",
+      "skillPath": "software-design-philosophy/SKILL.md",
+      "computedHash": "f2f5a2f4e131cc7b8b29e05c80321b56b933ef6a00189725306a745e7b5dc122"
+    }
+  }
+}
