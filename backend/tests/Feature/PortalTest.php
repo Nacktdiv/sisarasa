@@ -1,0 +1,179 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Merchant;
+use App\Models\Order;
+use App\Models\QualityClaim;
+use App\Models\SurpriseBox;
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+class PortalTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_all_portal_pages_render_successfully(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Dashboard')
+                ->where('stats.merchantsCount', 1)
+                ->where('merchant.store_name', 'Roti Hangat Brawijaya'));
+
+        $this->get('/stok')
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('StockManagement')
+                ->has('boxes', 1)
+                ->has('merchants', 1));
+
+        $this->get('/kemitraan')
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('MerchantVerification')
+                ->has('merchants', 1));
+
+        $this->get('/analitik')
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('AnalyticsAndClaims')
+                ->where('metrics.totalMerchants', 1)
+                ->where('halalBreakdown.verified_mui', 1));
+    }
+
+    public function test_merchant_active_status_can_be_toggled(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $merchant = Merchant::firstOrFail();
+        $initial = $merchant->is_active;
+
+        $this->patch("/merchants/{$merchant->id}/toggle-active")
+            ->assertRedirect();
+
+        $this->assertSame(! $initial, $merchant->fresh()->is_active);
+    }
+
+    public function test_cashier_can_verify_paid_pickup_token_and_reject_invalid_tokens(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $buyer = User::where('role', 'buyer')->firstOrFail();
+        $box = SurpriseBox::firstOrFail();
+
+        $paidOrder = Order::create([
+            'user_id' => $buyer->id,
+            'box_id' => $box->id,
+            'qr_token' => 'SSR-ORDER-PAID-01',
+            'payment_status' => 'paid',
+            'order_status' => 'paid',
+            'total_paid' => 18000,
+        ]);
+
+        $this->post('/pickup/verify', ['qr_token' => 'NON-EXISTENT'])
+            ->assertSessionHasErrors('qr_token');
+
+        $initialPoints = $buyer->points_balance;
+        $this->post('/pickup/verify', ['qr_token' => 'ssr-order-paid-01'])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertSame('picked_up', $paidOrder->fresh()->order_status);
+        $this->assertNotNull($paidOrder->fresh()->picked_up_at);
+        $this->assertSame($initialPoints + 25, $buyer->fresh()->points_balance);
+
+        // Re-submitting an already picked-up order fails validation
+        $this->post('/pickup/verify', ['qr_token' => 'SSR-ORDER-PAID-01'])
+            ->assertSessionHasErrors('qr_token');
+    }
+
+    public function test_stock_crud_and_validation_work(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $merchant = Merchant::firstOrFail();
+
+        $this->post('/stok', [
+            'merchant_id' => $merchant->id,
+            'title' => 'Paket Pastry Invalid',
+            'original_price' => 20000,
+            'discount_price' => 30000,
+            'stock_available' => 2,
+        ])->assertSessionHasErrors('discount_price');
+
+        $this->post('/stok', [
+            'merchant_id' => $merchant->id,
+            'title' => 'Paket Croissant Sore',
+            'description' => '3 croissant artisan',
+            'original_price' => 48000,
+            'discount_price' => 19000,
+            'stock_available' => 5,
+        ])->assertRedirect();
+
+        $created = SurpriseBox::where('title', 'Paket Croissant Sore')->firstOrFail();
+        $this->assertSame(5, $created->stock_available);
+
+        $this->patch("/stok/{$created->id}", ['stock_delta' => -2])
+            ->assertRedirect();
+        $this->assertSame(3, $created->fresh()->stock_available);
+
+        $this->patch("/stok/{$created->id}", ['toggle_active' => true])
+            ->assertRedirect();
+        $this->assertFalse($created->fresh()->is_active);
+
+        $this->delete("/stok/{$created->id}")->assertRedirect();
+        $this->assertDatabaseMissing('surprise_boxes', ['id' => $created->id]);
+    }
+
+    public function test_halal_verification_and_quality_claims_and_csv_export(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $merchant = Merchant::firstOrFail();
+        $buyer = User::where('role', 'buyer')->firstOrFail();
+        $box = SurpriseBox::firstOrFail();
+
+        $this->patch("/kemitraan/{$merchant->id}/halal", [
+            'halal_status' => 'verified_mui',
+            'halal_cert_number' => '',
+            'is_active' => true,
+        ])->assertSessionHasErrors('halal_cert_number');
+
+        $this->patch("/kemitraan/{$merchant->id}/halal", [
+            'halal_status' => 'self_declare',
+            'halal_cert_number' => '',
+            'is_active' => true,
+        ])->assertRedirect();
+        $this->assertSame('self_declare', $merchant->fresh()->halal_status);
+
+        $order = Order::create([
+            'user_id' => $buyer->id,
+            'box_id' => $box->id,
+            'qr_token' => 'SSR-CLAIM-01',
+            'payment_status' => 'paid',
+            'order_status' => 'picked_up',
+            'total_paid' => 18000,
+        ]);
+
+        $claim = QualityClaim::create([
+            'order_id' => $order->id,
+            'photo_url' => 'https://example.com/claim.jpg',
+            'ai_verdict_json' => ['summary' => 'Tekstur roti terlihat basi'],
+            'claim_status' => 'pending',
+        ]);
+
+        $this->patch("/klaim/{$claim->id}", ['claim_status' => 'approved'])
+            ->assertRedirect();
+
+        $this->assertSame('approved', $claim->fresh()->claim_status);
+        $this->assertSame('refunded', $order->fresh()->order_status);
+
+        $exportResponse = $this->get('/analitik/export');
+        $exportResponse->assertStatus(200);
+        $this->assertStringContainsString('text/csv', (string) $exportResponse->headers->get('content-type'));
+        $this->assertStringContainsString('Roti Hangat Brawijaya', $exportResponse->streamedContent());
+    }
+}
