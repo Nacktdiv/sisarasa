@@ -73,25 +73,25 @@ cd frontend && npx tsc --noEmit && npm run lint
 
 ---
 
-## Fase 2 — Reservasi Atomic, Pembayaran Midtrans & Tiket QR Self-Pickup
+## Fase 2 — Reservasi Atomic, Pembayaran Midtrans & Tiket QR Self-Pickup (Selesai)
 
 **Tujuan**: Menutup alur transaksi utama dari Checkout sampai Verifikasi QR di kasir Web Portal `/` dan pembaruan angka di tab Dampak.
 
 ### Checklist Backend (`backend/`)
-- [ ] Buat `app/Services/MidtransClient.php` (`Http::` ke Snap/QRIS + verifikasi SHA-512 + mode auto-paid dev jika `MIDTRANS_SERVER_KEY` kosong).
-- [ ] Buat `app/Services/OrderCheckoutService.php`:
+- [x] Buat `app/Services/MidtransClient.php` (`Http::` ke Snap/QRIS + verifikasi SHA-512 + mode auto-paid dev jika `MIDTRANS_SERVER_KEY` kosong).
+- [x] Buat `app/Services/OrderCheckoutService.php`:
   - `reserveBox()`: `DB::transaction` + `lockForUpdate()`, validasi kupon, kurangi `stock_available`, buat `Order` dengan `qr_token` unik (`SSR-XXXX`) dan `locked_until` (+15 menit).
   - `markPaid()`: idempoten untuk webhook.
   - `releaseExpiredOrders()`: kembalikan `stock_available` order `unpaid` yang kedaluwarsa.
   - `completePickup()`: pindahkan logika verifikasi pick-up & hadiah (`+25` poin, `+1.25 kg` CO2e, penghematan uang) dari `PortalController::verifyPickup` ke method bersama ini agar tidak terduplikasi.
-- [ ] Buat `app/Http/Controllers/Api/V1/OrderController.php` (`index`, `store`, `show`) & `WebhookController.php` (`midtrans`).
-- [ ] Daftarkan jadwal `everyMinute()` di `routes/console.php` untuk `releaseExpiredOrders()`.
-- [ ] Tambah Feature Test stok terkunci/habis, kupon, webhook idempoten, dan expiry job.
+- [x] Buat `app/Http/Controllers/Api/V1/OrderController.php` (`index`, `store`, `show`) & `WebhookController.php` (`midtrans`).
+- [x] Daftarkan jadwal `everyMinute()` di `routes/console.php` untuk `releaseExpiredOrders()`.
+- [x] Tambah Feature Test stok terkunci/habis, kupon, webhook idempoten, dan expiry job (`tests/Feature/ApiPhase2Test.php`).
 
 ### Checklist Frontend (`frontend/`)
-- [ ] Buat `src/app/checkout.tsx` mengacu pada Stitch **Checkout** (`07d99992e21748a48bae9ed38c9f7493`): ringkasan outlet & jam pick-up, input kode kupon opsional, panggil `POST /api/v1/orders`, buka URL Snap via `expo-web-browser` (atau langsung ke tiket pada mode auto-paid).
-- [ ] Perbarui `src/app/orders.tsx` mengacu pada Stitch **Tiket Pengambilan** (`f61a51e383ab4507902359150722dce1`): daftar order nyata, QR code dinamis (`react-native-qrcode-svg`), salin token, *Digital Food Safety Timestamp* (`packed_at`, `best_before`), dan tombol *Petunjuk Arah* (`Linking.openURL` ke Google Maps).
-- [ ] Perbarui `src/app/impact.tsx` agar membaca metrik nyata (`total_co2_saved`, `points_balance`, `total_money_saved`) dari `GET /api/v1/user`.
+- [x] Buat `src/app/checkout.tsx` mengacu pada Stitch **Checkout** (`07d99992e21748a48bae9ed38c9f7493`): ringkasan outlet & jam pick-up, input kode kupon opsional, panggil `POST /api/v1/orders`, buka URL Snap via `expo-web-browser` (atau langsung ke tiket pada mode auto-paid).
+- [x] Perbarui `src/app/(tabs)/orders.tsx` mengacu pada Stitch **Tiket Pengambilan** (`f61a51e383ab4507902359150722dce1`): daftar order nyata, QR code dinamis (`react-native-qrcode-svg`), salin/bagikan token, *Digital Food Safety Timestamp* (`packed_at`, `best_before`), dan tombol *Petunjuk Arah* (`Linking.openURL` ke Google Maps).
+- [x] Perbarui `src/app/(tabs)/impact.tsx` agar membaca metrik nyata (`total_co2_saved`, `points_balance`, `total_money_saved`) dari `GET /api/v1/user`.
 
 ### Verifikasi Fase 2
 ```bash

@@ -4,6 +4,15 @@ Semua perubahan signifikan pada project **SisaRasa** dicatat di file ini berdasa
 
 ## [Unreleased]
 
+### Added
+- Alur transaksi inti Fase 2 (*Checkout*, Pembayaran & Tiket QR *Self-Pickup*):
+  - `MidtransClient` & `OrderCheckoutService` (`reserveBox` dengan row locking atomik, validasi kupon `fixed`/`percent`, mode dev *auto-paid* saat `MIDTRANS_SERVER_KEY` kosong, webhook SHA-512 idempoten, dan pembersihan reservasi kedaluwarsa tiap menit via `orders:release-expired`).
+  - Endpoint `GET /api/v1/orders`, `POST /api/v1/orders`, `GET /api/v1/orders/{order}`, dan `POST /api/v1/webhooks/midtrans`.
+  - Layar mobile `checkout.tsx`, daftar Tiket QR dinamis (`orders.tsx`) dengan *Digital Food Safety Timestamp* dan tombol Petunjuk Arah Google Maps, serta sinkronisasi metrik nyata di `impact.tsx`.
+
+### Changed
+- `PortalController::verifyPickup` di Web Portal kini memakai `OrderCheckoutService::completePickup` agar verifikasi kasir web dan aturan hadiah Food Hero (`+25` poin, `+1.25 kg` CO2e) terpusat di satu modul.
+
 ## [0.1.0] - 2026-12-02
 
 ### Added
