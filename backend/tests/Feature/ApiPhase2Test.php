@@ -115,6 +115,12 @@ class ApiPhase2Test extends TestCase
             'box_id' => $box->id,
         ])->assertStatus(422)
             ->assertJsonValidationErrors('box_id');
+
+        $box->update(['stock_available' => 2, 'best_before' => now()->subMinute()]);
+        $this->withToken($token)->postJson('/api/v1/orders', [
+            'box_id' => $box->id,
+        ])->assertStatus(422)
+            ->assertJsonValidationErrors('box_id');
     }
 
     public function test_midtrans_snap_mode_and_idempotent_webhooks_and_expiry_release(): void

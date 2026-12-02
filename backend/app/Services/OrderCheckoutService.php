@@ -50,6 +50,12 @@ final class OrderCheckoutService
                 ]);
             }
 
+            if ($box->best_before !== null && $box->best_before->isPast()) {
+                throw ValidationException::withMessages([
+                    'box_id' => ['Batas waktu konsumsi Surprise Box ini sudah berakhir.'],
+                ]);
+            }
+
             $coupon = null;
             $totalPaid = (float) $box->discount_price;
 
