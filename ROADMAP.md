@@ -107,15 +107,15 @@ cd frontend && npx tsc --noEmit && npm run lint
 **Tujuan**: Menghubungkan integrasi eksternal pada `backend/config/services.php` serta alur klaim kualitas foto.
 
 ### Checklist Backend (`backend/`)
-- [ ] Buat `app/Services/QualityClaimService.php` & `app/Jobs/EvaluateQualityClaimJob.php`: simpan foto ke `Storage`, panggil Gemini Vision API (`config('services.gemini')`), simpan JSON hasil analisis ke `quality_claims.ai_verdict_json`.
-- [ ] Buat `app/Http/Controllers/Api/V1/QualityClaimController.php` (`POST /api/v1/orders/{order}/claims`, hanya untuk pemilik order berstatus `picked_up`, maksimal 1 klaim per order).
-- [ ] Buat `app/Services/WhatsAppBotService.php` & `app/Http/Controllers/Api/V1/WhatsAppWebhookController.php` (`POST /api/v1/webhooks/whatsapp` dengan validasi `WHATSAPP_WEBHOOK_SECRET` untuk perintah `STOK <angka>`, `BUKA`, `TUTUP`).
-- [ ] Tambah scheduler pengingat stok harian pukul `19:30` (`Asia/Jakarta`) di `routes/console.php`, serta `app/Jobs/NotifyNearbyBuyersJob.php` untuk notifikasi FCM saat stok dibuka (skip aman bila `FCM_PROJECT_ID` kosong).
-- [ ] Tambah Feature Test memakai `Http::fake()`, `Queue::fake()`, dan `UploadedFile::fake()->image(...)`.
+- [x] Buat `app/Services/QualityClaimService.php` & `app/Jobs/EvaluateQualityClaimJob.php`: simpan foto ke `Storage`, panggil Gemini Vision API (`config('services.gemini')`), simpan JSON hasil analisis ke `quality_claims.ai_verdict_json`.
+- [x] Buat `app/Http/Controllers/Api/V1/QualityClaimController.php` (`POST /api/v1/orders/{order}/claims`, hanya untuk pemilik order berstatus `picked_up`, maksimal 1 klaim per order).
+- [x] Buat `app/Services/WhatsAppBotService.php` & `app/Http/Controllers/Api/V1/WhatsAppWebhookController.php` (`POST /api/v1/webhooks/whatsapp` dengan validasi `WHATSAPP_WEBHOOK_SECRET` untuk perintah `STOK <angka>`, `BUKA`, `TUTUP`).
+- [x] Tambah scheduler pengingat stok harian pukul `19:30` (`Asia/Jakarta`) di `routes/console.php`, serta `app/Jobs/NotifyNearbyBuyersJob.php` untuk notifikasi FCM saat stok dibuka (skip aman bila `FCM_PROJECT_ID` kosong).
+- [x] Tambah Feature Test memakai `Http::fake()`, `Queue::fake()`, dan `UploadedFile::fake()->image(...)`.
 
 ### Checklist Frontend (`frontend/`)
-- [ ] Buat desain referensi layar klaim di Stitch (`DEVICE_TYPE: MOBILE`, `designSystem: "assets/d49673a18f014aefae9014feb4625b88"`).
-- [ ] Buat `src/app/orders/[id]/claim.tsx` memakai `expo-camera` (pengambilan foto langsung, tanpa galeri) + koordinat `expo-location`, kirim `multipart/form-data` ke `/api/v1/orders/{id}/claims`.
+- [x] Buat desain referensi layar klaim di Stitch (`DEVICE_TYPE: MOBILE`, `designSystem: "assets/d49673a18f014aefae9014feb4625b88"`).
+- [x] Buat `src/app/orders/[id]/claim.tsx` memakai `expo-camera` (pengambilan foto langsung, tanpa galeri) + koordinat `expo-location`, kirim `multipart/form-data` ke `/api/v1/orders/{id}/claims`.
 
 ### Verifikasi Fase 3
 ```bash

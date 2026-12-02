@@ -5,6 +5,11 @@ Semua perubahan signifikan pada project **SisaRasa** dicatat di file ini berdasa
 ## [Unreleased]
 
 ### Added
+- Alur klaim kualitas, bot WhatsApp & notifikasi radius Fase 3:
+  - `QualityClaimService`, `EvaluateQualityClaimJob`, `QualityClaimResource`, dan endpoint `POST /api/v1/orders/{order}/claims` (simpan foto bukti ke `Storage`, evaluasi Gemini Vision AI JSON schema dengan fallback manual bila `GEMINI_API_KEY` kosong).
+  - `WhatsAppBotService`, `WhatsAppWebhookController` (`POST /api/v1/webhooks/whatsapp` berproteksi `X-Webhook-Secret` untuk perintah `STOK <angka>`, `BUKA`, `TUTUP`), jadwal pengingat harian `19:30 WIB` (`whatsapp:send-stock-reminders`), dan `NotifyNearbyBuyersJob` via FCM HTTP v1 (OAuth2 JWT tanpa SDK eksternal).
+  - Layar mobile `orders/[id]/claim.tsx` (kamera langsung `expo-camera` tanpa unggah galeri, koordinat `expo-location`, upload `multipart/form-data`) serta integrasi status & tombol klaim pada `orders.tsx`.
+  - Pratinjau foto bukti klaim pada halaman Web Portal `/analitik` (`AnalyticsAndClaims.tsx`).
 - Alur transaksi inti Fase 2 (*Checkout*, Pembayaran & Tiket QR *Self-Pickup*):
   - `MidtransClient` & `OrderCheckoutService` (`reserveBox` dengan row locking atomik, validasi kupon `fixed`/`percent`, mode dev *auto-paid* saat `MIDTRANS_SERVER_KEY` kosong, webhook SHA-512 idempoten, dan pembersihan reservasi kedaluwarsa tiap menit via `orders:release-expired`).
   - Endpoint `GET /api/v1/orders`, `POST /api/v1/orders`, `GET /api/v1/orders/{order}`, dan `POST /api/v1/webhooks/midtrans`.
