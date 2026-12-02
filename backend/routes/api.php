@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\OrderController;
+use App\Http\Controllers\Api\V1\QualityClaimController;
 use App\Http\Controllers\Api\V1\SurpriseBoxController;
 use App\Http\Controllers\Api\V1\WebhookController;
 use Illuminate\Support\Facades\DB;
@@ -40,5 +41,6 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/orders', [OrderController::class, 'index']);
         Route::post('/orders', [OrderController::class, 'store']);
         Route::get('/orders/{order}', [OrderController::class, 'show']);
+        Route::post('/orders/{order}/claims', [QualityClaimController::class, 'store']);
     });
 });

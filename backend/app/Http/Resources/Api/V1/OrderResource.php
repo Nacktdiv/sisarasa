@@ -27,6 +27,7 @@ final class OrderResource extends JsonResource
             'coupon_id' => $this->coupon_id !== null ? (int) $this->coupon_id : null,
             'locked_until' => $this->locked_until?->toIso8601String(),
             'picked_up_at' => $this->picked_up_at?->toIso8601String(),
+            'quality_claim' => new QualityClaimResource($this->whenLoaded('qualityClaim')),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

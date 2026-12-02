@@ -16,7 +16,7 @@ class OrderController extends Controller
     public function index(Request $request): JsonResponse
     {
         $orders = Order::query()
-            ->with('surpriseBox.merchant')
+            ->with(['surpriseBox.merchant', 'qualityClaim'])
             ->where('user_id', $request->user()->id)
             ->latest()
             ->get();
@@ -55,7 +55,7 @@ class OrderController extends Controller
             ], 403);
         }
 
-        $order->load('surpriseBox.merchant');
+        $order->load(['surpriseBox.merchant', 'qualityClaim']);
 
         return response()->json([
             'data' => (new OrderResource($order))->resolve(),
