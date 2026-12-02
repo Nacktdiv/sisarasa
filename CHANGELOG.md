@@ -4,6 +4,11 @@ Semua perubahan signifikan pada project **SisaRasa** dicatat di file ini berdasa
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-02
+
+### Fixed
+- **Upload Foto Klaim Kualitas Mobile (`frontend/src/services/api.ts`, `orders/[id]/claim.tsx`)**: Mengganti upload multipart `submitQualityClaim()` dari `fetch()` (`expo/fetch` menolak objek `{ uri, name, type }` dengan error lokal `Unsupported FormDataPart implementation`) ke `uploadMultipartJson()` berbasis `XMLHttpRequest` (`timeout: 45s`), mengekstrak helper bersama `parseApiPayload()`, menyesuaikan kualitas foto kamera ke `0.6`, serta memastikan error non-transport di `executeFetchJson()` tidak tertimpa pesan offline palsu.
+
 ## [0.3.0] - 2026-12-02
 
 ### Added
