@@ -1,5 +1,5 @@
 import { Head, useForm, usePage } from '@inertiajs/react';
-import { AlertCircle, CheckCircle2, Eye, EyeOff, Lock, Store } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Lock } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import type { SharedPortalProps } from '@/types/portal';
 
@@ -29,9 +29,11 @@ export default function Login() {
             <div className="flex min-h-screen flex-col justify-center bg-surface px-4 py-10 text-on-surface sm:px-6">
                 <main className="mx-auto w-full max-w-md space-y-6">
                     <div className="flex items-center gap-3">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-container text-on-primary">
-                            <Store className="h-5 w-5" aria-hidden="true" />
-                        </div>
+                        <img
+                            src="/images/sisarasa-logo.png"
+                            alt="Logo SisaRasa"
+                            className="h-12 w-12 shrink-0 rounded-full object-cover shadow-xs"
+                        />
                         <div>
                             <h1 className="text-xl font-bold tracking-tight text-primary">
                                 Portal SisaRasa

@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import {
@@ -110,6 +111,18 @@ export default function LoginScreen() {
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <View style={styles.brandHero}>
+            <Image
+              source={require('../../assets/images/brand-logo.png')}
+              style={styles.brandLogo}
+              contentFit="contain"
+              accessibilityLabel="Logo SisaRasa"
+            />
+            <Text style={[styles.brandTitle, { color: colors.primary }]}>SisaRasa</Text>
+            <Text style={[styles.brandSubtitle, { color: colors.textSecondary }]}>
+              Selamatkan pangan berlebih di Kota Kediri
+            </Text>
+          </View>
           {user ? (
             <View
               style={[
@@ -354,6 +367,26 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: Spacing.three,
+    gap: Spacing.three,
+  },
+  brandHero: {
+    alignItems: 'center',
+    gap: 6,
+    paddingTop: Spacing.one,
+  },
+  brandLogo: {
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+  },
+  brandTitle: {
+    fontSize: 22,
+    fontWeight: '800',
+    letterSpacing: -0.4,
+  },
+  brandSubtitle: {
+    fontSize: 13,
+    textAlign: 'center',
   },
   card: {
     padding: Spacing.four,

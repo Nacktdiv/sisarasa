@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import * as Location from 'expo-location';
 import { Link } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -183,7 +184,15 @@ export default function DiscoverScreen() {
         }>
         <View style={styles.header}>
           <View style={styles.headerLeft}>
-            <Text style={[styles.brand, { color: colors.primary }]}>SisaRasa</Text>
+            <View style={styles.brandRow}>
+              <Image
+                source={require('../../../assets/images/brand-logo.png')}
+                style={styles.brandLogo}
+                contentFit="contain"
+                accessibilityLabel="Logo SisaRasa"
+              />
+              <Text style={[styles.brand, { color: colors.primary }]}>SisaRasa</Text>
+            </View>
             <View style={styles.locationRow}>
               <Ionicons name="location-outline" size={14} color={colors.textSecondary} />
               <Text style={[styles.location, { color: colors.textSecondary }]} numberOfLines={1}>
@@ -494,6 +503,16 @@ const styles = StyleSheet.create({
   headerLeft: {
     flex: 1,
     minWidth: 0,
+  },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  brandLogo: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
   },
   brand: {
     fontSize: 24,

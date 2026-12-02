@@ -9,7 +9,6 @@ import {
     Menu,
     Package,
     ShieldCheck,
-    Store,
     X,
 } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -88,9 +87,11 @@ export default function PortalLayout({
         <div className="flex h-full flex-col justify-between bg-surface-container-low">
             <div>
                 <div className="flex h-16 items-center gap-3 border-b border-outline-variant/60 px-5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-container text-on-primary">
-                        <Store className="h-5 w-5" aria-hidden="true" />
-                    </div>
+                    <img
+                        src="/images/sisarasa-logo.png"
+                        alt="Logo SisaRasa"
+                        className="h-10 w-10 shrink-0 rounded-full object-cover shadow-xs"
+                    />
                     <div className="min-w-0">
                         <p className="text-base font-bold tracking-tight text-primary">SisaRasa</p>
                         <p className="truncate text-xs font-medium text-on-surface-variant">
