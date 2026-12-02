@@ -103,11 +103,15 @@ final class OrderCheckoutService
 
             $box->decrement('stock_available');
 
+            $qrToken = $this->generateUniqueQrToken();
+
             $order = Order::create([
                 'user_id' => $buyer->id,
                 'box_id' => $box->id,
                 'coupon_id' => $coupon?->id,
-                'qr_token' => $this->generateUniqueQrToken(),
+                'qr_token' => $qrToken,
+                'midtrans_order_id' => $qrToken,
+                'payment_attempts' => 1,
                 'fulfillment_type' => $fulfillmentType,
                 'payment_status' => 'unpaid',
                 'order_status' => 'pending',
@@ -123,7 +127,12 @@ final class OrderCheckoutService
 
             $order->setRelation('surpriseBox', $box);
 
-            $payment = $this->midtrans->createTransaction($order, $buyer);
+            $payment = $this->midtrans->createTransaction($order, $buyer, $qrToken);
+
+            $order->update([
+                'payment_url' => $payment['redirect_url'],
+                'snap_token' => $payment['snap_token'],
+            ]);
 
             if ($payment['mode'] === 'auto_paid') {
                 $order = $this->markPaid($order);
@@ -132,6 +141,101 @@ final class OrderCheckoutService
             return [
                 'order' => $order->fresh(['surpriseBox.merchant', 'driver']),
                 'payment' => $payment,
+            ];
+        });
+    }
+
+    /**
+     * Assists buyers with unpaid orders by syncing Midtrans status, issuing a fresh retry order_id, or confirming sandbox dev payments.
+     *
+     * @return array{order: Order, payment: array{mode: string, redirect_url: string|null, snap_token: string|null}}
+     */
+    public function assistPayment(Order $order, string $action): array
+    {
+        return DB::transaction(function () use ($order, $action): array {
+            $locked = Order::query()
+                ->with(['buyer', 'surpriseBox.merchant', 'driver'])
+                ->lockForUpdate()
+                ->findOrFail($order->id);
+
+            if ($locked->payment_status === 'paid') {
+                return [
+                    'order' => $locked,
+                    'payment' => ['mode' => 'already_paid', 'redirect_url' => null, 'snap_token' => null],
+                ];
+            }
+
+            if ($locked->payment_status !== 'unpaid') {
+                throw ValidationException::withMessages([
+                    'payment_status' => ["Pesanan ini berstatus '{$locked->payment_status}' dan tidak dapat dibayar ulang. Silakan buat pesanan baru."],
+                ]);
+            }
+
+            // Always check Midtrans first in case settlement succeeded but the webhook was delayed or dropped.
+            $lookupId = $locked->midtrans_order_id ?: $locked->qr_token;
+            $remote = $this->midtrans->fetchTransactionStatus($lookupId);
+            if ($remote !== null) {
+                $txStatus = (string) ($remote['transaction_status'] ?? '');
+                $fraudStatus = (string) ($remote['fraud_status'] ?? '');
+                if ($txStatus === 'settlement' || ($txStatus === 'capture' && $fraudStatus !== 'challenge' && $fraudStatus !== 'deny')) {
+                    $paid = $this->markPaid($locked)->fresh(['surpriseBox.merchant', 'driver']);
+
+                    return [
+                        'order' => $paid,
+                        'payment' => ['mode' => 'already_paid', 'redirect_url' => null, 'snap_token' => null],
+                    ];
+                }
+            }
+
+            if ($action === 'sandbox_confirm') {
+                if ((bool) config('services.midtrans.is_production', false)) {
+                    abort(403, 'Simulasi lunas hanya tersedia di mode pengujian Sandbox.');
+                }
+
+                $paid = $this->markPaid($locked)->fresh(['surpriseBox.merchant', 'driver']);
+
+                return [
+                    'order' => $paid,
+                    'payment' => ['mode' => 'sandbox_paid', 'redirect_url' => null, 'snap_token' => null],
+                ];
+            }
+
+            if ($action === 'retry_snap') {
+                if (! $locked->buyer) {
+                    throw ValidationException::withMessages([
+                        'order_id' => ['Data pembeli tidak ditemukan untuk membuat transaksi ulang.'],
+                    ]);
+                }
+
+                $nextAttempt = ((int) ($locked->payment_attempts ?? 1)) + 1;
+                $nextMidtransOrderId = "{$locked->qr_token}-R{$nextAttempt}";
+                $payment = $this->midtrans->createTransaction($locked, $locked->buyer, $nextMidtransOrderId);
+
+                $locked->update([
+                    'midtrans_order_id' => $nextMidtransOrderId,
+                    'payment_attempts' => $nextAttempt,
+                    'payment_url' => $payment['redirect_url'],
+                    'snap_token' => $payment['snap_token'],
+                    'locked_until' => now()->addMinutes(self::LOCK_MINUTES),
+                ]);
+
+                if ($payment['mode'] === 'auto_paid') {
+                    $locked = $this->markPaid($locked);
+                }
+
+                return [
+                    'order' => $locked->fresh(['surpriseBox.merchant', 'driver']),
+                    'payment' => $payment,
+                ];
+            }
+
+            return [
+                'order' => $locked,
+                'payment' => [
+                    'mode' => $locked->payment_url ? 'snap' : 'pending',
+                    'redirect_url' => $locked->payment_url,
+                    'snap_token' => $locked->snap_token,
+                ],
             ];
         });
     }

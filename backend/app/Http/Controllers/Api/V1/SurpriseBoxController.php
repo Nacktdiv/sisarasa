@@ -173,16 +173,19 @@ class SurpriseBoxController extends Controller
 
     public function analyzeSample(Request $request, BoxSampleVerificationService $verifier): JsonResponse
     {
-        $validated = $request->validate([
+        $validated = $request->validate(array_merge([
             'photo' => ['required', 'image', 'max:5120'],
             'original_price' => ['required', 'numeric', 'min:1000', 'max:10000000'],
             'title' => ['nullable', 'string', 'max:100'],
-        ]);
+        ], BoxSampleVerificationService::freshnessValidationRules(false)));
 
         $result = $verifier->analyzeSample(
             $request->file('photo'),
             (float) $validated['original_price'],
             $validated['title'] ?? null,
+            $validated['produced_at'] ?? null,
+            $validated['storage_condition'] ?? null,
+            $validated['storage_detail'] ?? null,
         );
 
         return response()->json([

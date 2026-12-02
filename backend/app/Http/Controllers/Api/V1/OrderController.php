@@ -88,4 +88,26 @@ class OrderController extends Controller
             'data' => $delivery->trackingPayload($order),
         ]);
     }
+
+    public function paymentHelp(Request $request, Order $order, OrderCheckoutService $checkout): JsonResponse
+    {
+        if ((int) $order->user_id !== (int) $request->user()->id) {
+            return response()->json([
+                'message' => 'Anda tidak memiliki akses untuk memproses pembayaran pesanan ini.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'action' => ['nullable', 'in:sync_status,retry_snap,sandbox_confirm'],
+        ]);
+
+        $result = $checkout->assistPayment($order, $validated['action'] ?? 'sync_status');
+
+        return response()->json([
+            'data' => [
+                'order' => (new OrderResource($result['order']))->resolve(),
+                'payment' => $result['payment'],
+            ],
+        ]);
+    }
 }

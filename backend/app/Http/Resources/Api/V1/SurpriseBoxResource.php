@@ -31,6 +31,10 @@ final class SurpriseBoxResource extends JsonResource
             'stock_available' => (int) $this->stock_available,
             'packed_at' => $this->packed_at?->toIso8601String(),
             'best_before' => $this->best_before?->toIso8601String(),
+            'produced_at' => $this->produced_at?->toIso8601String(),
+            'storage_condition' => $this->storage_condition,
+            'storage_condition_label' => $this->storageConditionLabel(),
+            'storage_detail' => $this->storage_detail,
             'merchant' => new MerchantResource($this->whenLoaded('merchant')),
         ];
     }

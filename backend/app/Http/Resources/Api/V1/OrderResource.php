@@ -25,6 +25,10 @@ final class OrderResource extends JsonResource
             'payment_status' => $this->payment_status,
             'order_status' => $this->order_status,
             'delivery_status' => $this->delivery_status,
+            'lifecycle_status' => $this->lifecycleStatus(),
+            'payment_url' => $this->payment_url,
+            'payment_attempts' => (int) ($this->payment_attempts ?? 1),
+            'sandbox_payment_enabled' => ! (bool) config('services.midtrans.is_production', false),
             'driver_id' => $this->driver_id !== null ? (int) $this->driver_id : null,
             'driver' => $this->whenLoaded('driver', fn () => $this->driver ? [
                 'id' => (int) $this->driver->id,

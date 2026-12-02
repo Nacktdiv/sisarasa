@@ -36,7 +36,10 @@ class WebhookController extends Controller
             return response()->json(['message' => 'Invalid signature.'], 403);
         }
 
-        $order = Order::where('qr_token', $validated['order_id'])->first();
+        $order = Order::query()
+            ->where('midtrans_order_id', $validated['order_id'])
+            ->orWhere('qr_token', $validated['order_id'])
+            ->first();
         if (! $order) {
             return response()->json(['message' => 'Order not found.'], 404);
         }

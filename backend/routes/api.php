@@ -49,6 +49,7 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/orders', [OrderController::class, 'index']);
         Route::get('/orders/{order}', [OrderController::class, 'show']);
         Route::get('/orders/{order}/tracking', [OrderController::class, 'tracking']);
+        Route::post('/orders/{order}/payment-help', [OrderController::class, 'paymentHelp']);
 
         Route::middleware('api.role:merchant,admin')->group(function (): void {
             Route::post('/merchant/boxes/analyze-sample', [SurpriseBoxController::class, 'analyzeSample']);

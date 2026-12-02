@@ -17,7 +17,7 @@ final class MidtransClient
     /**
      * @return array{mode: 'auto_paid'|'snap', redirect_url: string|null, snap_token: string|null}
      */
-    public function createTransaction(Order $order, User $buyer): array
+    public function createTransaction(Order $order, User $buyer, ?string $midtransOrderIdOverride = null): array
     {
         $serverKey = trim((string) config('services.midtrans.server_key', ''));
         if ($serverKey === '') {
@@ -34,13 +34,16 @@ final class MidtransClient
             : 'https://app.sandbox.midtrans.com/snap/v1/transactions';
 
         $grossAmount = max(1, (int) round((float) $order->total_paid));
+        $midtransOrderId = $midtransOrderIdOverride !== null && trim($midtransOrderIdOverride) !== ''
+            ? trim($midtransOrderIdOverride)
+            : ($order->midtrans_order_id ?: $order->qr_token);
 
         $response = Http::withBasicAuth($serverKey, '')
             ->acceptJson()
             ->timeout(15)
             ->post($endpoint, [
                 'transaction_details' => [
-                    'order_id' => $order->qr_token,
+                    'order_id' => $midtransOrderId,
                     'gross_amount' => $grossAmount,
                 ],
                 'customer_details' => [
@@ -67,6 +70,35 @@ final class MidtransClient
             'redirect_url' => $response->json('redirect_url'),
             'snap_token' => $response->json('token'),
         ];
+    }
+
+    /**
+     * Fetches current transaction status directly from Midtrans Core API when syncing stalled webhooks.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function fetchTransactionStatus(string $midtransOrderId): ?array
+    {
+        $serverKey = trim((string) config('services.midtrans.server_key', ''));
+        if ($serverKey === '' || trim($midtransOrderId) === '') {
+            return null;
+        }
+
+        $isProduction = (bool) config('services.midtrans.is_production', false);
+        $baseUrl = $isProduction ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com';
+
+        $response = Http::withBasicAuth($serverKey, '')
+            ->acceptJson()
+            ->timeout(10)
+            ->get("{$baseUrl}/v2/".urlencode($midtransOrderId).'/status');
+
+        if (! $response->successful()) {
+            return null;
+        }
+
+        $payload = $response->json();
+
+        return is_array($payload) ? $payload : null;
     }
 
     public function verifySignature(
