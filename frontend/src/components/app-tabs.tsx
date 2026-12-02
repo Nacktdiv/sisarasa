@@ -1,8 +1,29 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-import { useColorScheme } from 'react-native';
+import { type ColorValue, StyleSheet, useColorScheme, View } from 'react-native';
 
-import { Colors } from '@/constants/theme';
+import { Colors, FontFamily } from '@/constants/theme';
+
+function TabIconWithDot({
+  name,
+  focused,
+  color,
+  size,
+}: {
+  name: keyof typeof Ionicons.glyphMap;
+  focused: boolean;
+  color: ColorValue;
+  size: number;
+}) {
+  const iconColor = typeof color === 'string' ? color : undefined;
+
+  return (
+    <View style={styles.iconWrap}>
+      <Ionicons name={name} size={size} color={iconColor} />
+      {focused && <View style={[styles.activeDot, { backgroundColor: color }]} />}
+    </View>
+  );
+}
 
 export default function AppTabs() {
   const scheme = useColorScheme();
@@ -12,29 +33,31 @@ export default function AppTabs() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
+        tabBarActiveTintColor: colors.primaryContainer,
         tabBarInactiveTintColor: colors.textSecondary,
         tabBarStyle: {
           backgroundColor: colors.backgroundElement,
           borderTopColor: colors.border,
-          minHeight: 60,
-          paddingBottom: 6,
+          borderTopWidth: 1,
+          minHeight: 64,
+          paddingBottom: 8,
           paddingTop: 6,
         },
         tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '600',
+          fontFamily: FontFamily.semibold,
+          fontSize: 11,
         },
       }}>
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Jelajah',
-          tabBarIcon: ({ focused, size }) => (
-            <Ionicons
-              name={focused ? 'compass' : 'compass-outline'}
+          title: 'Beranda',
+          tabBarIcon: ({ focused, size, color }) => (
+            <TabIconWithDot
+              name={focused ? 'storefront' : 'storefront-outline'}
+              focused={focused}
+              color={color}
               size={size}
-              color={focused ? colors.primary : colors.textSecondary}
             />
           ),
         }}
@@ -42,12 +65,13 @@ export default function AppTabs() {
       <Tabs.Screen
         name="orders"
         options={{
-          title: 'Tiket QR',
-          tabBarIcon: ({ focused, size }) => (
-            <Ionicons
-              name={focused ? 'qr-code' : 'qr-code-outline'}
+          title: 'Pesanan',
+          tabBarIcon: ({ focused, size, color }) => (
+            <TabIconWithDot
+              name={focused ? 'receipt' : 'receipt-outline'}
+              focused={focused}
+              color={color}
               size={size}
-              color={focused ? colors.primary : colors.textSecondary}
             />
           ),
         }}
@@ -56,11 +80,12 @@ export default function AppTabs() {
         name="impact"
         options={{
           title: 'Dampak',
-          tabBarIcon: ({ focused, size }) => (
-            <Ionicons
+          tabBarIcon: ({ focused, size, color }) => (
+            <TabIconWithDot
               name={focused ? 'leaf' : 'leaf-outline'}
+              focused={focused}
+              color={color}
               size={size}
-              color={focused ? colors.primary : colors.textSecondary}
             />
           ),
         }}
@@ -68,3 +93,16 @@ export default function AppTabs() {
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  iconWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  activeDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    marginTop: 2,
+  },
+});

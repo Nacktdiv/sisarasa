@@ -55,6 +55,23 @@ export const Colors = {
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
+export const FontFamily = Platform.select({
+  web: {
+    regular: "'Plus Jakarta Sans', system-ui, sans-serif",
+    medium: "'Plus Jakarta Sans', system-ui, sans-serif",
+    semibold: "'Plus Jakarta Sans', system-ui, sans-serif",
+    bold: "'Plus Jakarta Sans', system-ui, sans-serif",
+    extrabold: "'Plus Jakarta Sans', system-ui, sans-serif",
+  },
+  default: {
+    regular: 'PlusJakartaSans_400Regular',
+    medium: 'PlusJakartaSans_500Medium',
+    semibold: 'PlusJakartaSans_600SemiBold',
+    bold: 'PlusJakartaSans_700Bold',
+    extrabold: 'PlusJakartaSans_800ExtraBold',
+  },
+});
+
 export const Fonts = Platform.select({
   ios: {
     sans: 'system-ui',

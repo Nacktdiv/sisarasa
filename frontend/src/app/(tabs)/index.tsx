@@ -17,7 +17,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OfflineBanner } from '@/components/offline-banner';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Colors, FontFamily, Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import {
   formatPickupWindow,
@@ -28,7 +28,7 @@ import {
   getHalalBadgeLabel,
 } from '@/lib/format';
 import { extractApiErrorMessage, fetchNearbyBoxes, resolveApiMediaUrl } from '@/services/api';
-import type { EdibilityStatus, HalalStatus, SurpriseBox } from '@/types/sisarasa';
+import type { EdibilityStatus, FulfillmentType, HalalStatus, SurpriseBox } from '@/types/sisarasa';
 
 const DEFAULT_KEDIRI_COORDS = {
   lat: -7.817,
@@ -44,12 +44,6 @@ const HALAL_FILTERS: { id: 'all' | HalalStatus; label: string }[] = [
   { id: 'non_halal', label: 'Non-Halal' },
 ];
 
-const EDIBILITY_FILTERS: { id: 'all' | EdibilityStatus; label: string }[] = [
-  { id: 'all', label: 'Semua Kondisi' },
-  { id: 'edible', label: 'Layak Makan' },
-  { id: 'inedible_compost_feed', label: 'Pakan Ternak / Kompos' },
-];
-
 export default function DiscoverScreen() {
   const scheme = useColorScheme();
   const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
@@ -58,6 +52,7 @@ export default function DiscoverScreen() {
   const [coords, setCoords] = useState(DEFAULT_KEDIRI_COORDS);
   const [locationSource, setLocationSource] = useState<'gps' | 'default'>('default');
   const [locationReady, setLocationReady] = useState(false);
+  const [preferredMode, setPreferredMode] = useState<FulfillmentType>('pickup');
   const [radiusKm, setRadiusKm] = useState<1 | 3 | 5>(3);
   const [halalFilter, setHalalFilter] = useState<'all' | HalalStatus>('all');
   const [edibilityFilter, setEdibilityFilter] = useState<'all' | EdibilityStatus>('all');
@@ -141,7 +136,6 @@ export default function DiscoverScreen() {
     [coords, radiusKm, halalFilter, edibilityFilter, debouncedQuery],
   );
 
-  // Resolve GPS once on mount before triggering the initial nearby query.
   useEffect(() => {
     let active = true;
     void (async () => {
@@ -183,6 +177,60 @@ export default function DiscoverScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      {/* Sticky Top App Bar matching Stitch Beranda */}
+      <View
+        style={[
+          styles.topBar,
+          { backgroundColor: colors.backgroundElement, borderBottomColor: colors.border },
+        ]}>
+        <View style={styles.topLeft}>
+          <Image
+            source={require('../../../assets/images/brand-logo.png')}
+            style={[styles.brandLogo, { borderColor: colors.border }]}
+            contentFit="contain"
+            accessibilityLabel="Logo SisaRasa"
+          />
+          <View style={styles.locationBlock}>
+            <Text style={[styles.eyebrowText, { color: colors.textSecondary }]}>
+              {preferredMode === 'delivery' ? 'ANTAR KE LOKASI' : 'OUTLET TERDEKAT'}
+            </Text>
+            <View style={styles.locationRow}>
+              <Text style={[styles.locationTitle, { color: colors.text }]} numberOfLines={1}>
+                {locationSource === 'gps' ? 'GPS Aktif' : 'Kota Kediri'} · {radiusKm} km
+              </Text>
+              <Ionicons name="chevron-down" size={14} color={colors.textSecondary} />
+            </View>
+          </View>
+        </View>
+
+        <Link href="/login" asChild>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={user ? `Akun ${user.name}` : 'Masuk atau daftar'}
+            style={StyleSheet.flatten([
+              styles.accountPill,
+              {
+                backgroundColor: user ? colors.secondaryMuted : colors.backgroundContainer,
+                borderColor: colors.border,
+              },
+            ])}>
+            <Ionicons
+              name={user ? 'person-circle' : 'person-outline'}
+              size={17}
+              color={user ? colors.onSecondaryMuted : colors.primary}
+            />
+            <Text
+              style={[
+                styles.accountText,
+                { color: user ? colors.onSecondaryMuted : colors.primary },
+              ]}
+              numberOfLines={1}>
+              {user ? user.name.split(' ')[0] : 'Masuk'}
+            </Text>
+          </Pressable>
+        </Link>
+      </View>
+
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
@@ -193,71 +241,142 @@ export default function DiscoverScreen() {
             tintColor={colors.primaryContainer}
           />
         }>
-        <View style={styles.header}>
-          <View style={styles.headerLeft}>
-            <View style={styles.brandRow}>
-              <Image
-                source={require('../../../assets/images/brand-logo.png')}
-                style={styles.brandLogo}
-                contentFit="contain"
-                accessibilityLabel="Logo SisaRasa"
-              />
-              <Text style={[styles.brand, { color: colors.primary }]}>SisaRasa</Text>
-            </View>
-            <View style={styles.locationRow}>
-              <Ionicons name="location-outline" size={14} color={colors.textSecondary} />
-              <Text style={[styles.location, { color: colors.textSecondary }]} numberOfLines={1}>
-                {locationSource === 'gps' ? 'GPS Aktif' : 'Kota Kediri (Default)'} · Radius {radiusKm} km
-              </Text>
-            </View>
-          </View>
-
-          <Link href="/login" asChild>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={user ? `Akun ${user.name}` : 'Masuk atau daftar'}
-              style={StyleSheet.flatten([
-                styles.accountPill,
-                {
-                  backgroundColor: user ? colors.secondaryMuted : colors.backgroundContainer,
-                  borderColor: colors.border,
-                },
-              ])}>
-              <Ionicons
-                name={user ? 'person-circle' : 'person-outline'}
-                size={18}
-                color={user ? colors.onSecondaryMuted : colors.primary}
-              />
-              <Text
-                style={[
-                  styles.accountText,
-                  { color: user ? colors.onSecondaryMuted : colors.primary },
-                ]}
-                numberOfLines={1}>
-                {user ? user.name.split(' ')[0] : 'Masuk'}
-              </Text>
-            </Pressable>
-          </Link>
-        </View>
-
         <OfflineBanner onRetry={() => void loadBoxes()} />
 
-        <View style={[styles.heroCard, { backgroundColor: colors.primaryContainer }]}>
-          <View style={styles.heroTextGroup}>
-            <Text style={[styles.heroTag, { color: colors.onPrimary }]}>
-              Self-Pickup QR · Hemat 50% hingga 70%
-            </Text>
-            <Text style={[styles.heroTitle, { color: colors.onPrimary }]}>
-              Selamatkan roti dan pangan segar sebelum toko tutup
-            </Text>
-          </View>
+        {/* Segmented Fulfillment Switch (Ambil Sendiri / Pesan Antar) matching Stitch */}
+        <View style={[styles.fulfillmentWrap, { backgroundColor: colors.backgroundContainer }]}>
+          {(
+            [
+              { id: 'pickup', label: 'Ambil Sendiri', icon: 'bag-handle-outline' },
+              { id: 'delivery', label: 'Pesan Antar', icon: 'bicycle-outline' },
+            ] as const
+          ).map((item) => {
+            const active = preferredMode === item.id;
+            return (
+              <Pressable
+                key={item.id}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                onPress={() => setPreferredMode(item.id)}
+                style={[
+                  styles.fulfillmentBtn,
+                  active && { backgroundColor: colors.primaryContainer },
+                ]}>
+                <Ionicons
+                  name={item.icon}
+                  size={16}
+                  color={active ? colors.onPrimary : colors.textSecondary}
+                />
+                <Text
+                  style={[
+                    styles.fulfillmentLabel,
+                    { color: active ? colors.onPrimary : colors.textSecondary },
+                  ]}>
+                  {item.label}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
 
+        {/* Flash Surplus Promo Hero Card matching Stitch */}
+        <View style={styles.heroCard}>
+          <View style={styles.heroLeft}>
+            <View style={[styles.heroBadge, { backgroundColor: colors.primaryContainer }]}>
+              <Text style={[styles.heroBadgeText, { color: colors.onPrimary }]}>FLASH SURPLUS</Text>
+            </View>
+            <Text style={styles.heroTitle}>Diskon s/d 70%</Text>
+            <Text style={styles.heroSubtitle}>
+              Ambil atau pesan antar roti &amp; pangan segar sebelum toko tutup
+            </Text>
+          </View>
+          <Image
+            source={require('../../../assets/images/brand-logo.png')}
+            style={styles.heroEmblem}
+            contentFit="contain"
+          />
+        </View>
+
+        {/* 4 Category Shortcut Tiles matching Stitch */}
+        <View style={styles.categoryGrid}>
+          {(
+            [
+              {
+                key: 'all',
+                label: 'Semua',
+                icon: 'apps-outline',
+                active: edibilityFilter === 'all' && halalFilter === 'all',
+                onPress: () => {
+                  setEdibilityFilter('all');
+                  setHalalFilter('all');
+                },
+              },
+              {
+                key: 'edible',
+                label: 'Layak Makan',
+                icon: 'restaurant-outline',
+                active: edibilityFilter === 'edible',
+                onPress: () => setEdibilityFilter((p) => (p === 'edible' ? 'all' : 'edible')),
+              },
+              {
+                key: 'compost',
+                label: 'Kompos/Pakan',
+                icon: 'leaf-outline',
+                active: edibilityFilter === 'inedible_compost_feed',
+                onPress: () =>
+                  setEdibilityFilter((p) =>
+                    p === 'inedible_compost_feed' ? 'all' : 'inedible_compost_feed',
+                  ),
+              },
+              {
+                key: 'halal',
+                label: 'Verified Halal',
+                icon: 'shield-checkmark-outline',
+                active: halalFilter === 'verified_mui',
+                onPress: () =>
+                  setHalalFilter((p) => (p === 'verified_mui' ? 'all' : 'verified_mui')),
+              },
+            ] as const
+          ).map((cat) => (
+            <Pressable
+              key={cat.key}
+              accessibilityRole="button"
+              onPress={cat.onPress}
+              style={[
+                styles.categoryTile,
+                {
+                  backgroundColor: colors.backgroundElement,
+                  borderColor: cat.active ? colors.primaryContainer : colors.border,
+                },
+              ]}>
+              <View
+                style={[
+                  styles.categoryIconCircle,
+                  {
+                    backgroundColor: cat.active
+                      ? colors.primaryContainer
+                      : colors.backgroundContainer,
+                  },
+                ]}>
+                <Ionicons
+                  name={cat.icon}
+                  size={20}
+                  color={cat.active ? colors.onPrimary : colors.primaryContainer}
+                />
+              </View>
+              <Text style={[styles.categoryLabel, { color: colors.text }]} numberOfLines={1}>
+                {cat.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+
+        {/* Search Input */}
         <View
           style={[
             styles.searchBox,
             {
-              backgroundColor: colors.backgroundContainer,
+              backgroundColor: colors.backgroundElement,
               borderColor: colors.border,
             },
           ]}>
@@ -265,7 +384,7 @@ export default function DiscoverScreen() {
           <TextInput
             value={searchInput}
             onChangeText={setSearchInput}
-            placeholder="Cari roti, croissant, atau nama outlet..."
+            placeholder="Cari roti, croissant, kompos, atau nama outlet..."
             placeholderTextColor={colors.muted}
             returnKeyType="search"
             accessibilityLabel="Cari Surprise Box atau outlet"
@@ -282,96 +401,77 @@ export default function DiscoverScreen() {
           )}
         </View>
 
-        <View style={styles.filterGroup}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow}>
-            {RADIUS_OPTIONS.map((option) => {
-              const active = radiusKm === option;
-              return (
-                <Pressable
-                  key={option}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                  onPress={() => setRadiusKm(option)}
+        {/* Radius & Halal Quick Pills */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filterRow}>
+          {RADIUS_OPTIONS.map((option) => {
+            const active = radiusKm === option;
+            return (
+              <Pressable
+                key={option}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                onPress={() => setRadiusKm(option)}
+                style={[
+                  styles.filterChip,
+                  {
+                    backgroundColor: active ? colors.primaryContainer : colors.backgroundElement,
+                    borderColor: active ? colors.primaryContainer : colors.border,
+                  },
+                ]}>
+                <Text
                   style={[
-                    styles.filterChip,
-                    {
-                      backgroundColor: active ? colors.primaryContainer : colors.backgroundElement,
-                      borderColor: active ? colors.primaryContainer : colors.border,
-                    },
+                    styles.filterLabel,
+                    { color: active ? colors.onPrimary : colors.textSecondary },
                   ]}>
-                  <Text
-                    style={[
-                      styles.filterLabel,
-                      { color: active ? colors.onPrimary : colors.textSecondary },
-                    ]}>
-                    Radius {option} km
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow}>
-            {HALAL_FILTERS.map((filter) => {
-              const active = halalFilter === filter.id;
-              return (
-                <Pressable
-                  key={filter.id}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                  onPress={() => setHalalFilter(filter.id)}
+                  Radius {option} km
+                </Text>
+              </Pressable>
+            );
+          })}
+          {HALAL_FILTERS.filter((f) => f.id !== 'all').map((filter) => {
+            const active = halalFilter === filter.id;
+            return (
+              <Pressable
+                key={filter.id}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                onPress={() => setHalalFilter(active ? 'all' : filter.id)}
+                style={[
+                  styles.filterChip,
+                  {
+                    backgroundColor: active ? colors.secondaryContainer : colors.backgroundElement,
+                    borderColor: active ? colors.secondaryContainer : colors.border,
+                  },
+                ]}>
+                <Text
                   style={[
-                    styles.filterChip,
-                    {
-                      backgroundColor: active ? colors.secondaryContainer : colors.backgroundElement,
-                      borderColor: active ? colors.secondaryContainer : colors.border,
-                    },
+                    styles.filterLabel,
+                    { color: active ? colors.onPrimary : colors.textSecondary },
                   ]}>
-                  <Text
-                    style={[
-                      styles.filterLabel,
-                      { color: active ? colors.onPrimary : colors.textSecondary },
-                    ]}>
-                    {filter.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow}>
-            {EDIBILITY_FILTERS.map((filter) => {
-              const active = edibilityFilter === filter.id;
-              return (
-                <Pressable
-                  key={filter.id}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                  onPress={() => setEdibilityFilter(filter.id)}
-                  style={[
-                    styles.filterChip,
-                    {
-                      backgroundColor: active ? colors.accent : colors.backgroundElement,
-                      borderColor: active ? colors.accent : colors.border,
-                    },
-                  ]}>
-                  <Text
-                    style={[
-                      styles.filterLabel,
-                      { color: active ? colors.onPrimary : colors.textSecondary },
-                    ]}>
-                    {filter.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-        </View>
+                  {filter.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
 
         <View style={styles.sectionHeader}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>
-            Surprise Box Terdekat ({boxes.length})
-          </Text>
+          <View>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              Outlet Penyelamat Terdekat ({boxes.length})
+            </Text>
+            <Text style={[styles.sectionSub, { color: colors.textSecondary }]}>
+              Surplus segar dan terverifikasi AI siap diselamatkan
+            </Text>
+          </View>
+          {hasActiveFilter && (
+            <Pressable accessibilityRole="button" onPress={resetFilters}>
+              <Text style={[styles.resetLink, { color: colors.primaryContainer }]}>Reset</Text>
+            </Pressable>
+          )}
         </View>
 
         {loading ? (
@@ -411,11 +511,9 @@ export default function DiscoverScreen() {
               styles.stateCard,
               { backgroundColor: colors.backgroundElement, borderColor: colors.border },
             ]}>
-            <Ionicons name="basket-outline" size={26} color={colors.muted} />
+            <Ionicons name="basket-outline" size={28} color={colors.muted} />
             <Text style={[styles.stateTitle, { color: colors.text }]}>
-              {hasActiveFilter
-                ? 'Tidak ada Surprise Box yang cocok dengan filter'
-                : `Belum ada Surprise Box di radius ${radiusKm} km`}
+              Belum ada Surprise Box di sekitar sini
             </Text>
             <Text style={[styles.stateDescription, { color: colors.textSecondary }]}>
               Coba perluas radius ke 5 km atau atur ulang filter pencarian.
@@ -452,6 +550,7 @@ export default function DiscoverScreen() {
                     id: String(merchant.id),
                     lat: String(coords.lat),
                     lng: String(coords.lng),
+                    mode: preferredMode,
                   },
                 }}
                 asChild>
@@ -465,84 +564,102 @@ export default function DiscoverScreen() {
                       borderColor: colors.border,
                     },
                   ])}>
-                  <View style={styles.cardTop}>
-                    <View style={styles.badgeCluster}>
-                      <View
-                        style={[
-                          styles.halalBadge,
-                          { backgroundColor: halalColors.backgroundColor },
-                        ]}>
-                        <Text style={[styles.badgeText, { color: halalColors.textColor }]}>
-                          {getHalalBadgeLabel(merchant.halal_status)}
-                        </Text>
-                      </View>
-                      <View
-                        style={[
-                          styles.halalBadge,
-                          { backgroundColor: edibilityMeta.backgroundColor },
-                        ]}>
-                        <Text style={[styles.badgeText, { color: edibilityMeta.textColor }]}>
-                          {edibilityMeta.shortLabel}
-                        </Text>
-                      </View>
-                    </View>
-
-                    <Text style={[styles.metaText, { color: colors.muted }]}>
-                      {merchant.distance_km !== undefined
-                        ? `${merchant.distance_km.toFixed(1)} km · `
-                        : ''}
-                      Tersisa {box.stock_available}
-                    </Text>
-                  </View>
-
-                  <View style={styles.cardBodyRow}>
-                    {sampleUri && (
-                      <Image
-                        source={{ uri: sampleUri }}
-                        style={[styles.sampleThumb, { borderColor: colors.border }]}
-                        contentFit="cover"
-                        accessibilityLabel={`Sampel ${box.title}`}
-                      />
-                    )}
-                    <View style={styles.cardTextCol}>
-                      <Text style={[styles.storeName, { color: colors.secondary }]}>
-                        {merchant.store_name}
-                      </Text>
-                      <Text style={[styles.boxTitle, { color: colors.text }]}>{box.title}</Text>
-                      {edibilityMeta.isInedible && (
-                        <Text style={[styles.compostHint, { color: colors.accent }]}>
-                          Khusus pakan ternak / kompos (bukan konsumsi manusia)
-                        </Text>
-                      )}
-                    </View>
-                  </View>
-
-                  <View style={styles.pickupBadgeRow}>
+                  <View style={styles.cardMainRow}>
                     <View
                       style={[
-                        styles.pickupPill,
-                        { backgroundColor: colors.backgroundContainer },
+                        styles.thumbWrap,
+                        { backgroundColor: colors.backgroundContainer, borderColor: colors.border },
                       ]}>
-                      <Ionicons name="time-outline" size={13} color={colors.textSecondary} />
-                      <Text style={[styles.pickupText, { color: colors.textSecondary }]}>
-                        Ambil {formatPickupWindow(merchant.pickup_start_time, merchant.pickup_end_time)}
+                      {sampleUri ? (
+                        <Image
+                          source={{ uri: sampleUri }}
+                          style={styles.thumbImage}
+                          contentFit="cover"
+                          accessibilityLabel={`Sampel ${box.title}`}
+                        />
+                      ) : (
+                        <Image
+                          source={require('../../../assets/images/brand-logo.png')}
+                          style={styles.thumbPlaceholderLogo}
+                          contentFit="contain"
+                        />
+                      )}
+                      <View style={[styles.discountTag, { backgroundColor: colors.accentMuted }]}>
+                        <Text style={[styles.discountTagText, { color: colors.accent }]}>
+                          -{discountPercent}%
+                        </Text>
+                      </View>
+                    </View>
+
+                    <View style={styles.cardInfoCol}>
+                      <View style={styles.titleStarRow}>
+                        <Text style={[styles.storeTitle, { color: colors.text }]} numberOfLines={1}>
+                          {merchant.store_name}
+                        </Text>
+                        <View style={styles.starWrap}>
+                          <Ionicons name="star" size={13} color="#E28724" />
+                          <Text style={[styles.starText, { color: colors.text }]}>
+                            {merchant.reputation_score.toFixed(1)}
+                          </Text>
+                        </View>
+                      </View>
+
+                      <Text style={[styles.boxTitle, { color: colors.textSecondary }]} numberOfLines={1}>
+                        {box.title}
+                        {merchant.distance_km !== undefined
+                          ? ` · ${merchant.distance_km.toFixed(1)} km`
+                          : ''}
+                      </Text>
+
+                      <View style={styles.inlinePillsRow}>
+                        <View
+                          style={[
+                            styles.miniPill,
+                            { backgroundColor: colors.secondaryMuted },
+                          ]}>
+                          <Text style={[styles.miniPillText, { color: colors.onSecondaryMuted }]}>
+                            Sisa {box.stock_available} Box
+                          </Text>
+                        </View>
+                        <View
+                          style={[
+                            styles.miniPill,
+                            { backgroundColor: edibilityMeta.backgroundColor },
+                          ]}>
+                          <Text style={[styles.miniPillText, { color: edibilityMeta.textColor }]}>
+                            {edibilityMeta.shortLabel}
+                          </Text>
+                        </View>
+                        <View
+                          style={[
+                            styles.miniPill,
+                            { backgroundColor: halalColors.backgroundColor },
+                          ]}>
+                          <Text style={[styles.miniPillText, { color: halalColors.textColor }]}>
+                            {getHalalBadgeLabel(merchant.halal_status)}
+                          </Text>
+                        </View>
+                      </View>
+
+                      <Text style={[styles.windowHint, { color: colors.muted }]}>
+                        {formatPickupWindow(merchant.pickup_start_time, merchant.pickup_end_time)}
                       </Text>
                     </View>
                   </View>
 
-                  <View style={styles.priceRow}>
+                  <View style={[styles.cardFooter, { borderTopColor: colors.border }]}>
                     <View style={styles.priceGroup}>
-                      <Text style={[styles.discountPrice, { color: colors.primary }]}>
+                      <Text style={[styles.mulaiLabel, { color: colors.textSecondary }]}>Mulai</Text>
+                      <Text style={[styles.discountPrice, { color: colors.primaryContainer }]}>
                         {formatRupiah(box.discount_price)}
                       </Text>
                       <Text style={[styles.originalPrice, { color: colors.muted }]}>
                         {formatRupiah(box.original_price)}
                       </Text>
                     </View>
-                    <View style={[styles.discountPill, { backgroundColor: colors.accentMuted }]}>
-                      <Text style={[styles.discountLabel, { color: colors.accent }]}>
-                        -{discountPercent}%
-                      </Text>
+
+                    <View style={[styles.pilihBtn, { backgroundColor: colors.primaryContainer }]}>
+                      <Text style={[styles.pilihBtnText, { color: colors.onPrimary }]}>Pilih</Text>
                     </View>
                   </View>
                 </Pressable>
@@ -556,126 +673,199 @@ export default function DiscoverScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  content: {
-    padding: Spacing.three,
-    gap: Spacing.three,
-  },
-  header: {
+  container: { flex: 1 },
+  topBar: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: Spacing.three,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
     gap: Spacing.two,
   },
-  headerLeft: {
+  topLeft: {
     flex: 1,
-    minWidth: 0,
-  },
-  brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
+    minWidth: 0,
   },
   brandLogo: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    borderWidth: 1,
   },
-  brand: {
-    fontSize: 24,
-    fontWeight: '800',
-    letterSpacing: -0.5,
+  locationBlock: { flex: 1, minWidth: 0 },
+  eyebrowText: {
+    fontFamily: FontFamily.semibold,
+    fontSize: 10,
+    letterSpacing: 0.6,
   },
   locationRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    marginTop: 2,
+    marginTop: 1,
   },
-  location: {
-    fontSize: 13,
-    fontWeight: '500',
+  locationTitle: {
+    fontFamily: FontFamily.bold,
+    fontSize: 14,
   },
   accountPill: {
-    minHeight: 44,
-    paddingHorizontal: 14,
+    minHeight: 40,
+    paddingHorizontal: 12,
     borderRadius: Radius.pill,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    maxWidth: 130,
+    maxWidth: 125,
   },
   accountText: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontFamily: FontFamily.bold,
+    fontSize: 12,
+  },
+  content: {
+    padding: Spacing.three,
+    gap: 12,
+    paddingBottom: Spacing.five,
+  },
+  fulfillmentWrap: {
+    flexDirection: 'row',
+    padding: 4,
+    borderRadius: Radius.md,
+  },
+  fulfillmentBtn: {
+    flex: 1,
+    minHeight: 40,
+    borderRadius: Radius.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  fulfillmentLabel: {
+    fontFamily: FontFamily.bold,
+    fontSize: 12,
   },
   heroCard: {
     borderRadius: Radius.lg,
     padding: Spacing.three,
-  },
-  heroTextGroup: {
-    gap: 4,
-  },
-  heroTag: {
-    fontSize: 12,
-    fontWeight: '700',
-    opacity: 0.92,
-  },
-  heroTitle: {
-    fontSize: 17,
-    fontWeight: '700',
-    lineHeight: 23,
-  },
-  searchBox: {
-    minHeight: 46,
-    borderRadius: Radius.pill,
-    borderWidth: 1,
-    paddingHorizontal: 14,
+    backgroundColor: '#2B1D16',
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.two,
+  },
+  heroLeft: { flex: 1, gap: 4 },
+  heroBadge: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 6,
+    marginBottom: 2,
+  },
+  heroBadgeText: {
+    fontFamily: FontFamily.bold,
+    fontSize: 10,
+    letterSpacing: 0.6,
+  },
+  heroTitle: {
+    fontFamily: FontFamily.extrabold,
+    fontSize: 19,
+    color: '#FFFFFF',
+  },
+  heroSubtitle: {
+    fontFamily: FontFamily.regular,
+    fontSize: 12,
+    lineHeight: 17,
+    color: '#F5E5DD',
+  },
+  heroEmblem: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+  },
+  categoryGrid: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  categoryTile: {
+    flex: 1,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 4,
+    alignItems: 'center',
+    gap: 6,
+  },
+  categoryIconCircle: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  categoryLabel: {
+    fontFamily: FontFamily.semibold,
+    fontSize: 11,
+    textAlign: 'center',
+  },
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: Radius.md,
+    paddingHorizontal: 12,
+    minHeight: 46,
     gap: 8,
   },
   searchInput: {
     flex: 1,
-    fontSize: 14,
+    fontFamily: FontFamily.regular,
+    fontSize: 13,
     paddingVertical: 10,
   },
   clearBtn: {
-    minWidth: 44,
-    minHeight: 44,
+    minWidth: 36,
+    minHeight: 36,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: -10,
-  },
-  filterGroup: {
-    gap: Spacing.two,
   },
   filterRow: {
     flexDirection: 'row',
-    gap: Spacing.two,
+    gap: 8,
   },
   filterChip: {
-    minHeight: 44,
-    paddingHorizontal: 16,
+    minHeight: 38,
+    paddingHorizontal: 14,
     borderRadius: Radius.pill,
     borderWidth: 1,
     justifyContent: 'center',
   },
   filterLabel: {
-    fontSize: 13,
-    fontWeight: '600',
+    fontFamily: FontFamily.semibold,
+    fontSize: 12,
   },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-end',
+    marginTop: 2,
   },
   sectionTitle: {
-    fontSize: 17,
-    fontWeight: '700',
+    fontFamily: FontFamily.bold,
+    fontSize: 16,
+  },
+  sectionSub: {
+    fontFamily: FontFamily.regular,
+    fontSize: 12,
+    marginTop: 1,
+  },
+  resetLink: {
+    fontFamily: FontFamily.bold,
+    fontSize: 12,
   },
   stateCard: {
     padding: Spacing.four,
@@ -685,11 +875,12 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   stateTitle: {
+    fontFamily: FontFamily.bold,
     fontSize: 15,
-    fontWeight: '700',
     textAlign: 'center',
   },
   stateDescription: {
+    fontFamily: FontFamily.regular,
     fontSize: 13,
     lineHeight: 19,
     textAlign: 'center',
@@ -702,8 +893,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   retryButtonText: {
+    fontFamily: FontFamily.bold,
     fontSize: 14,
-    fontWeight: '700',
   },
   secondaryButton: {
     marginTop: 6,
@@ -714,110 +905,131 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   secondaryButtonText: {
+    fontFamily: FontFamily.bold,
     fontSize: 13,
-    fontWeight: '700',
   },
   card: {
-    padding: Spacing.three,
+    padding: 12,
     borderRadius: Radius.lg,
     borderWidth: 1,
-    gap: 6,
+    gap: 10,
   },
-  cardTop: {
+  cardMainRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 2,
-  },
-  badgeCluster: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-    flex: 1,
-  },
-  cardBodyRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: 12,
   },
-  sampleThumb: {
-    width: 68,
-    height: 68,
+  thumbWrap: {
+    width: 84,
+    height: 84,
     borderRadius: Radius.md,
     borderWidth: 1,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
   },
-  cardTextCol: {
+  thumbImage: {
+    width: '100%',
+    height: '100%',
+  },
+  thumbPlaceholderLogo: {
+    width: 52,
+    height: 52,
+  },
+  discountTag: {
+    position: 'absolute',
+    top: 4,
+    left: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  discountTagText: {
+    fontFamily: FontFamily.extrabold,
+    fontSize: 10,
+  },
+  cardInfoCol: {
     flex: 1,
-    gap: 2,
+    minWidth: 0,
+    justifyContent: 'space-between',
+    gap: 4,
   },
-  compostHint: {
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  halalBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: Radius.pill,
-  },
-  badgeText: {
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  metaText: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  storeName: {
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  boxTitle: {
-    fontSize: 17,
-    fontWeight: '700',
-  },
-  pickupBadgeRow: {
-    flexDirection: 'row',
-    marginTop: 2,
-  },
-  pickupPill: {
+  titleStarRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: Radius.sm,
+    justifyContent: 'space-between',
+    gap: 6,
   },
-  pickupText: {
+  storeTitle: {
+    flex: 1,
+    fontFamily: FontFamily.bold,
+    fontSize: 15,
+  },
+  starWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+  },
+  starText: {
+    fontFamily: FontFamily.bold,
     fontSize: 12,
-    fontWeight: '600',
   },
-  priceRow: {
+  boxTitle: {
+    fontFamily: FontFamily.medium,
+    fontSize: 12,
+  },
+  inlinePillsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 5,
+  },
+  miniPill: {
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  miniPillText: {
+    fontFamily: FontFamily.bold,
+    fontSize: 10,
+  },
+  windowHint: {
+    fontFamily: FontFamily.medium,
+    fontSize: 11,
+  },
+  cardFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 6,
+    borderTopWidth: 1,
+    paddingTop: 10,
   },
   priceGroup: {
     flexDirection: 'row',
     alignItems: 'baseline',
-    gap: 8,
+    gap: 6,
+  },
+  mulaiLabel: {
+    fontFamily: FontFamily.regular,
+    fontSize: 11,
   },
   discountPrice: {
-    fontSize: 18,
-    fontWeight: '800',
+    fontFamily: FontFamily.extrabold,
+    fontSize: 15,
   },
   originalPrice: {
-    fontSize: 13,
+    fontFamily: FontFamily.regular,
+    fontSize: 11,
     textDecorationLine: 'line-through',
   },
-  discountPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+  pilihBtn: {
+    minHeight: 34,
+    paddingHorizontal: 18,
     borderRadius: Radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  discountLabel: {
+  pilihBtnText: {
+    fontFamily: FontFamily.bold,
     fontSize: 12,
-    fontWeight: '800',
   },
 });

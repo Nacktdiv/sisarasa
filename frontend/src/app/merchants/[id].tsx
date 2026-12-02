@@ -34,7 +34,12 @@ import {
 import type { Merchant, SurpriseBox } from '@/types/sisarasa';
 
 export default function MerchantDetailScreen() {
-  const { id, lat, lng } = useLocalSearchParams<{ id: string; lat?: string; lng?: string }>();
+  const { id, lat, lng, mode } = useLocalSearchParams<{
+    id: string;
+    lat?: string;
+    lng?: string;
+    mode?: string;
+  }>();
   const scheme = useColorScheme();
   const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
   const { user } = useAuth();
@@ -347,56 +352,113 @@ export default function MerchantDetailScreen() {
                       opacity: soldOut ? 0.72 : 1,
                     },
                   ]}>
-                  {sampleUri && (
-                    <Image
-                      source={{ uri: sampleUri }}
-                      style={[styles.sampleBanner, { borderColor: colors.border }]}
-                      contentFit="cover"
-                      accessibilityLabel={`Foto sampel ${box.title}`}
-                    />
-                  )}
+                  <View style={styles.asymmetricRow}>
+                    <View style={styles.leftBoxInfo}>
+                      <View style={styles.boxBadgeRow}>
+                        <Text
+                          style={[
+                            styles.stockInlineText,
+                            { color: soldOut ? colors.danger : colors.secondary },
+                          ]}>
+                          {soldOut ? 'Habis Terjual' : `Tersisa ${box.stock_available}`}
+                        </Text>
+                        <View
+                          style={[
+                            styles.stockPill,
+                            { backgroundColor: edibilityMeta.backgroundColor },
+                          ]}>
+                          <Text style={[styles.stockPillText, { color: edibilityMeta.textColor }]}>
+                            {edibilityMeta.shortLabel}
+                          </Text>
+                        </View>
+                      </View>
 
-                  <View style={styles.boxTop}>
-                    <View style={styles.boxBadgeRow}>
+                      <Text style={[styles.boxTitle, { color: colors.text }]}>{box.title}</Text>
+                      {box.description && (
+                        <Text
+                          style={[styles.boxDesc, { color: colors.textSecondary }]}
+                          numberOfLines={2}>
+                          {box.description}
+                        </Text>
+                      )}
+
+                      <View style={styles.priceStackRow}>
+                        <Text style={[styles.discountPrice, { color: colors.primaryContainer }]}>
+                          {formatRupiah(box.discount_price)}
+                        </Text>
+                        <Text style={[styles.originalPrice, { color: colors.muted }]}>
+                          {formatRupiah(box.original_price)}
+                        </Text>
+                        <View style={[styles.discountPill, { backgroundColor: colors.accentMuted }]}>
+                          <Text style={[styles.discountText, { color: colors.accent }]}>
+                            -{discountPercent}%
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+
+                    <View style={styles.rightBoxMedia}>
                       <View
                         style={[
-                          styles.stockPill,
+                          styles.menuThumbWrap,
                           {
-                            backgroundColor: soldOut ? colors.dangerMuted : colors.primaryMuted,
+                            backgroundColor: colors.backgroundContainer,
+                            borderColor: colors.border,
+                          },
+                        ]}>
+                        {sampleUri ? (
+                          <Image
+                            source={{ uri: sampleUri }}
+                            style={styles.menuThumbImg}
+                            contentFit="cover"
+                            accessibilityLabel={`Foto sampel ${box.title}`}
+                          />
+                        ) : (
+                          <Image
+                            source={require('../../../assets/images/brand-logo.png')}
+                            style={styles.menuThumbFallback}
+                            contentFit="contain"
+                          />
+                        )}
+                      </View>
+
+                      <Pressable
+                        accessibilityRole="button"
+                        disabled={soldOut}
+                        onPress={() => {
+                          if (!user) {
+                            router.push('/login');
+                            return;
+                          }
+                          router.push({
+                            pathname: '/checkout',
+                            params: {
+                              boxId: String(box.id),
+                              merchantId: String(merchant.id),
+                              mode: mode === 'delivery' ? 'delivery' : 'pickup',
+                            },
+                          });
+                        }}
+                        style={[
+                          styles.orderBtn,
+                          {
+                            backgroundColor: soldOut
+                              ? colors.backgroundContainer
+                              : colors.backgroundElement,
+                            borderColor: soldOut ? colors.border : colors.primaryContainer,
                           },
                         ]}>
                         <Text
                           style={[
-                            styles.stockPillText,
-                            { color: soldOut ? colors.danger : colors.onPrimaryMuted },
+                            styles.orderBtnText,
+                            { color: soldOut ? colors.muted : colors.primaryContainer },
                           ]}>
-                          {soldOut ? 'Habis Terjual' : `Tersisa ${box.stock_available}`}
+                          {soldOut ? 'Habis' : '+ Tambah'}
                         </Text>
-                      </View>
-                      <View
-                        style={[
-                          styles.stockPill,
-                          { backgroundColor: edibilityMeta.backgroundColor },
-                        ]}>
-                        <Text style={[styles.stockPillText, { color: edibilityMeta.textColor }]}>
-                          {edibilityMeta.label}
-                        </Text>
-                      </View>
-                    </View>
-
-                    <View style={[styles.discountPill, { backgroundColor: colors.accentMuted }]}>
-                      <Text style={[styles.discountText, { color: colors.accent }]}>
-                        Hemat {discountPercent}%
-                      </Text>
+                      </Pressable>
                     </View>
                   </View>
 
-                  <Text style={[styles.boxTitle, { color: colors.text }]}>{box.title}</Text>
-                  {box.description && (
-                    <Text style={[styles.boxDesc, { color: colors.textSecondary }]}>
-                      {box.description}
-                    </Text>
-                  )}
                   {edibilityMeta.isInedible && (
                     <View style={[styles.compostNotice, { backgroundColor: colors.accentMuted }]}>
                       <Ionicons name="leaf-outline" size={14} color={colors.accent} />
@@ -405,51 +467,6 @@ export default function MerchantDetailScreen() {
                       </Text>
                     </View>
                   )}
-
-                  <View style={styles.boxFooter}>
-                    <View>
-                      <Text style={[styles.discountPrice, { color: colors.primary }]}>
-                        {formatRupiah(box.discount_price)}
-                      </Text>
-                      <Text style={[styles.originalPrice, { color: colors.muted }]}>
-                        {formatRupiah(box.original_price)}
-                      </Text>
-                    </View>
-
-                    <Pressable
-                      accessibilityRole="button"
-                      disabled={soldOut}
-                      onPress={() => {
-                        if (!user) {
-                          router.push('/login');
-                          return;
-                        }
-                        router.push({
-                          pathname: '/checkout',
-                          params: {
-                            boxId: String(box.id),
-                            merchantId: String(merchant.id),
-                          },
-                        });
-                      }}
-                      style={[
-                        styles.orderBtn,
-                        {
-                          backgroundColor: soldOut
-                            ? colors.backgroundContainer
-                            : colors.primaryContainer,
-                          borderColor: soldOut ? colors.border : colors.primaryContainer,
-                        },
-                      ]}>
-                      <Text
-                        style={[
-                          styles.orderBtnText,
-                          { color: soldOut ? colors.muted : colors.onPrimary },
-                        ]}>
-                        {soldOut ? 'Habis' : 'Pesan Box'}
-                      </Text>
-                    </Pressable>
-                  </View>
                 </View>
               );
             })
@@ -626,8 +643,50 @@ const styles = StyleSheet.create({
   boxBadgeRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    alignItems: 'center',
     gap: 6,
+  },
+  asymmetricRow: {
+    flexDirection: 'row',
+    gap: 12,
+    alignItems: 'flex-start',
+  },
+  leftBoxInfo: {
     flex: 1,
+    gap: 5,
+  },
+  stockInlineText: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  priceStackRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 4,
+  },
+  rightBoxMedia: {
+    width: 96,
+    alignItems: 'center',
+    gap: 8,
+  },
+  menuThumbWrap: {
+    width: 88,
+    height: 88,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  menuThumbImg: {
+    width: '100%',
+    height: '100%',
+  },
+  menuThumbFallback: {
+    width: 52,
+    height: 52,
   },
   sampleBanner: {
     width: '100%',

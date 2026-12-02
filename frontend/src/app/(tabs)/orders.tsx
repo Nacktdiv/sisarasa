@@ -303,32 +303,87 @@ export default function OrdersScreen() {
                 )}
 
                 {showQr && (
-                  <>
-                    <View style={[styles.qrWrapper, { borderColor: colors.border }]}>
+                  <View
+                    style={{
+                      borderTopWidth: 1,
+                      borderTopColor: colors.border,
+                      borderStyle: 'dashed',
+                      paddingTop: 14,
+                      gap: 12,
+                    }}>
+                    <View
+                      style={[
+                        styles.qrWrapper,
+                        {
+                          borderColor: colors.border,
+                          backgroundColor: '#FFFFFF',
+                          padding: 16,
+                          borderRadius: 18,
+                        },
+                      ]}>
                       <QRCode value={order.qr_token} size={172} />
+                      <Text
+                        style={{
+                          marginTop: 8,
+                          fontSize: 11,
+                          fontWeight: '600',
+                          color: colors.muted,
+                        }}>
+                        Tunjukkan QR atau Kode PIN ke kasir outlet
+                      </Text>
                     </View>
 
-                    <View style={styles.tokenRow}>
-                      <Text style={[styles.tokenText, { color: colors.text }]}>
-                        {order.qr_token}
-                      </Text>
+                    <View
+                      style={[
+                        styles.tokenRow,
+                        {
+                          backgroundColor: '#FFF1EA',
+                          borderWidth: 1,
+                          borderColor: '#EADAD2',
+                          borderRadius: 14,
+                          paddingHorizontal: 14,
+                          paddingVertical: 10,
+                        },
+                      ]}>
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Text
+                          style={{
+                            fontSize: 10,
+                            fontWeight: '700',
+                            letterSpacing: 0.6,
+                            color: colors.muted,
+                            textTransform: 'uppercase',
+                          }}>
+                          KODE PIN PENGAMBILAN
+                        </Text>
+                        <Text
+                          style={[
+                            styles.tokenText,
+                            { color: colors.text, fontSize: 16, fontWeight: '800', letterSpacing: 0.4 },
+                          ]}>
+                          {order.qr_token}
+                        </Text>
+                      </View>
                       <Pressable
                         accessibilityRole="button"
                         onPress={() => void handleCopyOrShareToken(order.qr_token)}
                         style={[
                           styles.copyBtn,
                           {
-                            backgroundColor: colors.backgroundContainer,
+                            backgroundColor: colors.backgroundElement,
                             borderColor: colors.border,
+                            paddingHorizontal: 12,
+                            paddingVertical: 8,
+                            borderRadius: 999,
                           },
                         ]}>
                         <Ionicons name="copy-outline" size={14} color={colors.primary} />
-                        <Text style={[styles.copyText, { color: colors.primary }]}>
+                        <Text style={[styles.copyText, { color: colors.primary, fontWeight: '700' }]}>
                           {copiedToken === order.qr_token ? 'Tersalin' : 'Salin'}
                         </Text>
                       </Pressable>
                     </View>
-                  </>
+                  </View>
                 )}
 
                 {order.order_status === 'pending' && order.locked_until && (

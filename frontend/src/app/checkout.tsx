@@ -32,7 +32,11 @@ import {
 import type { FulfillmentType, Merchant, SurpriseBox } from '@/types/sisarasa';
 
 export default function CheckoutScreen() {
-  const { boxId, merchantId } = useLocalSearchParams<{ boxId: string; merchantId: string }>();
+  const { boxId, merchantId, mode } = useLocalSearchParams<{
+    boxId: string;
+    merchantId: string;
+    mode?: string;
+  }>();
   const scheme = useColorScheme();
   const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
   const { user, refreshUser } = useAuth();
@@ -42,7 +46,9 @@ export default function CheckoutScreen() {
 
   const [merchant, setMerchant] = useState<Merchant | null>(null);
   const [box, setBox] = useState<SurpriseBox | null>(null);
-  const [fulfillmentType, setFulfillmentType] = useState<FulfillmentType>('pickup');
+  const [fulfillmentType, setFulfillmentType] = useState<FulfillmentType>(
+    mode === 'delivery' ? 'delivery' : 'pickup',
+  );
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [deliveryNotes, setDeliveryNotes] = useState('');
   const [deliveryCoords, setDeliveryCoords] = useState<{ lat: number; lng: number }>({
