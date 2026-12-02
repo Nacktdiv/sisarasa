@@ -131,7 +131,7 @@ export default function OrdersScreen() {
             <Link href="/login" asChild>
               <Pressable
                 accessibilityRole="button"
-                style={[styles.primaryBtn, { backgroundColor: colors.primaryContainer }]}>
+                style={StyleSheet.flatten([styles.primaryBtn, { backgroundColor: colors.primaryContainer }])}>
                 <Text style={[styles.primaryBtnText, { color: colors.onPrimary }]}>
                   Masuk Akun Food Hero
                 </Text>
@@ -185,7 +185,7 @@ export default function OrdersScreen() {
             <Link href="/(tabs)" asChild>
               <Pressable
                 accessibilityRole="button"
-                style={[styles.primaryBtn, { backgroundColor: colors.primaryContainer }]}>
+                style={StyleSheet.flatten([styles.primaryBtn, { backgroundColor: colors.primaryContainer }])}>
                 <Text style={[styles.primaryBtnText, { color: colors.onPrimary }]}>
                   Cari Surprise Box
                 </Text>

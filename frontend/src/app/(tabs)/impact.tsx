@@ -67,7 +67,7 @@ export default function ImpactScreen() {
             <Link href="/login" asChild>
               <Pressable
                 accessibilityRole="button"
-                style={[styles.authButton, { backgroundColor: colors.primaryContainer }]}>
+                style={StyleSheet.flatten([styles.authButton, { backgroundColor: colors.primaryContainer }])}>
                 <Text style={[styles.authButtonText, { color: colors.onPrimary }]}>
                   Masuk Akun Food Hero
                 </Text>

@@ -195,13 +195,13 @@ export default function DiscoverScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={user ? `Akun ${user.name}` : 'Masuk atau daftar'}
-              style={[
+              style={StyleSheet.flatten([
                 styles.accountPill,
                 {
                   backgroundColor: user ? colors.secondaryMuted : colors.backgroundContainer,
                   borderColor: colors.border,
                 },
-              ]}>
+              ])}>
               <Ionicons
                 name={user ? 'person-circle' : 'person-outline'}
                 size={18}
@@ -405,13 +405,13 @@ export default function DiscoverScreen() {
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`Buka menu outlet ${merchant.store_name}, ${box.title}`}
-                  style={[
+                  style={StyleSheet.flatten([
                     styles.card,
                     {
                       backgroundColor: colors.backgroundElement,
                       borderColor: colors.border,
                     },
-                  ]}>
+                  ])}>
                   <View style={styles.cardTop}>
                     <View
                       style={[
