@@ -1,0 +1,185 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\Api\V1\MerchantResource;
+use App\Http\Resources\Api\V1\SurpriseBoxResource;
+use App\Models\Bookmark;
+use App\Models\Merchant;
+use App\Models\SurpriseBox;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class SurpriseBoxController extends Controller
+{
+    public function nearby(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'lat' => ['required', 'numeric', 'between:-90,90'],
+            'lng' => ['required', 'numeric', 'between:-180,180'],
+            'radius' => ['nullable', 'numeric', 'min:0.5', 'max:25'],
+            'halal_status' => ['nullable', 'in:verified_mui,self_declare,non_halal'],
+            'q' => ['nullable', 'string', 'max:80'],
+        ]);
+
+        $userLat = (float) $validated['lat'];
+        $userLng = (float) $validated['lng'];
+        $radiusKm = (float) ($validated['radius'] ?? 3.0);
+        $halalStatus = $validated['halal_status'] ?? null;
+        $search = isset($validated['q']) ? mb_strtolower(trim($validated['q'])) : '';
+
+        $bookmarkedIds = $this->bookmarkedMerchantIds($request);
+
+        // shortcut: Haversine in PHP for <500 merchants, upgrade to PostGIS ST_DWithin in Fase 4.
+        $boxes = SurpriseBox::query()
+            ->with('merchant')
+            ->where('is_active', true)
+            ->where('stock_available', '>', 0)
+            ->whereHas('merchant', function ($query) use ($halalStatus): void {
+                $query->where('is_active', true);
+                if ($halalStatus !== null) {
+                    $query->where('halal_status', $halalStatus);
+                }
+            })
+            ->get()
+            ->filter(function (SurpriseBox $box) use ($search): bool {
+                if ($search === '') {
+                    return true;
+                }
+                $haystack = mb_strtolower(implode(' ', [
+                    $box->title,
+                    $box->description ?? '',
+                    $box->merchant->store_name,
+                ]));
+
+                return str_contains($haystack, $search);
+            })
+            ->map(function (SurpriseBox $box) use ($userLat, $userLng, $bookmarkedIds): SurpriseBox {
+                $box->merchant->setAttribute('distance_km', $this->haversineKm(
+                    $userLat,
+                    $userLng,
+                    $box->merchant->latitude,
+                    $box->merchant->longitude,
+                ));
+                $box->merchant->setAttribute(
+                    'is_bookmarked',
+                    in_array($box->merchant_id, $bookmarkedIds, true),
+                );
+
+                return $box;
+            })
+            ->filter(fn (SurpriseBox $box) => (float) $box->merchant->getAttribute('distance_km') <= $radiusKm)
+            ->sortBy(fn (SurpriseBox $box) => (float) $box->merchant->getAttribute('distance_km'))
+            ->values();
+
+        return response()->json([
+            'data' => SurpriseBoxResource::collection($boxes)->resolve(),
+            'meta' => [
+                'radius_km' => $radiusKm,
+                'count' => $boxes->count(),
+            ],
+        ]);
+    }
+
+    public function showMerchant(Request $request, Merchant $merchant): JsonResponse
+    {
+        if (! $merchant->is_active) {
+            return response()->json([
+                'message' => 'Outlet tidak ditemukan atau sedang tidak aktif.',
+            ], 404);
+        }
+
+        $validated = $request->validate([
+            'lat' => ['nullable', 'numeric', 'between:-90,90'],
+            'lng' => ['nullable', 'numeric', 'between:-180,180'],
+        ]);
+
+        if (isset($validated['lat'], $validated['lng'])) {
+            $merchant->setAttribute('distance_km', $this->haversineKm(
+                (float) $validated['lat'],
+                (float) $validated['lng'],
+                $merchant->latitude,
+                $merchant->longitude,
+            ));
+        }
+
+        $bookmarkedIds = $this->bookmarkedMerchantIds($request);
+        $merchant->setAttribute('is_bookmarked', in_array($merchant->id, $bookmarkedIds, true));
+
+        $boxes = $merchant->surpriseBoxes()
+            ->where('is_active', true)
+            ->orderByRaw('CASE WHEN stock_available > 0 THEN 0 ELSE 1 END')
+            ->orderBy('title')
+            ->get();
+
+        return response()->json([
+            'data' => [
+                'merchant' => (new MerchantResource($merchant))->resolve(),
+                'boxes' => SurpriseBoxResource::collection($boxes)->resolve(),
+            ],
+        ]);
+    }
+
+    public function toggleBookmark(Request $request, Merchant $merchant): JsonResponse
+    {
+        if (! $merchant->is_active) {
+            return response()->json([
+                'message' => 'Outlet tidak ditemukan atau sedang tidak aktif.',
+            ], 404);
+        }
+
+        $userId = $request->user()->id;
+        $existing = Bookmark::where('user_id', $userId)
+            ->where('merchant_id', $merchant->id)
+            ->first();
+
+        if ($existing) {
+            $existing->delete();
+            $isBookmarked = false;
+        } else {
+            Bookmark::create([
+                'user_id' => $userId,
+                'merchant_id' => $merchant->id,
+            ]);
+            $isBookmarked = true;
+        }
+
+        return response()->json([
+            'data' => [
+                'merchant_id' => $merchant->id,
+                'is_bookmarked' => $isBookmarked,
+            ],
+        ]);
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function bookmarkedMerchantIds(Request $request): array
+    {
+        $user = $request->user('sanctum');
+        if (! $user) {
+            return [];
+        }
+
+        return Bookmark::where('user_id', $user->id)
+            ->pluck('merchant_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+    }
+
+    private function haversineKm(float $lat1, float $lng1, float $lat2, float $lng2): float
+    {
+        $earthRadiusKm = 6371.0;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLng = deg2rad($lng2 - $lng1);
+
+        $a = sin($dLat / 2) ** 2
+            + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng / 2) ** 2;
+
+        return 2 * $earthRadiusKm * asin(min(1.0, sqrt($a)));
+    }
+}
