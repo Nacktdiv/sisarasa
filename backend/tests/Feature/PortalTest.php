@@ -19,8 +19,8 @@ class PortalTest extends TestCase
     public function test_all_portal_pages_render_successfully(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $admin = User::where('email', 'admin@sisarasa.id')->firstOrFail();
-        $this->actingAs($admin);
+        $merchantUser = User::where('email', 'mitra@sisarasa.id')->firstOrFail();
+        $this->actingAs($merchantUser);
 
         $this->get('/')
             ->assertStatus(200)
@@ -36,6 +36,28 @@ class PortalTest extends TestCase
                 ->has('boxes', 1)
                 ->has('merchants', 1));
 
+        $this->get('/pesanan')
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('OrderConfirmation'));
+
+        $this->get('/laporan-mitra')
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('MerchantFeedback'));
+
+        $this->get('/kemitraan')->assertStatus(403);
+        $this->get('/analitik')->assertStatus(403);
+        $this->get('/laporan')->assertStatus(403);
+
+        $admin = User::where('email', 'admin@sisarasa.id')->firstOrFail();
+        $this->actingAs($admin);
+
+        $this->get('/')->assertStatus(403);
+        $this->get('/stok')->assertStatus(403);
+        $this->get('/pesanan')->assertStatus(403);
+        $this->get('/laporan-mitra')->assertStatus(403);
+
         $this->get('/kemitraan')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
@@ -48,6 +70,11 @@ class PortalTest extends TestCase
                 ->component('AnalyticsAndClaims')
                 ->where('metrics.totalMerchants', 1)
                 ->where('halalBreakdown.verified_mui', 1));
+
+        $this->get('/laporan')
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('AdminFeedback'));
     }
 
     public function test_merchant_active_status_can_be_toggled(): void

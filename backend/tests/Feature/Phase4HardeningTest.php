@@ -52,7 +52,7 @@ class Phase4HardeningTest extends TestCase
         $this->post('/login', [
             'email' => 'admin@sisarasa.id',
             'password' => 'password',
-        ])->assertRedirect('/');
+        ])->assertRedirect('/kemitraan');
         $this->assertAuthenticated();
     }
 
