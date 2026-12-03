@@ -330,15 +330,40 @@ cd frontend && npx tsc --noEmit && npx expo export --platform web
 
 ---
 
+## Fase 15 — Penghapusan Tampilan Jendela Ambil & Status Disabled Produk (Selesai)
+
+**Tujuan**: Menghapus badge/info statis *Jendela Ambil* / *Jam Pick-Up* toko agar jadwal mengikuti waktu pesan masing-masing produk serta memberi status visual meredup (*disabled*) ketika produk berada di luar jadwal pesan.
+
+- [x] Hapus kolom/badge `Jendela Ambil` pada Web Portal (`Dashboard.tsx`, `MerchantVerification.tsx`) dan mobile (`(tabs)/index.tsx`, `merchants/[id].tsx`, `checkout.tsx`, `(tabs)/orders.tsx`).
+- [x] Terapkan tampilan visual meredup (*disabled*) untuk produk tutup jadwal pada Beranda, Detail Outlet, dan `StockManagement.tsx`.
+
+---
+
+## Fase 16 — Integrasi Tailwind CSS Mobile (NativeWind v5) & gluestack-ui v5 Lintas Platform (Selesai)
+
+**Tujuan**: Meningkatkan kualitas UI/UX dan konsistensi pengembangan dengan menerapkan NativeWind (`tailwindcss` v4) di aplikasi mobile serta pustaka **gluestack-ui v5** di kedua platform (Aplikasi Mobile & Web Portal).
+
+### Checklist Mobile (`frontend/`)
+- [x] Konfigurasi `nativewind@5.0.0-rc.2` + `react-native-css@4.0.0-rc.1` + Tailwind CSS v4 (`metro.config.js`, `postcss.config.mjs`, `src/global.css`, `nativewind-env.d.ts`, `gluestack-ui.config.json`) dengan token *Warm Artisan*.
+- [x] Tambah komponen `src/components/ui/` (`alert`, `badge`, `box`, `button`, `card`, `gluestack-ui-provider`, `heading`, `hstack`, `input`, `spinner`, `text`, `vstack`) bertarget sentuh `>= 44px` serta wrap `src/app/_layout.tsx` dengan `<GluestackUIProvider>`.
+- [x] Refactor `offline-banner.tsx`, `payment-help-card.tsx`, `feedback-section-card.tsx`, `login.tsx`, `(tabs)/impact.tsx`, `(driver)/profile.tsx`, dan `(tabs)/index.tsx` ke NativeWind + gluestack-ui.
+
+### Checklist Web Portal (`backend/`)
+- [x] Integrasi `@gluestack-ui/core`, `@gluestack-ui/utils` (`tva`, `withStyleContext`), `tailwind-variants`, dan `react-native-web` dengan Vite 8 + Tailwind CSS v4 (`vite.config.js`, `resources/css/app.css`, `resources/js/lib/safe-area-shim.tsx`, `resources/js/app.tsx`).
+- [x] Bangun primitif web `resources/js/Components/ui/` (`alert`, `badge`, `button`, `card`, `gluestack-ui-provider`, `heading`, `hstack`, `input`, `spinner`, `vstack`) dan refactor `PortalLayout.tsx` + 8 halaman portal Inertia.
+
+---
+
 ## Git Workflow Tree & Aturan Commit Pengembangan Selanjutnya
 
 Aturan lengkap tersimpan di [AGENTS.md](./AGENTS.md) dan catatan rilis di [CHANGELOG.md](./CHANGELOG.md). Setiap fase dikerjakan pada branch singkat dari `main` dengan urutan *atomic commits*:
 
 ```text
-main (v0.5.0, selalu deployable)
+main (v0.6.0, selalu deployable)
  ├── feature/fase-10-freshness-lifecycle-payment   (merged)
  ├── feature/fase-11-review-rating-merchant-refund (merged)
  ├── feature/fase-12-admin-monitor-feedback        (merged)
  ├── feature/fase-13-osrm-road-routing             (merged)
- └── feature/fase-14-product-order-schedule        (merged)
+ ├── feature/fase-14-product-order-schedule        (merged)
+ └── feature/fase-16-nativewind-gluestack-ui       (merged)
 ```

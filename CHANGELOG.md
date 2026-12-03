@@ -4,6 +4,21 @@ Semua perubahan signifikan pada project **SisaRasa** dicatat di file ini berdasa
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-03
+
+### Added
+- **NativeWind v5 & gluestack-ui v5 di Aplikasi Mobile (`frontend/`)**:
+  - Menambahkan konfigurasi Tailwind CSS v4 + NativeWind `5.0.0-rc.2` (`metro.config.js`, `postcss.config.mjs`, `src/global.css`, `nativewind-env.d.ts`, `gluestack-ui.config.json`) dengan token *Warm Artisan* (`--primary`, `--secondary`, `--background`, `--card`, `--destructive`, `--destructive-foreground`) serta `@media (prefers-color-scheme: dark)` agar lolos bundling Web static SSR dan Android Hermes.
+  - Menghasilkan komponen `gluestack-ui` v5 di `frontend/src/components/ui/` (`alert`, `badge`, `box`, `button`, `card`, `gluestack-ui-provider`, `heading`, `hstack`, `input`, `spinner`, `text`, `vstack`) dengan target sentuh minimum `44px` (`min-h-[44px]`) dan membungkus root app di `src/app/_layout.tsx` dengan `<GluestackUIProvider>`.
+- **Pustaka gluestack-ui v5 di Web Portal (`backend/resources/js/`)**:
+  - Memasang `@gluestack-ui/core`, `@gluestack-ui/utils` (`tva`, `withStyleContext`, `useStyleContext`), `tailwind-variants`, dan `react-native-web` pada Laravel + Inertia + Vite 8 + Tailwind CSS v4 (`vite.config.js`, `resources/css/app.css`, `resources/js/lib/safe-area-shim.tsx`) serta membungkus aplikasi Inertia di `resources/js/app.tsx` dengan `<GluestackUIProvider>`.
+  - Menyusun modul primitif `resources/js/Components/ui/` (`alert`, `badge`, `button`, `card`, `gluestack-ui-provider`, `heading`, `hstack`, `input`, `spinner`, `vstack`) dengan API seragam lintas web dan mobile.
+
+### Changed
+- **Refactor Komponen & Layar UI ke gluestack-ui (`frontend/` & `backend/`)**:
+  - Mobile: memperbarui `offline-banner.tsx`, `payment-help-card.tsx`, `feedback-section-card.tsx`, `login.tsx`, `(tabs)/impact.tsx`, `(driver)/profile.tsx`, dan pencarian/kartu status di `(tabs)/index.tsx` ke komponen gluestack-ui + NativeWind `className`.
+  - Web Portal: memperbarui `PortalLayout.tsx`, `Login.tsx`, `Dashboard.tsx`, `StockManagement.tsx`, `OrderConfirmation.tsx`, `MerchantVerification.tsx`, `AnalyticsAndClaims.tsx`, `AdminFeedback.tsx`, dan `MerchantFeedback.tsx` untuk memakai komponen `@/Components/ui`.
+
 ## [0.5.1] - 2026-12-03
 
 ### Changed
