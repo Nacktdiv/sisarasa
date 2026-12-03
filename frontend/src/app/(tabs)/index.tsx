@@ -646,8 +646,15 @@ export default function DiscoverScreen() {
                       </View>
 
                       <Text style={[styles.windowHint, { color: colors.muted }]}>
-                        {formatPickupWindow(merchant.pickup_start_time, merchant.pickup_end_time)}
+                        {box.order_schedule_label
+                          ? `Terima Pesan: ${box.order_schedule_label}`
+                          : formatPickupWindow(merchant.pickup_start_time, merchant.pickup_end_time)}
                       </Text>
+                      {box.is_order_open_now === false && (
+                        <Text style={[styles.windowHint, { color: colors.danger, fontWeight: '700' }]}>
+                          Di luar jadwal penerimaan pesanan saat ini
+                        </Text>
+                      )}
                     </View>
                   </View>
 
@@ -662,8 +669,26 @@ export default function DiscoverScreen() {
                       </Text>
                     </View>
 
-                    <View style={[styles.pilihBtn, { backgroundColor: colors.primaryContainer }]}>
-                      <Text style={[styles.pilihBtnText, { color: colors.onPrimary }]}>Pilih</Text>
+                    <View
+                      style={[
+                        styles.pilihBtn,
+                        {
+                          backgroundColor:
+                            box.is_order_open_now === false
+                              ? colors.backgroundContainer
+                              : colors.primaryContainer,
+                        },
+                      ]}>
+                      <Text
+                        style={[
+                          styles.pilihBtnText,
+                          {
+                            color:
+                              box.is_order_open_now === false ? colors.muted : colors.onPrimary,
+                          },
+                        ]}>
+                        {box.is_order_open_now === false ? 'Tutup' : 'Pilih'}
+                      </Text>
                     </View>
                   </View>
                 </Pressable>

@@ -257,6 +257,15 @@ export default function CheckoutScreen() {
           style={styles.flex}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+            {box.is_order_open_now === false && (
+              <View style={[styles.errorBox, { backgroundColor: colors.dangerMuted }]}>
+                <Ionicons name="time-outline" size={18} color={colors.danger} />
+                <Text style={[styles.errorText, { color: colors.danger }]}>
+                  Produk ini sedang di luar jadwal penerimaan pesanan ({box.order_schedule_label ?? 'cek jadwal mitra'}).
+                </Text>
+              </View>
+            )}
+
             {/* Fulfillment Mode Toggle Bar */}
             <View
               style={[
@@ -546,13 +555,15 @@ export default function CheckoutScreen() {
 
             <Pressable
               accessibilityRole="button"
-              disabled={submitting || box.stock_available <= 0}
+              disabled={submitting || box.stock_available <= 0 || box.is_order_open_now === false}
               onPress={() => void handleCheckout()}
               style={[
                 styles.payBtn,
                 {
                   backgroundColor:
-                    box.stock_available <= 0 ? colors.backgroundContainer : colors.primaryContainer,
+                    box.stock_available <= 0 || box.is_order_open_now === false
+                      ? colors.backgroundContainer
+                      : colors.primaryContainer,
                 },
               ]}>
               {submitting ? (
@@ -561,13 +572,20 @@ export default function CheckoutScreen() {
                 <Text
                   style={[
                     styles.payBtnText,
-                    { color: box.stock_available <= 0 ? colors.muted : colors.onPrimary },
+                    {
+                      color:
+                        box.stock_available <= 0 || box.is_order_open_now === false
+                          ? colors.muted
+                          : colors.onPrimary,
+                    },
                   ]}>
                   {box.stock_available <= 0
                     ? 'Stok Habis'
-                    : !user
-                      ? 'Masuk untuk Memesan'
-                      : 'Bayar & Pesan'}
+                    : box.is_order_open_now === false
+                      ? 'Di Luar Jadwal Pesan'
+                      : !user
+                        ? 'Masuk untuk Memesan'
+                        : 'Bayar & Pesan'}
                 </Text>
               )}
             </Pressable>

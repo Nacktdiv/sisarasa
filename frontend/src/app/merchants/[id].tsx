@@ -334,6 +334,8 @@ export default function MerchantDetailScreen() {
           ) : (
             visibleBoxes.map((box) => {
               const soldOut = box.stock_available <= 0;
+              const isScheduleClosed = box.is_order_open_now === false;
+              const cannotOrder = soldOut || isScheduleClosed;
               const discountPercent = getDiscountPercent(box.original_price, box.discount_price);
               const edibilityMeta = getEdibilityMeta(
                 box.edibility_status,
@@ -400,6 +402,20 @@ export default function MerchantDetailScreen() {
                           Simpan: {box.storage_condition_label}
                         </Text>
                       )}
+                      {box.order_schedule_label && (
+                        <Text
+                          style={[
+                            styles.boxDesc,
+                            {
+                              color: isScheduleClosed ? colors.danger : colors.muted,
+                              fontSize: 11,
+                              fontWeight: isScheduleClosed ? '700' : '500',
+                            },
+                          ]}
+                          numberOfLines={1}>
+                          Jadwal Pesan: {box.order_schedule_label}
+                        </Text>
+                      )}
 
                       <View style={styles.priceStackRow}>
                         <Text style={[styles.discountPrice, { color: colors.primaryContainer }]}>
@@ -443,7 +459,7 @@ export default function MerchantDetailScreen() {
 
                       <Pressable
                         accessibilityRole="button"
-                        disabled={soldOut}
+                        disabled={cannotOrder}
                         onPress={() => {
                           if (!user) {
                             router.push('/login');
@@ -461,18 +477,18 @@ export default function MerchantDetailScreen() {
                         style={[
                           styles.orderBtn,
                           {
-                            backgroundColor: soldOut
+                            backgroundColor: cannotOrder
                               ? colors.backgroundContainer
                               : colors.backgroundElement,
-                            borderColor: soldOut ? colors.border : colors.primaryContainer,
+                            borderColor: cannotOrder ? colors.border : colors.primaryContainer,
                           },
                         ]}>
                         <Text
                           style={[
                             styles.orderBtnText,
-                            { color: soldOut ? colors.muted : colors.primaryContainer },
+                            { color: cannotOrder ? colors.muted : colors.primaryContainer },
                           ]}>
-                          {soldOut ? 'Habis' : '+ Tambah'}
+                          {soldOut ? 'Habis' : isScheduleClosed ? 'Tutup Jadwal' : '+ Tambah'}
                         </Text>
                       </Pressable>
                     </View>
