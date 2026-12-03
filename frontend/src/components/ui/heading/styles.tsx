@@ -26,7 +26,7 @@ export const headingStyle = tva({
       true: 'italic',
     },
     highlight: {
-      true: 'bg-yellow-500',
+      true: 'bg-accent',
     },
     size: {
       '5xl': 'text-6xl',
