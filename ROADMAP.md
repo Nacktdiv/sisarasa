@@ -354,16 +354,31 @@ cd frontend && npx tsc --noEmit && npx expo export --platform web
 
 ---
 
+## Fase 17 — Overhaul UI Minimalis Berbasis Komponen `gluestack-ui` v5 Lintas Platform (Selesai)
+
+**Tujuan**: Merombak antarmuka Web Portal dan aplikasi Mobile agar sepenuhnya berbasis komponen `gluestack-ui` v5 dengan desain minimalis bebas elemen dekoratif berlebih (*zero StyleSheet.create* di layar mobile, sidebar `<Tabs>` vertikal pada web, dan token warna semantik Warm Artisan).
+
+### Checklist Mobile (`frontend/`)
+- [x] Tambah 12 komponen `gluestack-ui` v5 (`center`, `divider`, `form-control`, `icon`, `modal`, `pressable`, `progress`, `safe-area-view`, `scroll-view`, `switch`, `tabs`, `textarea`), tambahkan varian semantik `warning` di `badge`, dan ganti token non-semantik (`ring-indicator-*`, `bg-yellow-500`) dengan token semantik Warm Artisan.
+- [x] Overhaul minimalis seluruh layar & komponen mobile: Beranda `(tabs)/index.tsx` (hapus banner promo *FLASH SURPLUS* & grid duplikat, pakai `<Tabs>` + filter chips ringkas), `merchants/[id].tsx`, `checkout.tsx`, `(tabs)/orders.tsx`, `orders/[id]/tracking.tsx`, `orders/[id]/claim.tsx`, `(driver)/index.tsx` (`<Switch>` On Bid), `(driver)/active.tsx`, `(driver)/profile.tsx`, `login.tsx`, `(tabs)/impact.tsx`, `app-tabs.tsx`, `feedback-section-card.tsx`, `payment-help-card.tsx`, `leaflet-map.tsx`, serta hapus berkas template mati (`collapsible.tsx`, `themed-text.tsx`, `themed-view.tsx`).
+
+### Checklist Web Portal (`backend/`)
+- [x] Tambah primitif `gluestack-ui` web: `box.tsx`, `text.tsx`, `divider.tsx`, `form-control.tsx`, `modal.tsx`, `progress.tsx`, `switch.tsx`, `table.tsx`, dan `tabs.tsx` (`@gluestack-ui/core/tabs/creator`) di `resources/js/Components/ui/`.
+- [x] Refactor sidebar `PortalLayout.tsx` memakai `<Tabs orientation="vertical">` serta hapus tautan header duplikat (`/pesanan`, `/stok`) yang tidak valid untuk peran Admin; overhaul seluruh halaman (`Login.tsx`, `Dashboard.tsx`, `StockManagement.tsx`, `OrderConfirmation.tsx`, `MerchantVerification.tsx`, `AnalyticsAndClaims.tsx`, `MerchantFeedback.tsx`, `AdminFeedback.tsx`) memakai `<Modal*>`, `<Table*>`, `<Progress*>`, `<Switch>`, `<FormControl*>`, `<Divider>`, dan tata letak minimalis tanpa eyebrow pill berlebih.
+
+---
+
 ## Git Workflow Tree & Aturan Commit Pengembangan Selanjutnya
 
 Aturan lengkap tersimpan di [AGENTS.md](./AGENTS.md) dan catatan rilis di [CHANGELOG.md](./CHANGELOG.md). Setiap fase dikerjakan pada branch singkat dari `main` dengan urutan *atomic commits*:
 
 ```text
-main (v0.6.0, selalu deployable)
+main (v0.7.0, selalu deployable)
  ├── feature/fase-10-freshness-lifecycle-payment   (merged)
  ├── feature/fase-11-review-rating-merchant-refund (merged)
  ├── feature/fase-12-admin-monitor-feedback        (merged)
  ├── feature/fase-13-osrm-road-routing             (merged)
  ├── feature/fase-14-product-order-schedule        (merged)
- └── feature/fase-16-nativewind-gluestack-ui       (merged)
+ ├── feature/fase-16-nativewind-gluestack-ui       (merged)
+ └── feature/fase-17-gluestack-minimal-overhaul    (merged)
 ```

@@ -4,6 +4,24 @@ Semua perubahan signifikan pada project **SisaRasa** dicatat di file ini berdasa
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-03
+
+### Added
+- **Ekspansi Komponen `gluestack-ui` v5 Lintas Platform (`frontend/` & `backend/`)**:
+  - Mobile (`frontend/src/components/ui/`): menambahkan `center`, `divider`, `form-control`, `icon`, `modal`, `pressable`, `progress`, `safe-area-view`, `scroll-view`, `switch`, `tabs`, dan `textarea`, serta varian semantik `warning` pada `badge`.
+  - Web Portal (`backend/resources/js/Components/ui/`): menambahkan `box`, `text`, `divider`, `form-control`, `modal`, `progress`, `switch`, `table`, dan `tabs` (berbasis `@gluestack-ui/core/tabs/creator` dan `@gluestack-ui/core/progress/creator`).
+
+### Changed
+- **Minimalist Overhaul Aplikasi Mobile (`frontend/src/`)**:
+  - Memindahkan seluruh layar pembeli dan kurir (`(tabs)/index.tsx`, `merchants/[id].tsx`, `checkout.tsx`, `(tabs)/orders.tsx`, `(tabs)/impact.tsx`, `orders/[id]/tracking.tsx`, `orders/[id]/claim.tsx`, `(driver)/index.tsx`, `(driver)/active.tsx`, `(driver)/profile.tsx`, `login.tsx`) serta komponen (`app-tabs.tsx`, `feedback-section-card.tsx`, `payment-help-card.tsx`, `leaflet-map.tsx`) ke komponen `gluestack-ui` v5 tanpa `StyleSheet.create` pada layar.
+  - Menghapus elemen dekoratif/duplikat pada Beranda (banner promo *FLASH SURPLUS*, grid kategori duplikat, titik dekorasi tab bawah, kartu bersarang) serta mengganti kontrol mode & status ke `<Tabs>`, `<Switch>`, `<FormControl*>`, `<Textarea>`, dan `<Divider>`.
+- **Minimalist Overhaul Web Portal (`backend/resources/js/`)**:
+  - Mengubah navigasi sidebar `PortalLayout.tsx` ke `<Tabs orientation="vertical">` berbasis gluestack-ui v5 dan menghapus tautan header duplikat (`/pesanan`, `/stok`) yang gagal `403` saat diakses Admin.
+  - Memperbarui seluruh halaman portal (`Login.tsx`, `Dashboard.tsx`, `StockManagement.tsx`, `OrderConfirmation.tsx`, `MerchantVerification.tsx`, `AnalyticsAndClaims.tsx`, `MerchantFeedback.tsx`, `AdminFeedback.tsx`) ke `<Modal*>`, `<Table*>`, `<Progress*>`, `<Switch>`, `<FormControl*>`, dan `<Divider>`, serta menghilangkan eyebrow badge berlebih di atas judul halaman.
+
+### Removed
+- Menghapus berkas template Expo yang tidak terpakai (`frontend/src/components/ui/collapsible.tsx`, `frontend/src/components/themed-text.tsx`, `frontend/src/components/themed-view.tsx`) dan menyelaraskan token warna non-semantik (`ring-indicator-*`, `bg-yellow-500`) di `frontend/src/components/ui/` ke token semantik *Warm Artisan*.
+
 ## [0.6.0] - 2026-12-03
 
 ### Added
