@@ -10,6 +10,17 @@ import {
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import DeliveryMap, { type ActiveDeliveryMapItem } from '@/Components/DeliveryMap';
+import {
+    Badge,
+    BadgeText,
+    Button,
+    ButtonSpinner,
+    ButtonText,
+    Card,
+    Heading,
+    Input,
+    InputField,
+} from '@/Components/ui';
 import PortalLayout from '@/Layouts/PortalLayout';
 import {
     formatRupiah,
@@ -77,27 +88,23 @@ export default function Dashboard({
             merchantActive={merchant?.is_active}
         >
             {/* Outlet Operational Header */}
-            <section className="rounded-2xl border border-outline-variant bg-surface-container-low p-5 sm:p-6">
+            <Card as="section" variant="subtle">
                 <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
                     <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-2">
                             {merchant ? (
                                 <>
-                                    <span
-                                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
-                                            merchant.is_active
-                                                ? 'bg-secondary-container text-on-secondary-container'
-                                                : 'bg-surface-container-highest text-on-surface-variant'
-                                        }`}
-                                    >
+                                    <Badge variant={merchant.is_active ? 'success' : 'muted'}>
                                         <span
                                             className={`h-2 w-2 rounded-full ${
                                                 merchant.is_active ? 'bg-secondary' : 'bg-outline'
                                             }`}
                                             aria-hidden="true"
                                         />
-                                        {merchant.is_active ? 'Outlet Aktif' : 'Outlet Nonaktif'}
-                                    </span>
+                                        <BadgeText>
+                                            {merchant.is_active ? 'Outlet Aktif' : 'Outlet Nonaktif'}
+                                        </BadgeText>
+                                    </Badge>
                                     {halalBadge && (
                                         <span
                                             className={`rounded-full px-2.5 py-1 text-xs font-semibold ${halalBadge.className}`}
@@ -107,15 +114,15 @@ export default function Dashboard({
                                     )}
                                 </>
                             ) : (
-                                <span className="rounded-full bg-surface-container-high px-2.5 py-1 text-xs font-semibold text-on-surface-variant">
-                                    Belum Ada Outlet Terdaftar
-                                </span>
+                                <Badge variant="muted">
+                                    <BadgeText>Belum Ada Outlet Terdaftar</BadgeText>
+                                </Badge>
                             )}
                         </div>
 
-                        <h1 className="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">
+                        <Heading as="h1" size="2xl">
                             {merchant ? merchant.store_name : 'Dashboard Operasional SisaRasa'}
-                        </h1>
+                        </Heading>
                         <p className="text-sm text-on-surface-variant">
                             {merchant?.address
                                 ? `${merchant.address}. Kelola ketersediaan Surprise Box dan verifikasi pengambilan mandiri pembeli.`
@@ -159,11 +166,11 @@ export default function Dashboard({
                         </div>
                     )}
                 </div>
-            </section>
+            </Card>
 
             {/* Real Database Metric Strip */}
             <section aria-label="Ringkasan metrik operasional" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <div className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5">
+                <Card className="p-5 sm:p-5">
                     <div className="flex items-center justify-between">
                         <span className="text-xs font-semibold text-muted">Mitra UMKM Aktif</span>
                         <Store className="h-4 w-4 text-primary" aria-hidden="true" />
@@ -172,9 +179,9 @@ export default function Dashboard({
                     <p className="mt-1 text-xs text-on-surface-variant">
                         Terhubung di platform SisaRasa
                     </p>
-                </div>
+                </Card>
 
-                <div className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5">
+                <Card className="p-5 sm:p-5">
                     <div className="flex items-center justify-between">
                         <span className="text-xs font-semibold text-muted">Stok Surprise Box</span>
                         <Package className="h-4 w-4 text-primary-container" aria-hidden="true" />
@@ -185,9 +192,9 @@ export default function Dashboard({
                     <p className="mt-1 text-xs text-on-surface-variant">
                         Dari {stats.activeBoxesCount} varian paket aktif
                     </p>
-                </div>
+                </Card>
 
-                <div className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5">
+                <Card className="p-5 sm:p-5">
                     <div className="flex items-center justify-between">
                         <span className="text-xs font-semibold text-muted">Transaksi Rescue</span>
                         <QrCode className="h-4 w-4 text-tertiary" aria-hidden="true" />
@@ -196,9 +203,9 @@ export default function Dashboard({
                     <p className="mt-1 text-xs text-on-surface-variant">
                         {stats.pendingPickupCount} pesanan siap diambil di kasir
                     </p>
-                </div>
+                </Card>
 
-                <div className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5">
+                <Card className="p-5 sm:p-5">
                     <div className="flex items-center justify-between">
                         <span className="text-xs font-semibold text-muted">Emisi CO2e Tercegah</span>
                         <Leaf className="h-4 w-4 text-secondary" aria-hidden="true" />
@@ -209,23 +216,23 @@ export default function Dashboard({
                     <p className="mt-1 text-xs text-on-surface-variant">
                         Total omzet lunas {formatRupiah(stats.totalRevenue)}
                     </p>
-                </div>
+                </Card>
             </section>
 
             {/* Primary Asymmetric Operational Workspace */}
             <section className="grid gap-6 lg:grid-cols-12">
                 {/* Cashier QR / Token Self-Pickup Verification */}
                 <div className="space-y-6 lg:col-span-7">
-                    <div className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 sm:p-6">
+                    <Card>
                         <div className="flex flex-wrap items-start justify-between gap-3">
                             <div className="flex items-center gap-3">
                                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-container text-primary">
                                     <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                                 </div>
                                 <div>
-                                    <h2 className="text-lg font-bold text-on-surface">
+                                    <Heading as="h2" size="lg">
                                         Verifikasi Pengambilan di Kasir
-                                    </h2>
+                                    </Heading>
                                     <p className="text-xs text-on-surface-variant">
                                         Masukkan kode QR atau token pesanan dari aplikasi pembeli Food Hero
                                     </p>
@@ -238,14 +245,12 @@ export default function Dashboard({
                                 Kode Token QR Pesanan
                             </label>
                             <div className="flex flex-col gap-3 sm:flex-row">
-                                <div className="relative flex-1">
-                                    <QrCode
-                                        className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted"
-                                        aria-hidden="true"
-                                    />
-                                    <input
+                                <Input className="flex-1">
+                                    <QrCode className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+                                    <InputField
                                         id="qr_token_input"
                                         type="text"
+                                        embedded
                                         value={verifyForm.data.qr_token}
                                         onChange={(event) =>
                                             verifyForm.setData('qr_token', event.target.value)
@@ -255,21 +260,25 @@ export default function Dashboard({
                                         aria-describedby={
                                             verifyForm.errors.qr_token ? 'qr_token_error' : undefined
                                         }
-                                        className="min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low py-2.5 pr-4 pl-10 text-sm font-semibold text-on-surface placeholder:font-normal placeholder:text-muted focus:border-primary focus:bg-surface-container-lowest"
+                                        className="font-semibold placeholder:font-normal"
                                     />
-                                </div>
-                                <button
+                                </Input>
+                                <Button
                                     type="submit"
                                     disabled={verifyForm.processing}
-                                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-primary-container px-5 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary disabled:opacity-60"
+                                    className="rounded-xl"
                                 >
-                                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                                    <span>
+                                    {verifyForm.processing ? (
+                                        <ButtonSpinner />
+                                    ) : (
+                                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                                    )}
+                                    <ButtonText>
                                         {verifyForm.processing
                                             ? 'Memverifikasi...'
                                             : 'Verifikasi & Serahkan'}
-                                    </span>
-                                </button>
+                                    </ButtonText>
+                                </Button>
                             </div>
 
                             {verifyForm.errors.qr_token && (
@@ -283,7 +292,7 @@ export default function Dashboard({
                                 </p>
                             )}
                         </form>
-                    </div>
+                    </Card>
 
                     {/* Recent Orders Table */}
                     <div className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 sm:p-6">

@@ -1,4 +1,15 @@
 import DeliveryMap, { type ActiveDeliveryMapItem } from '@/Components/DeliveryMap';
+import {
+    Badge,
+    BadgeText,
+    Button,
+    ButtonSpinner,
+    ButtonText,
+    Card,
+    Heading,
+    Input,
+    InputField,
+} from '@/Components/ui';
 import PortalLayout from '@/Layouts/PortalLayout';
 import { formatRupiah, getClaimStatusBadge } from '@/lib/format';
 import type { QualityClaimRow } from '@/types/portal';
@@ -194,15 +205,15 @@ export default function OrderConfirmation({
     return (
         <PortalLayout title="Pesanan & Verifikasi" sectionLabel="Operasional Mitra">
             {/* Stitch Desktop Header */}
-            <section className="flex flex-col justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 sm:flex-row sm:items-end sm:p-6">
+            <Card as="section" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div className="space-y-1.5">
-                    <span className="inline-flex items-center gap-2 rounded-full bg-secondary-container/70 px-3 py-1 text-xs font-bold text-on-secondary-container">
+                    <Badge variant="success">
                         <span className="h-2 w-2 rounded-full bg-secondary" aria-hidden="true" />
-                        KONTROL PENGAMBILAN &amp; PENGANTARAN
-                    </span>
-                    <h1 className="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">
+                        <BadgeText>KONTROL PENGAMBILAN &amp; PENGANTARAN</BadgeText>
+                    </Badge>
+                    <Heading as="h1" size="2xl">
                         Konfirmasi Pesanan &amp; Antrean Pick-Up
-                    </h1>
+                    </Heading>
                     <p className="text-sm text-on-surface-variant">
                         Verifikasi PIN/QR pengambilan outlet sekaligus pantau pengiriman kurir aktif secara real-time.
                     </p>
@@ -212,49 +223,48 @@ export default function OrderConfirmation({
                     onSubmit={submitVerify}
                     className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center"
                 >
-                    <div className="relative">
-                        <QrCode
-                            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-primary"
-                            aria-hidden="true"
-                        />
-                        <input
+                    <Input className="rounded-full sm:w-64">
+                        <QrCode className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                        <InputField
                             type="text"
+                            embedded
                             value={verifyForm.data.qr_token}
                             onChange={(e) => verifyForm.setData('qr_token', e.target.value)}
                             placeholder="Masukkan PIN / Token QR..."
                             aria-label="Token QR pengambilan"
-                            className="min-h-[42px] w-full rounded-full border border-outline-variant bg-surface-container-low py-2 pr-4 pl-10 text-sm text-on-surface placeholder:text-muted focus:border-primary focus:bg-surface-container-lowest sm:w-64"
                         />
-                    </div>
-                    <button
-                        type="submit"
-                        disabled={verifyForm.processing}
-                        className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-2 text-xs font-semibold text-on-primary transition-colors hover:bg-primary disabled:opacity-60"
-                    >
-                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                        <span>{verifyForm.processing ? 'Memverifikasi...' : 'Verifikasi Pick-Up'}</span>
-                    </button>
+                    </Input>
+                    <Button type="submit" disabled={verifyForm.processing}>
+                        {verifyForm.processing ? (
+                            <ButtonSpinner />
+                        ) : (
+                            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                        )}
+                        <ButtonText className="text-xs">
+                            {verifyForm.processing ? 'Memverifikasi...' : 'Verifikasi Pick-Up'}
+                        </ButtonText>
+                    </Button>
                 </form>
-            </section>
+            </Card>
 
             {/* 4-Card KPI Strip (Stitch Pattern) */}
             <section className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-                <div className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-4">
+                <Card size="sm">
                     <p className="text-xs font-medium text-muted">Total Pesanan</p>
                     <p className="mt-1 text-2xl font-bold text-on-surface">{summary.total_orders}</p>
-                </div>
-                <div className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-4">
+                </Card>
+                <Card size="sm">
                     <p className="text-xs font-medium text-muted">Siap Pick-Up</p>
                     <p className="mt-1 text-2xl font-bold text-primary">{summary.ready_pickup}</p>
-                </div>
-                <div className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-4">
+                </Card>
+                <Card size="sm">
                     <p className="text-xs font-medium text-muted">Dalam Pengantaran</p>
                     <p className="mt-1 text-2xl font-bold text-tertiary">{summary.active_deliveries}</p>
-                </div>
-                <div className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-4">
+                </Card>
+                <Card size="sm">
                     <p className="text-xs font-medium text-muted">Selesai / Terselamatkan</p>
                     <p className="mt-1 text-2xl font-bold text-secondary">{summary.completed}</p>
-                </div>
+                </Card>
             </section>
 
             {activeDeliveries.length > 0 && (

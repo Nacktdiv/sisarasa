@@ -8,6 +8,16 @@ import {
     X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import {
+    Badge,
+    BadgeText,
+    Button,
+    ButtonText,
+    Card,
+    Heading,
+    Input,
+    InputField,
+} from '@/Components/ui';
 import PortalLayout from '@/Layouts/PortalLayout';
 import { getHalalBadge } from '@/lib/format';
 import type { HalalStatus, MerchantRow, RegisteredAccountsSummary } from '@/types/portal';
@@ -107,15 +117,15 @@ export default function MerchantVerification({
     return (
         <PortalLayout title="Verifikasi Mitra & Halal" sectionLabel="Super Admin">
             {/* Header & Real Verification Summary */}
-            <section className="flex flex-col justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 sm:flex-row sm:items-end sm:p-6">
+            <Card as="section" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div className="space-y-1.5">
-                    <span className="inline-flex items-center gap-2 rounded-full bg-secondary-container/70 px-3 py-1 text-xs font-bold text-on-secondary-container">
+                    <Badge variant="success">
                         <span className="h-2 w-2 rounded-full bg-secondary" aria-hidden="true" />
-                        VERIFIKASI HALAL &amp; KEMITRAAN
-                    </span>
-                    <h1 className="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">
+                        <BadgeText>VERIFIKASI HALAL &amp; KEMITRAAN</BadgeText>
+                    </Badge>
+                    <Heading as="h1" size="2xl">
                         Verifikasi Kemitraan &amp; Status Halal
-                    </h1>
+                    </Heading>
                     <p className="text-sm text-on-surface-variant">
                         Kelola status aktif outlet UMKM dan verifikasi nomor sertifikat halal MUI/BPJPH.
                     </p>
@@ -133,7 +143,7 @@ export default function MerchantVerification({
                         <p className="text-lg font-bold text-secondary">{verifiedCount}</p>
                     </div>
                 </div>
-            </section>
+            </Card>
 
             {registeredAccounts && (
                 <section className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5">
@@ -193,21 +203,18 @@ export default function MerchantVerification({
             )}
 
             {/* Filter Controls */}
-            <section className="flex flex-col justify-between gap-3 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 sm:flex-row sm:items-center">
-                <div className="relative flex-1">
-                    <Search
-                        className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted"
-                        aria-hidden="true"
-                    />
-                    <input
+            <Card as="section" size="sm" className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <Input className="flex-1">
+                    <Search className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+                    <InputField
                         type="search"
+                        embedded
                         value={searchQuery}
                         onChange={(event) => setSearchQuery(event.target.value)}
                         aria-label="Cari outlet, pemilik, atau alamat"
                         placeholder="Cari outlet, pemilik, atau alamat..."
-                        className="min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low py-2 pr-4 pl-10 text-sm text-on-surface placeholder:text-muted focus:border-primary focus:bg-surface-container-lowest"
                     />
-                </div>
+                </Input>
 
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Filter status halal">
                     {(
@@ -220,22 +227,20 @@ export default function MerchantVerification({
                     ).map((item) => {
                         const active = halalFilter === item.id;
                         return (
-                            <button
+                            <Button
                                 key={item.id}
                                 type="button"
+                                size="sm"
+                                variant={active ? 'default' : 'outline'}
                                 onClick={() => setHalalFilter(item.id)}
-                                className={`min-h-[40px] rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                                    active
-                                        ? 'bg-primary-container text-on-primary'
-                                        : 'border border-outline-variant bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high'
-                                }`}
+                                className="min-h-[40px]"
                             >
-                                {item.label}
-                            </button>
+                                <ButtonText>{item.label}</ButtonText>
+                            </Button>
                         );
                     })}
                 </div>
-            </section>
+            </Card>
 
             {/* Merchants Table */}
             {merchants.length === 0 ? (

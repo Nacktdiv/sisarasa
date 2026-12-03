@@ -14,6 +14,7 @@ import {
     X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
+import { Button, ButtonText, Card, Heading, Input, InputField } from '@/Components/ui';
 import PortalLayout from '@/Layouts/PortalLayout';
 import { formatRupiah, getDiscountPercent } from '@/lib/format';
 import type { SampleAnalysisResult, StockBoxRow } from '@/types/portal';
@@ -484,11 +485,11 @@ export default function StockManagement({
     return (
         <PortalLayout title="Kelola Stok Surplus" sectionLabel="Operasional Mitra">
             {/* Header & Summary */}
-            <section className="flex flex-col justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-container-low p-5 sm:flex-row sm:items-center sm:p-6">
+            <Card as="section" variant="subtle" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div className="space-y-1">
-                    <h1 className="text-2xl font-bold tracking-tight text-on-surface">
+                    <Heading as="h1" size="2xl">
                         Kelola Stok Surplus Harian
-                    </h1>
+                    </Heading>
                     <p className="text-sm text-on-surface-variant">
                         Atur kuota Surprise Box aktif, harga diskon 50% hingga 70%, dan status ketersediaan outlet.
                     </p>
@@ -501,34 +502,30 @@ export default function StockManagement({
                             {totalActiveStock} box (~{(totalActiveStock * 1.25).toFixed(2)} kg CO2e)
                         </p>
                     </div>
-                    <button
+                    <Button
                         type="button"
                         disabled={merchants.length === 0}
                         onClick={() => setModalOpen(true)}
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-primary-container px-5 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary disabled:opacity-50"
                     >
                         <Plus className="h-4 w-4" aria-hidden="true" />
-                        <span>Tambah Paket Surplus</span>
-                    </button>
+                        <ButtonText>Tambah Paket Surplus</ButtonText>
+                    </Button>
                 </div>
-            </section>
+            </Card>
 
             {/* Filter & Search Bar */}
-            <section className="flex flex-col justify-between gap-3 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 sm:flex-row sm:items-center">
-                <div className="relative flex-1">
-                    <Search
-                        className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted"
-                        aria-hidden="true"
-                    />
-                    <input
+            <Card as="section" size="sm" className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <Input className="flex-1">
+                    <Search className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+                    <InputField
                         type="search"
+                        embedded
                         value={searchQuery}
                         onChange={(event) => setSearchQuery(event.target.value)}
                         aria-label="Cari paket surplus atau nama outlet"
                         placeholder="Cari nama paket atau outlet..."
-                        className="min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low py-2 pr-4 pl-10 text-sm text-on-surface placeholder:text-muted focus:border-primary focus:bg-surface-container-lowest"
                     />
-                </div>
+                </Input>
 
                 <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter status paket">
                     {(
@@ -540,53 +537,53 @@ export default function StockManagement({
                     ).map((option) => {
                         const active = statusFilter === option.id;
                         return (
-                            <button
+                            <Button
                                 key={option.id}
                                 type="button"
+                                size="sm"
+                                variant={active ? 'default' : 'outline'}
                                 onClick={() => setStatusFilter(option.id)}
-                                className={`min-h-[40px] rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
-                                    active
-                                        ? 'bg-primary-container text-on-primary'
-                                        : 'border border-outline-variant bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high'
-                                }`}
+                                className="min-h-[40px] px-4"
                             >
-                                {option.label}
-                            </button>
+                                <ButtonText>{option.label}</ButtonText>
+                            </Button>
                         );
                     })}
                 </div>
-            </section>
+            </Card>
 
             {/* Stock Cards / List */}
             {boxes.length === 0 ? (
-                <section className="rounded-2xl border border-dashed border-outline-variant bg-surface-container-lowest p-8 text-center">
+                <Card as="section" className="border-dashed p-8 text-center">
                     <Package className="mx-auto h-8 w-8 text-muted" aria-hidden="true" />
-                    <h2 className="mt-3 text-base font-bold text-on-surface">
+                    <Heading as="h2" size="md" className="mt-3">
                         Belum ada Surprise Box di database
-                    </h2>
+                    </Heading>
                     <p className="mt-1 text-sm text-on-surface-variant">
                         Klik Tambah Paket Surplus untuk mulai menawarkan roti atau pangan sisa layak konsumsi.
                     </p>
-                </section>
+                </Card>
             ) : filteredBoxes.length === 0 ? (
-                <section className="rounded-2xl border border-dashed border-outline-variant bg-surface-container-lowest p-8 text-center">
-                    <h2 className="text-base font-bold text-on-surface">
+                <Card as="section" className="border-dashed p-8 text-center">
+                    <Heading as="h2" size="md">
                         Tidak ada paket yang cocok dengan filter
-                    </h2>
+                    </Heading>
                     <p className="mt-1 text-sm text-on-surface-variant">
                         Ubah kata kunci pencarian atau pilih filter status Semua.
                     </p>
-                    <button
+                    <Button
                         type="button"
+                        size="sm"
+                        variant="outline"
                         onClick={() => {
                             setSearchQuery('');
                             setStatusFilter('all');
                         }}
-                        className="mt-4 inline-flex min-h-[40px] items-center rounded-full border border-outline-variant bg-surface-container-low px-4 py-2 text-xs font-semibold text-on-surface hover:bg-surface-container-high"
+                        className="mt-4 min-h-[40px]"
                     >
-                        Reset Filter
-                    </button>
-                </section>
+                        <ButtonText>Reset Filter</ButtonText>
+                    </Button>
+                </Card>
             ) : (
                 <section className="grid gap-4 md:grid-cols-2">
                     {filteredBoxes.map((box) => {

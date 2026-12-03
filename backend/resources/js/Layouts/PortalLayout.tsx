@@ -13,6 +13,7 @@ import {
     X,
 } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
+import { Alert, AlertText, Badge, BadgeText, Button, buttonStyle } from '@/Components/ui';
 import type { SharedPortalProps } from '@/types/portal';
 
 interface PortalLayoutProps {
@@ -133,15 +134,9 @@ export default function PortalLayout({
                                     {merchantActive ? 'Outlet Buka' : 'Outlet Nonaktif'}
                                 </span>
                             </div>
-                            <span
-                                className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                                    merchantActive
-                                        ? 'bg-secondary-container text-on-secondary-container'
-                                        : 'bg-surface-container-highest text-on-surface-variant'
-                                }`}
-                            >
-                                {merchantActive ? 'Aktif' : 'Tutup'}
-                            </span>
+                            <Badge variant={merchantActive ? 'success' : 'muted'}>
+                                <BadgeText>{merchantActive ? 'Aktif' : 'Tutup'}</BadgeText>
+                            </Badge>
                         </div>
                     </div>
                 )}
@@ -212,17 +207,18 @@ export default function PortalLayout({
                         <p className="mt-0.5 text-[11px] font-medium text-on-surface-variant">
                             {currentUser.role === 'admin' ? 'Super Admin' : 'Mitra UMKM'}
                         </p>
-                        <button
+                        <Button
                             type="button"
+                            variant="outline"
                             onClick={() => {
                                 onNavigate?.();
                                 router.post('/logout');
                             }}
-                            className="mt-2.5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-xs font-semibold text-on-surface transition-colors hover:bg-surface-container-high"
+                            className="mt-2.5 w-full rounded-xl bg-surface-container-low text-xs hover:bg-surface-container-high"
                         >
                             <LogOut className="h-4 w-4 text-primary" aria-hidden="true" />
                             <span>Keluar Portal</span>
-                        </button>
+                        </Button>
                     </div>
                 )}
 
@@ -300,14 +296,22 @@ export default function PortalLayout({
                             <div className="flex items-center gap-2.5">
                                 <Link
                                     href="/pesanan"
-                                    className="hidden min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-3.5 py-1.5 text-xs font-semibold text-on-surface transition-colors hover:bg-surface-container-low sm:inline-flex"
+                                    className={buttonStyle({
+                                        variant: 'outline',
+                                        size: 'sm',
+                                        class: 'hidden min-h-[38px] px-3.5 sm:inline-flex',
+                                    })}
                                 >
                                     <ShieldCheck className="h-3.5 w-3.5 text-secondary" aria-hidden="true" />
                                     <span>Verifikasi Pesanan</span>
                                 </Link>
                                 <Link
                                     href="/stok"
-                                    className="inline-flex min-h-[38px] shrink-0 items-center gap-2 rounded-full bg-primary-container px-4 py-1.5 text-xs font-semibold text-on-primary transition-colors hover:bg-primary"
+                                    className={buttonStyle({
+                                        variant: 'default',
+                                        size: 'sm',
+                                        class: 'min-h-[38px] px-4',
+                                    })}
                                 >
                                     <Package className="h-4 w-4" aria-hidden="true" />
                                     <span>Atur Stok</span>
@@ -318,13 +322,9 @@ export default function PortalLayout({
 
                     <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
                         {showFlash && flashMessage && (
-                            <div
-                                role={isErrorFlash ? 'alert' : 'status'}
-                                className={`flex items-start justify-between gap-3 rounded-2xl border px-4 py-3 text-sm ${
-                                    isErrorFlash
-                                        ? 'border-error/30 bg-error-container text-on-error-container'
-                                        : 'border-secondary/30 bg-secondary-container text-on-secondary-container'
-                                }`}
+                            <Alert
+                                variant={isErrorFlash ? 'destructive' : 'success'}
+                                className="justify-between gap-3"
                             >
                                 <div className="flex items-start gap-2.5">
                                     {isErrorFlash ? (
@@ -332,17 +332,19 @@ export default function PortalLayout({
                                     ) : (
                                         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                                     )}
-                                    <p className="font-medium">{flashMessage}</p>
+                                    <AlertText>{flashMessage}</AlertText>
                                 </div>
-                                <button
+                                <Button
                                     type="button"
+                                    variant="ghost"
+                                    size="icon"
                                     onClick={() => setDismissedFlash(flashMessage)}
                                     aria-label="Tutup notifikasi"
-                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg hover:bg-black/5"
+                                    className="min-h-[32px] min-w-[32px] rounded-lg p-1 hover:bg-black/5"
                                 >
                                     <X className="h-4 w-4" aria-hidden="true" />
-                                </button>
-                            </div>
+                                </Button>
+                            </Alert>
                         )}
 
                         {children}

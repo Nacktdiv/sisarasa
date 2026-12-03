@@ -1,6 +1,17 @@
 import { Head, useForm, usePage } from '@inertiajs/react';
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Lock } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import {
+    Alert,
+    AlertText,
+    Button,
+    ButtonSpinner,
+    ButtonText,
+    Card,
+    Heading,
+    Input,
+    InputField,
+} from '@/Components/ui';
 import type { SharedPortalProps } from '@/types/portal';
 
 export default function Login() {
@@ -45,30 +56,24 @@ export default function Login() {
                     </div>
 
                     {flashSuccess && (
-                        <div
-                            role="status"
-                            className="flex items-start gap-2.5 rounded-2xl border border-secondary/30 bg-secondary-container px-4 py-3 text-sm font-medium text-on-secondary-container"
-                        >
+                        <Alert variant="success">
                             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                            <span>{flashSuccess}</span>
-                        </div>
+                            <AlertText>{flashSuccess}</AlertText>
+                        </Alert>
                     )}
 
                     {flashError && (
-                        <div
-                            role="alert"
-                            className="flex items-start gap-2.5 rounded-2xl border border-error/30 bg-error-container px-4 py-3 text-sm font-medium text-on-error-container"
-                        >
+                        <Alert variant="destructive">
                             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                            <span>{flashError}</span>
-                        </div>
+                            <AlertText>{flashError}</AlertText>
+                        </Alert>
                     )}
 
-                    <section className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm sm:p-7">
+                    <Card as="section" className="p-6 shadow-sm sm:p-7">
                         <div className="space-y-1">
-                            <h2 className="text-lg font-bold text-on-surface">
+                            <Heading as="h2" size="lg">
                                 Masuk ke Dashboard
-                            </h2>
+                            </Heading>
                             <p className="text-sm text-on-surface-variant">
                                 Gunakan akun mitra atau admin terdaftar. Akun pembeli mengakses lewat aplikasi mobile.
                             </p>
@@ -82,7 +87,7 @@ export default function Login() {
                                 >
                                     Email Akun
                                 </label>
-                                <input
+                                <InputField
                                     id="portal-email"
                                     type="email"
                                     autoComplete="email"
@@ -90,7 +95,7 @@ export default function Login() {
                                     value={form.data.email}
                                     onChange={(event) => form.setData('email', event.target.value)}
                                     placeholder="email@sisarasa.id"
-                                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3.5 py-2.5 text-sm text-on-surface placeholder:text-muted focus:border-primary focus:bg-surface-container-lowest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                                    className="mt-1.5"
                                 />
                                 {form.errors.email && (
                                     <p
@@ -110,36 +115,38 @@ export default function Login() {
                                 >
                                     Kata Sandi
                                 </label>
-                                <div className="relative mt-1.5">
-                                    <input
+                                <Input className="mt-1.5 pr-1">
+                                    <InputField
                                         id="portal-password"
                                         type={showPassword ? 'text' : 'password'}
                                         autoComplete="current-password"
                                         required
+                                        embedded
                                         value={form.data.password}
                                         onChange={(event) =>
                                             form.setData('password', event.target.value)
                                         }
                                         placeholder="Masukkan kata sandi"
-                                        className="min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low py-2.5 pr-12 pl-3.5 text-sm text-on-surface placeholder:text-muted focus:border-primary focus:bg-surface-container-lowest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                                     />
-                                    <button
+                                    <Button
                                         type="button"
+                                        variant="ghost"
+                                        size="icon"
                                         onClick={() => setShowPassword((prev) => !prev)}
                                         aria-label={
                                             showPassword
                                                 ? 'Sembunyikan kata sandi'
                                                 : 'Tampilkan kata sandi'
                                         }
-                                        className="absolute top-1/2 right-1.5 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-primary"
+                                        className="min-h-[38px] min-w-[38px] rounded-lg p-1.5"
                                     >
                                         {showPassword ? (
                                             <EyeOff className="h-4 w-4" aria-hidden="true" />
                                         ) : (
                                             <Eye className="h-4 w-4" aria-hidden="true" />
                                         )}
-                                    </button>
-                                </div>
+                                    </Button>
+                                </Input>
                                 {form.errors.password && (
                                     <p
                                         role="alert"
@@ -163,16 +170,22 @@ export default function Login() {
                                 <span>Ingat sesi login di browser ini</span>
                             </label>
 
-                            <button
+                            <Button
                                 type="submit"
                                 disabled={form.processing}
-                                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
+                                className="w-full"
                             >
-                                <Lock className="h-4 w-4" aria-hidden="true" />
-                                <span>{form.processing ? 'Memverifikasi...' : 'Masuk ke Portal'}</span>
-                            </button>
+                                {form.processing ? (
+                                    <ButtonSpinner />
+                                ) : (
+                                    <Lock className="h-4 w-4" aria-hidden="true" />
+                                )}
+                                <ButtonText>
+                                    {form.processing ? 'Memverifikasi...' : 'Masuk ke Portal'}
+                                </ButtonText>
+                            </Button>
                         </form>
-                    </section>
+                    </Card>
                 </main>
             </div>
         </>
