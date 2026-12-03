@@ -1,0 +1,8 @@
+{
+  "app": {
+    "components": "src/components/ui"
+  },
+  "tailwind": {
+    "config": "src/global.css"
+  }
+}

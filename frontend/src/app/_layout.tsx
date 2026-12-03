@@ -1,3 +1,5 @@
+import '@/global.css';
+
 import {
   PlusJakartaSans_400Regular,
   PlusJakartaSans_500Medium,
@@ -14,6 +16,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useColorScheme } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { Colors } from '@/constants/theme';
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
 import { parseSisarasaDeepLink } from '@/lib/deep-link';
@@ -109,20 +112,22 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <DeepLinkListener />
-        <ThemeProvider value={navigationTheme}>
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="(driver)" />
-            <Stack.Screen name="login" />
-            <Stack.Screen name="merchants/[id]" />
-            <Stack.Screen name="checkout" />
-            <Stack.Screen name="orders/[id]/claim" />
-            <Stack.Screen name="orders/[id]/tracking" />
-          </Stack>
-        </ThemeProvider>
-      </AuthProvider>
+      <GluestackUIProvider mode={isDark ? 'dark' : 'light'}>
+        <AuthProvider>
+          <DeepLinkListener />
+          <ThemeProvider value={navigationTheme}>
+            <Stack screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="(driver)" />
+              <Stack.Screen name="login" />
+              <Stack.Screen name="merchants/[id]" />
+              <Stack.Screen name="checkout" />
+              <Stack.Screen name="orders/[id]/claim" />
+              <Stack.Screen name="orders/[id]/tracking" />
+            </Stack>
+          </ThemeProvider>
+        </AuthProvider>
+      </GluestackUIProvider>
     </SafeAreaProvider>
   );
 }

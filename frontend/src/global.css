@@ -1,0 +1,88 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+@import "nativewind/theme";
+
+/* SisaRasa Warm Artisan design tokens for NativeWind v5 + gluestack-ui v5 */
+@layer theme {
+  :root {
+    --primary: 158 67 42;
+    --primary-strong: 127 44 21;
+    --primary-foreground: 255 255 255;
+    --card: 255 255 255;
+    --secondary: 79 101 62;
+    --secondary-foreground: 255 255 255;
+    --secondary-muted: 207 232 183;
+    --secondary-muted-foreground: 56 76 41;
+    --background: 255 248 245;
+    --popover: 255 255 255;
+    --popover-foreground: 34 26 21;
+    --muted: 251 235 227;
+    --muted-foreground: 86 66 61;
+    --destructive: 186 26 26;
+    --destructive-foreground: 255 255 255;
+    --destructive-muted: 255 218 214;
+    --destructive-muted-foreground: 147 0 10;
+    --foreground: 34 26 21;
+    --border: 220 192 186;
+    --input: 220 192 186;
+    --ring: 127 44 21;
+    --accent: 255 220 193;
+    --accent-foreground: 108 58 0;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --primary: 158 67 42;
+      --primary-strong: 255 181 161;
+      --primary-foreground: 255 255 255;
+      --card: 36 27 22;
+      --secondary: 79 101 62;
+      --secondary-foreground: 255 255 255;
+      --secondary-muted: 42 59 30;
+      --secondary-muted-foreground: 210 234 186;
+      --background: 24 18 14;
+      --popover: 36 27 22;
+      --popover-foreground: 250 240 234;
+      --muted: 49 37 31;
+      --muted-foreground: 215 195 186;
+      --destructive: 186 26 26;
+      --destructive-foreground: 255 255 255;
+      --destructive-muted: 91 20 16;
+      --destructive-muted-foreground: 255 218 214;
+      --foreground: 250 240 234;
+      --border: 75 58 50;
+      --input: 75 58 50;
+      --ring: 255 181 161;
+      --accent: 74 40 0;
+      --accent-foreground: 255 184 119;
+    }
+  }
+}
+
+@theme inline {
+  --color-primary: rgb(var(--primary));
+  --color-primary-strong: rgb(var(--primary-strong));
+  --color-primary-foreground: rgb(var(--primary-foreground));
+  --color-card: rgb(var(--card));
+  --color-card-foreground: rgb(var(--foreground));
+  --color-secondary: rgb(var(--secondary));
+  --color-secondary-foreground: rgb(var(--secondary-foreground));
+  --color-secondary-muted: rgb(var(--secondary-muted));
+  --color-secondary-muted-foreground: rgb(var(--secondary-muted-foreground));
+  --color-background: rgb(var(--background));
+  --color-popover: rgb(var(--popover));
+  --color-popover-foreground: rgb(var(--popover-foreground));
+  --color-muted: rgb(var(--muted));
+  --color-muted-foreground: rgb(var(--muted-foreground));
+  --color-destructive: rgb(var(--destructive));
+  --color-destructive-foreground: rgb(var(--destructive-foreground));
+  --color-destructive-muted: rgb(var(--destructive-muted));
+  --color-destructive-muted-foreground: rgb(var(--destructive-muted-foreground));
+  --color-foreground: rgb(var(--foreground));
+  --color-border: rgb(var(--border));
+  --color-input: rgb(var(--input));
+  --color-ring: rgb(var(--ring));
+  --color-accent: rgb(var(--accent));
+  --color-accent-foreground: rgb(var(--accent-foreground));
+}
