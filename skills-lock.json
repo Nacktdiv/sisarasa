@@ -1,54 +1,68 @@
 {
-  "version": 2,
   "skills": {
     "API Contract Sync Manager": {
-      "source": "ananddtyagi/cc-marketplace",
       "commit": "b643305146890bda9b2e694d2c42206ae4d0a4df",
-      "sourceType": "github",
+      "computedHash": "fd03d0f8a87877cd7f4a75a4850eccd11517a9ce2d0e76f595d5ccb121830ce1",
       "skillPath": "plugins/api-contract-sync-manager/skills/api-contract-sync/SKILL.md",
-      "computedHash": "fd03d0f8a87877cd7f4a75a4850eccd11517a9ce2d0e76f595d5ccb121830ce1"
+      "source": "ananddtyagi/cc-marketplace",
+      "sourceType": "github"
     },
     "code-reviewer": {
-      "source": "google-gemini/gemini-cli",
       "commit": "e98c23e8a77afc4fea24b014a37a8d38d4483169",
-      "sourceType": "github",
+      "computedHash": "3060534db08f76b408defdbd892ec49bf5bf032e04b797cd76004131ca5eadc3",
       "skillPath": ".gemini/skills/code-reviewer/SKILL.md",
-      "computedHash": "3060534db08f76b408defdbd892ec49bf5bf032e04b797cd76004131ca5eadc3"
+      "source": "google-gemini/gemini-cli",
+      "sourceType": "github"
     },
     "expo-react-native-typescript": {
-      "source": "Mindrally/skills",
       "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
-      "sourceType": "github",
+      "computedHash": "82340805f81ab85de16f9034aed43eff6f3140546419e04f271e01db6e81f91d",
       "skillPath": "expo-react-native-typescript/SKILL.md",
-      "computedHash": "82340805f81ab85de16f9034aed43eff6f3140546419e04f271e01db6e81f91d"
+      "source": "Mindrally/skills",
+      "sourceType": "github"
     },
     "git-workflow-and-versioning": {
-      "source": "addyosmani/agent-skills",
       "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
-      "sourceType": "github",
+      "computedHash": "860b88bf82d823eaed15b9b9fa9ce4273f94c7bdcf3aeaa3e6649eb578763d4b",
       "skillPath": "skills/git-workflow-and-versioning/SKILL.md",
-      "computedHash": "860b88bf82d823eaed15b9b9fa9ce4273f94c7bdcf3aeaa3e6649eb578763d4b"
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
+    },
+    "gluestack-ui-v5": {
+      "commit": "12ba10a0df78a65934d15fb217d9c89df949f826",
+      "computedHash": "70e15d32919cd3aa1742271c9289e59a6d1a005d4eb9539ba262998fbf1f0834",
+      "skillPath": ".agents/skills/gluestack-ui-v5/SKILL.md",
+      "source": "gluestack/agent-skills",
+      "sourceType": "github"
     },
     "laravel-specialist": {
-      "source": "Jeffallan/claude-skills",
       "commit": "111c923e6f2dd4ce293265af55662f1c36deb823",
-      "sourceType": "github",
+      "computedHash": "73b5e1dc7d92f052acf7ec86ceeb7c673d6f8a14213ac82553e8be66dbb24f8c",
       "skillPath": "plugin/skills/laravel-specialist/SKILL.md",
-      "computedHash": "73b5e1dc7d92f052acf7ec86ceeb7c673d6f8a14213ac82553e8be66dbb24f8c"
+      "source": "Jeffallan/claude-skills",
+      "sourceType": "github"
     },
     "ponytail": {
-      "source": "DietrichGebert/ponytail",
       "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
-      "sourceType": "github",
+      "computedHash": "56d72677aca02689ac89bd48734e8c19b40ab86716d1257eaf5f1238b43cda6b",
       "skillPath": "skills/ponytail/SKILL.md",
-      "computedHash": "56d72677aca02689ac89bd48734e8c19b40ab86716d1257eaf5f1238b43cda6b"
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
     },
     "software-design-philosophy": {
-      "source": "wondelai/skills",
       "commit": "436074a61568d7805e94607bdedec4a73784a6da",
-      "sourceType": "github",
+      "computedHash": "f2f5a2f4e131cc7b8b29e05c80321b56b933ef6a00189725306a745e7b5dc122",
       "skillPath": "software-design-philosophy/SKILL.md",
-      "computedHash": "f2f5a2f4e131cc7b8b29e05c80321b56b933ef6a00189725306a745e7b5dc122"
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
+    "ui-taste": {
+      "computedHash": "85da37a788dc4b5b63411e5681403d930b1077604a20497739fa05c8d21f01fc",
+      "source": "uizze.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://uizze.sh/",
+      "wellKnownDigest": "sha256:f26d607ceb3f3a6fa8c98f8dbcb2b1aeb0392de1953e826bb8893d9e49983bf9"
     }
-  }
+  },
+  "version": 2
 }
