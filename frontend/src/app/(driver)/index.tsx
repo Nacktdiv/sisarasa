@@ -3,20 +3,23 @@ import { Image } from 'expo-image';
 import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useColorScheme,
-  View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { RefreshControl, useColorScheme } from 'react-native';
 
 import { OfflineBanner } from '@/components/offline-banner';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Alert, AlertText } from '@/components/ui/alert';
+import { Badge, BadgeText } from '@/components/ui/badge';
+import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Divider } from '@/components/ui/divider';
+import { Heading } from '@/components/ui/heading';
+import { HStack } from '@/components/ui/hstack';
+import { SafeAreaView } from '@/components/ui/safe-area-view';
+import { ScrollView } from '@/components/ui/scroll-view';
+import { Spinner } from '@/components/ui/spinner';
+import { Switch } from '@/components/ui/switch';
+import { Text } from '@/components/ui/text';
+import { VStack } from '@/components/ui/vstack';
+import { Colors } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import { formatRupiah, getEdibilityMeta } from '@/lib/format';
 import {
@@ -94,9 +97,9 @@ export default function DriverIncomingOrdersScreen() {
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+    <SafeAreaView className="flex-1 bg-background">
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={{ padding: 16 }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -104,239 +107,162 @@ export default function DriverIncomingOrdersScreen() {
             tintColor={colors.primaryContainer}
           />
         }>
-        <View style={styles.header}>
-          <View style={styles.brandRow}>
-            <Image
-              source={require('../../../assets/images/brand-logo.png')}
-              style={styles.logo}
-              contentFit="contain"
-              accessibilityLabel="Logo SisaRasa"
-            />
-            <View>
-              <Text style={[styles.title, { color: colors.primary }]}>SisaRasa Kurir</Text>
-              <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-                {user?.name ?? 'Driver'} · Kota Kediri
-              </Text>
-            </View>
-          </View>
-
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setOnline((prev) => !prev)}
-            style={[
-              styles.statusBtn,
-              {
-                backgroundColor: online ? colors.secondaryMuted : colors.backgroundContainer,
-                borderColor: online ? colors.secondary : colors.border,
-              },
-            ]}>
-            <View
-              style={[
-                styles.dot,
-                { backgroundColor: online ? colors.secondary : colors.muted },
-              ]}
-            />
-            <Text
-              style={[
-                styles.statusText,
-                { color: online ? colors.onSecondaryMuted : colors.textSecondary },
-              ]}>
-              {online ? 'On Bid' : 'Istirahat'}
-            </Text>
-          </Pressable>
-        </View>
-
-        <OfflineBanner onRetry={() => void loadJobs()} />
-
-        {errorMessage && (
-          <View style={[styles.errorBox, { backgroundColor: colors.dangerMuted }]}>
-            <Ionicons name="alert-circle" size={18} color={colors.danger} />
-            <Text style={[styles.errorText, { color: colors.danger }]}>{errorMessage}</Text>
-          </View>
-        )}
-
-        {!online ? (
-          <View
-            style={[
-              styles.stateCard,
-              { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-            ]}>
-            <Ionicons name="pause-circle-outline" size={32} color={colors.muted} />
-            <Text style={[styles.stateTitle, { color: colors.text }]}>
-              Status Anda Sedang Istirahat
-            </Text>
-            <Text style={[styles.stateDesc, { color: colors.textSecondary }]}>
-              Aktifkan tombol On Bid di pojok kanan atas untuk menerima order pengantaran baru.
-            </Text>
-          </View>
-        ) : loading ? (
-          <View
-            style={[
-              styles.stateCard,
-              { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-            ]}>
-            <ActivityIndicator size="small" color={colors.primaryContainer} />
-            <Text style={[styles.stateDesc, { color: colors.textSecondary }]}>
-              Mencari tugas pengantaran di sekitar Anda...
-            </Text>
-          </View>
-        ) : orders.length === 0 ? (
-          <View
-            style={[
-              styles.stateCard,
-              { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-            ]}>
-            <Ionicons name="bicycle-outline" size={32} color={colors.muted} />
-            <Text style={[styles.stateTitle, { color: colors.text }]}>
-              Belum ada order delivery masuk
-            </Text>
-            <Text style={[styles.stateDesc, { color: colors.textSecondary }]}>
-              Tarik layar ke bawah untuk menyegarkan antrean pesanan siap antar.
-            </Text>
-          </View>
-        ) : (
-          orders.map((order) => {
-            const merchant = order.box?.merchant;
-            const edibility = getEdibilityMeta(
-              order.box?.edibility_status,
-              order.box?.quality_score,
-              colors,
-            );
-            const busy = acceptingId === order.id;
-
-            return (
-              <View
-                key={order.id}
-                style={[
-                  styles.jobCard,
-                  { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-                ]}>
-                <View style={styles.rowBetween}>
-                  <View style={[styles.badge, { backgroundColor: edibility.backgroundColor }]}>
-                    <Text style={[styles.badgeText, { color: edibility.textColor }]}>
-                      {edibility.shortLabel}
-                    </Text>
-                  </View>
-                  <Text style={[styles.feeText, { color: colors.secondary }]}>
-                    Ongkir +{formatRupiah(order.delivery_fee)}
-                  </Text>
-                </View>
-
-                <Text style={[styles.boxTitle, { color: colors.text }]}>
-                  {order.box?.title ?? 'Surprise Box'} ({order.qr_token})
+        <VStack space="md">
+          {/* Driver Header & Online Switch */}
+          <HStack space="sm" className="items-center justify-between">
+            <HStack space="sm" className="flex-1 items-center">
+              <Image
+                source={require('../../../assets/images/brand-logo.png')}
+                style={{ width: 38, height: 38, borderRadius: 19 }}
+                contentFit="contain"
+                accessibilityLabel="Logo SisaRasa"
+              />
+              <VStack>
+                <Heading size="md" className="text-primary dark:text-primary-strong">
+                  SisaRasa Kurir
+                </Heading>
+                <Text size="xs" className="text-muted-foreground">
+                  {user?.name ?? 'Driver'} · Kota Kediri
                 </Text>
+              </VStack>
+            </HStack>
 
-                <View style={[styles.routeBox, { backgroundColor: colors.backgroundContainer }]}>
-                  <View style={styles.routeLine}>
-                    <Ionicons name="storefront" size={15} color={colors.primary} />
-                    <Text style={[styles.routeText, { color: colors.text }]}>
-                      Ambil: {merchant?.store_name} — {merchant?.address ?? 'Outlet Kota Kediri'}
-                    </Text>
-                  </View>
-                  <View style={styles.routeLine}>
-                    <Ionicons name="location" size={15} color={colors.secondary} />
-                    <Text style={[styles.routeText, { color: colors.text }]}>
-                      Antar: {order.delivery_address ?? 'Alamat Pembeli'}
-                    </Text>
-                  </View>
-                  {order.delivery_notes && (
-                    <Text style={[styles.noteText, { color: colors.textSecondary }]}>
-                      Catatan: {order.delivery_notes}
-                    </Text>
-                  )}
-                </View>
+            <HStack space="xs" className="items-center">
+              <Text
+                size="xs"
+                bold
+                className={online ? 'text-secondary-muted-foreground' : 'text-muted-foreground'}>
+                {online ? 'On Bid' : 'Istirahat'}
+              </Text>
+              <Switch
+                value={online}
+                onValueChange={setOnline}
+                accessibilityLabel="Status On Bid Kurir"
+              />
+            </HStack>
+          </HStack>
 
-                <Pressable
-                  accessibilityRole="button"
-                  disabled={busy}
-                  onPress={() => void handleAcceptOrder(order.id)}
-                  style={[
-                    styles.acceptBtn,
-                    { backgroundColor: colors.primaryContainer, opacity: busy ? 0.65 : 1 },
-                  ]}>
-                  {busy ? (
-                    <ActivityIndicator size="small" color={colors.onPrimary} />
-                  ) : (
-                    <>
-                      <Ionicons name="checkmark-circle-outline" size={18} color={colors.onPrimary} />
-                      <Text style={[styles.acceptText, { color: colors.onPrimary }]}>
-                        Ambil Tugas Pengantaran
-                      </Text>
-                    </>
-                  )}
-                </Pressable>
-              </View>
-            );
-          })
-        )}
+          <OfflineBanner onRetry={() => void loadJobs()} />
+
+          {errorMessage && (
+            <Alert variant="destructive">
+              <Ionicons name="alert-circle" size={18} color={colors.danger} />
+              <AlertText className="text-xs">{errorMessage}</AlertText>
+            </Alert>
+          )}
+
+          {!online ? (
+            <Card className="items-center p-6">
+              <VStack space="xs" className="items-center">
+                <Ionicons name="pause-circle-outline" size={30} color={colors.muted} />
+                <Text size="md" bold className="text-foreground">
+                  Status Sedang Istirahat
+                </Text>
+                <Text size="xs" className="text-muted-foreground text-center">
+                  Aktifkan On Bid untuk menerima tugas pengantaran baru.
+                </Text>
+              </VStack>
+            </Card>
+          ) : loading ? (
+            <Card className="items-center p-6">
+              <VStack space="sm" className="items-center">
+                <Spinner size="small" color={colors.primaryContainer} />
+                <Text size="xs" className="text-muted-foreground">
+                  Mencari tugas pengantaran di sekitar Anda...
+                </Text>
+              </VStack>
+            </Card>
+          ) : orders.length === 0 ? (
+            <Card className="items-center p-6">
+              <VStack space="xs" className="items-center">
+                <Ionicons name="bicycle-outline" size={30} color={colors.muted} />
+                <Text size="md" bold className="text-foreground">
+                  Belum ada order delivery masuk
+                </Text>
+                <Text size="xs" className="text-muted-foreground text-center">
+                  Tarik layar ke bawah untuk menyegarkan antrean pesanan.
+                </Text>
+              </VStack>
+            </Card>
+          ) : (
+            <VStack space="sm">
+              {orders.map((order) => {
+                const merchant = order.box?.merchant;
+                const edibility = getEdibilityMeta(
+                  order.box?.edibility_status,
+                  order.box?.quality_score,
+                  colors,
+                );
+                const busy = acceptingId === order.id;
+
+                return (
+                  <Card key={order.id}>
+                    <VStack space="sm">
+                      <HStack className="items-center justify-between">
+                        <Badge
+                          className="px-2.5 py-0.5"
+                          style={{ backgroundColor: edibility.backgroundColor }}>
+                          <BadgeText className="text-[11px]" style={{ color: edibility.textColor }}>
+                            {edibility.shortLabel}
+                          </BadgeText>
+                        </Badge>
+                        <Text size="sm" bold className="text-secondary">
+                          Ongkir +{formatRupiah(order.delivery_fee)}
+                        </Text>
+                      </HStack>
+
+                      <Heading size="md" className="text-foreground">
+                        {order.box?.title ?? 'Surprise Box'} ({order.qr_token})
+                      </Heading>
+
+                      <Divider />
+
+                      <VStack space="xs">
+                        <HStack space="xs" className="items-start">
+                          <Ionicons name="storefront" size={15} color={colors.primary} />
+                          <Text size="xs" className="flex-1 text-foreground leading-4">
+                            Ambil: {merchant?.store_name} — {merchant?.address ?? 'Outlet Kediri'}
+                          </Text>
+                        </HStack>
+                        <HStack space="xs" className="items-start">
+                          <Ionicons name="location" size={15} color={colors.secondary} />
+                          <Text size="xs" className="flex-1 text-foreground leading-4">
+                            Antar: {order.delivery_address ?? 'Alamat Pembeli'}
+                          </Text>
+                        </HStack>
+                        {order.delivery_notes && (
+                          <Text size="xs" className="text-muted-foreground">
+                            Catatan: {order.delivery_notes}
+                          </Text>
+                        )}
+                      </VStack>
+
+                      <Button
+                        disabled={busy}
+                        onPress={() => void handleAcceptOrder(order.id)}
+                        size="default"
+                        variant="default">
+                        {busy ? (
+                          <ButtonSpinner color={colors.onPrimary} />
+                        ) : (
+                          <Ionicons
+                            name="checkmark-circle-outline"
+                            size={18}
+                            color={colors.onPrimary}
+                          />
+                        )}
+                        <ButtonText size="sm">
+                          {busy ? 'Mengambil...' : 'Ambil Tugas Pengantaran'}
+                        </ButtonText>
+                      </Button>
+                    </VStack>
+                  </Card>
+                );
+              })}
+            </VStack>
+          )}
+        </VStack>
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1 },
-  content: { padding: Spacing.three, gap: Spacing.three },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Spacing.two,
-  },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  logo: { width: 38, height: 38, borderRadius: 19 },
-  title: { fontSize: 19, fontWeight: '800' },
-  subtitle: { fontSize: 12, fontWeight: '600' },
-  statusBtn: {
-    minHeight: 40,
-    paddingHorizontal: 14,
-    borderRadius: Radius.pill,
-    borderWidth: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  dot: { width: 8, height: 8, borderRadius: 4 },
-  statusText: { fontSize: 12, fontWeight: '700' },
-  errorBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    padding: 12,
-    borderRadius: Radius.md,
-  },
-  errorText: { flex: 1, fontSize: 13, fontWeight: '600' },
-  stateCard: {
-    padding: Spacing.four,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    alignItems: 'center',
-    gap: Spacing.two,
-  },
-  stateTitle: { fontSize: 15, fontWeight: '700', textAlign: 'center' },
-  stateDesc: { fontSize: 13, textAlign: 'center', lineHeight: 19 },
-  jobCard: {
-    padding: Spacing.three,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    gap: 10,
-  },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: Radius.pill },
-  badgeText: { fontSize: 11, fontWeight: '700' },
-  feeText: { fontSize: 15, fontWeight: '800' },
-  boxTitle: { fontSize: 16, fontWeight: '700' },
-  routeBox: { padding: 12, borderRadius: Radius.md, gap: 8 },
-  routeLine: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  routeText: { flex: 1, fontSize: 13, fontWeight: '600', lineHeight: 18 },
-  noteText: { fontSize: 12, fontStyle: 'italic' },
-  acceptBtn: {
-    minHeight: 48,
-    borderRadius: Radius.pill,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  acceptText: { fontSize: 14, fontWeight: '700' },
-});

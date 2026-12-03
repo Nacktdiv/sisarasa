@@ -5,10 +5,17 @@ import { Alert, AlertText } from '@/components/ui/alert';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Divider } from '@/components/ui/divider';
+import {
+  FormControl,
+  FormControlLabel,
+  FormControlLabelText,
+} from '@/components/ui/form-control';
 import { Heading } from '@/components/ui/heading';
 import { HStack } from '@/components/ui/hstack';
 import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
+import { Textarea, TextareaInput } from '@/components/ui/textarea';
 import { VStack } from '@/components/ui/vstack';
 import { Colors } from '@/constants/theme';
 import {
@@ -99,100 +106,110 @@ export function FeedbackSectionCard({ authenticated }: FeedbackSectionCardProps)
   }
 
   return (
-    <Card className="p-4 gap-3">
-      <VStack className="gap-1">
-        <Heading size="md" className="text-foreground">
-          Kirim Feedback &amp; Laporan ke Admin
-        </Heading>
-        <Text size="xs" className="text-muted-foreground leading-4">
-          Laporkan kendala aplikasi, keluhan pengantaran, atau saran perbaikan layanan.
-        </Text>
-      </VStack>
-
-      <HStack space="sm" className="flex-wrap">
-        {CATEGORY_OPTIONS.map((item) => {
-          const active = category === item.id;
-          return (
-            <Button
-              key={item.id}
-              onPress={() => setCategory(item.id)}
-              size="default"
-              variant={active ? 'default' : 'outline'}
-              className="px-3.5">
-              <ButtonText size="sm">{item.label}</ButtonText>
-            </Button>
-          );
-        })}
-      </HStack>
-
-      <Input>
-        <InputField
-          value={subject}
-          onChangeText={setSubject}
-          maxLength={140}
-          placeholder="Judul singkat kendala / masukan..."
-          placeholderTextColor={colors.muted}
-          accessibilityLabel="Judul singkat feedback"
-        />
-      </Input>
-
-      <Input className="min-h-[88px] items-start py-2">
-        <InputField
-          value={message}
-          onChangeText={setMessage}
-          maxLength={2000}
-          multiline
-          numberOfLines={3}
-          textAlignVertical="top"
-          placeholder="Tulis detail laporan Anda untuk Admin..."
-          placeholderTextColor={colors.muted}
-          accessibilityLabel="Detail laporan feedback"
-          className="h-auto min-h-[72px]"
-        />
-      </Input>
-
-      {errorMsg && (
-        <Alert variant="destructive">
-          <AlertText className="text-xs">{errorMsg}</AlertText>
-        </Alert>
-      )}
-      {feedbackMsg && (
-        <Alert variant="success">
-          <AlertText className="text-xs">{feedbackMsg}</AlertText>
-        </Alert>
-      )}
-
-      <Button disabled={submitting} onPress={() => void handleSubmit()} variant="default">
-        {submitting && <ButtonSpinner color={colors.onPrimary} />}
-        <ButtonText size="sm">
-          {submitting ? 'Mengirim...' : 'Kirim ke Admin SisaRasa'}
-        </ButtonText>
-      </Button>
-
-      {reports.length > 0 && (
-        <VStack space="sm" className="border-t border-border pt-3 mt-1">
-          <Text size="sm" bold className="text-foreground">
-            Riwayat Laporan Anda ({reports.length})
+    <Card className="p-4">
+      <VStack space="md">
+        <VStack space="xs">
+          <Heading size="md" className="text-foreground">
+            Feedback &amp; Laporan ke Admin
+          </Heading>
+          <Text size="xs" className="text-muted-foreground leading-4">
+            Laporkan kendala aplikasi, keluhan, atau saran perbaikan layanan.
           </Text>
-          {reports.slice(0, 3).map((report) => (
-            <Card key={report.id} size="sm" className="bg-muted border-border p-3 gap-1.5">
-              <HStack space="sm" className="justify-between items-center">
-                <Text size="xs" bold className="flex-1 text-foreground" numberOfLines={1}>
-                  {report.subject}
-                </Text>
-                <Badge variant="muted">
-                  <BadgeText>{STATUS_LABELS[report.status] ?? report.status}</BadgeText>
-                </Badge>
-              </HStack>
-              {report.admin_note && (
-                <Text size="xs" className="text-secondary-muted-foreground font-semibold">
-                  Balasan Admin: {report.admin_note}
-                </Text>
-              )}
-            </Card>
-          ))}
         </VStack>
-      )}
+
+        <HStack space="xs" className="flex-wrap">
+          {CATEGORY_OPTIONS.map((item) => {
+            const active = category === item.id;
+            return (
+              <Button
+                key={item.id}
+                onPress={() => setCategory(item.id)}
+                size="sm"
+                variant={active ? 'default' : 'outline'}>
+                <ButtonText size="sm">{item.label}</ButtonText>
+              </Button>
+            );
+          })}
+        </HStack>
+
+        <FormControl isRequired>
+          <FormControlLabel>
+            <FormControlLabelText>Judul</FormControlLabelText>
+          </FormControlLabel>
+          <Input>
+            <InputField
+              value={subject}
+              onChangeText={setSubject}
+              maxLength={140}
+              placeholder="Judul singkat kendala / masukan..."
+              placeholderTextColor={colors.muted}
+              accessibilityLabel="Judul singkat feedback"
+            />
+          </Input>
+        </FormControl>
+
+        <FormControl isRequired>
+          <FormControlLabel>
+            <FormControlLabelText>Detail Laporan</FormControlLabelText>
+          </FormControlLabel>
+          <Textarea size="md">
+            <TextareaInput
+              value={message}
+              onChangeText={setMessage}
+              maxLength={2000}
+              numberOfLines={3}
+              placeholder="Tulis detail laporan Anda untuk Admin..."
+              placeholderTextColor={colors.muted}
+              accessibilityLabel="Detail laporan feedback"
+            />
+          </Textarea>
+        </FormControl>
+
+        {errorMsg && (
+          <Alert variant="destructive">
+            <AlertText className="text-xs">{errorMsg}</AlertText>
+          </Alert>
+        )}
+        {feedbackMsg && (
+          <Alert variant="success">
+            <AlertText className="text-xs">{feedbackMsg}</AlertText>
+          </Alert>
+        )}
+
+        <Button disabled={submitting} onPress={() => void handleSubmit()} variant="default">
+          {submitting && <ButtonSpinner color={colors.onPrimary} />}
+          <ButtonText size="sm">
+            {submitting ? 'Mengirim...' : 'Kirim ke Admin'}
+          </ButtonText>
+        </Button>
+
+        {reports.length > 0 && (
+          <VStack space="sm" className="pt-1">
+            <Divider />
+            <Text size="sm" bold className="text-foreground">
+              Riwayat Laporan ({reports.length})
+            </Text>
+            {reports.slice(0, 3).map((report, index) => (
+              <VStack key={report.id} space="xs">
+                {index > 0 && <Divider />}
+                <HStack space="sm" className="justify-between items-center pt-1">
+                  <Text size="xs" bold className="flex-1 text-foreground" numberOfLines={1}>
+                    {report.subject}
+                  </Text>
+                  <Badge variant="muted">
+                    <BadgeText>{STATUS_LABELS[report.status] ?? report.status}</BadgeText>
+                  </Badge>
+                </HStack>
+                {report.admin_note && (
+                  <Text size="xs" className="text-secondary-muted-foreground font-semibold">
+                    Balasan Admin: {report.admin_note}
+                  </Text>
+                )}
+              </VStack>
+            ))}
+          </VStack>
+        )}
+      </VStack>
     </Card>
   );
 }

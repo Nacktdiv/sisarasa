@@ -5,10 +5,11 @@ import { useState } from 'react';
 import { Platform, useColorScheme } from 'react-native';
 
 import { Alert, AlertText } from '@/components/ui/alert';
-import { Button, ButtonText } from '@/components/ui/button';
+import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { HStack } from '@/components/ui/hstack';
 import { Text } from '@/components/ui/text';
+import { VStack } from '@/components/ui/vstack';
 import { Colors } from '@/constants/theme';
 import { formatDateTimeId } from '@/lib/format';
 import { assistOrderPayment, extractApiErrorMessage } from '@/services/api';
@@ -89,71 +90,85 @@ export function PaymentHelpCard({
   };
 
   return (
-    <Card size="sm" className="w-full bg-muted border-border p-3.5 gap-2.5">
-      <HStack space="xs" className="items-center">
-        <Ionicons name="card-outline" size={18} color={colors.primary} />
-        <Text size="sm" bold className="text-foreground">
-          Bantuan Pembayaran (Belum Dibayar)
+    <Card size="sm" className="w-full bg-muted p-3.5">
+      <VStack space="sm">
+        <HStack space="xs" className="items-center">
+          <Ionicons name="card-outline" size={18} color={colors.primary} />
+          <Text size="sm" bold className="text-foreground">
+            Bantuan Pembayaran (Belum Dibayar)
+          </Text>
+        </HStack>
+
+        <Text size="xs" className="text-muted-foreground leading-4">
+          {lockedUntil
+            ? `Selesaikan sebelum ${formatDateTimeId(lockedUntil)}. Muat ulang link jika Snap gagal.`
+            : 'Selesaikan pembayaran agar pesanan segera diproses.'}
         </Text>
-      </HStack>
 
-      <Text size="xs" className="text-muted-foreground leading-4">
-        {lockedUntil
-          ? `Selesaikan sebelum ${formatDateTimeId(lockedUntil)}. Jika Snap macet atau hanya bisa sekali bayar, muat ulang link pembayaran baru.`
-          : 'Selesaikan pembayaran agar pesanan diproses outlet / masuk antrean kurir.'}
-      </Text>
+        {infoMessage && (
+          <Alert variant="success" className="py-2 px-3">
+            <AlertText className="text-xs">{infoMessage}</AlertText>
+          </Alert>
+        )}
+        {errorMessage && (
+          <Alert variant="destructive" className="py-2 px-3">
+            <AlertText className="text-xs">{errorMessage}</AlertText>
+          </Alert>
+        )}
 
-      {infoMessage && (
-        <Alert variant="success" className="py-2 px-3">
-          <AlertText className="text-xs">{infoMessage}</AlertText>
-        </Alert>
-      )}
-      {errorMessage && (
-        <Alert variant="destructive" className="py-2 px-3">
-          <AlertText className="text-xs">{errorMessage}</AlertText>
-        </Alert>
-      )}
-
-      <Button
-        disabled={busyAction !== null}
-        onPress={() => void runAction('retry_snap')}
-        variant="default"
-        size="default">
-        <Ionicons name="refresh-circle-outline" size={18} color={colors.onPrimary} />
-        <ButtonText size="sm">
-          {busyAction === 'retry_snap'
-            ? 'Menyiapkan Link Baru...'
-            : 'Bayar Sekarang / Buat Link Baru'}
-        </ButtonText>
-      </Button>
-
-      <HStack space="sm">
         <Button
           disabled={busyAction !== null}
-          onPress={() => void runAction('sync_status')}
-          variant="outline"
-          size="default"
-          className="flex-1 px-3">
-          <Ionicons name="sync-outline" size={15} color={colors.primary} />
-          <ButtonText size="sm" className="text-primary dark:text-primary-strong">
-            {busyAction === 'sync_status' ? 'Mengecek...' : 'Cek Status Bayar'}
+          onPress={() => void runAction('retry_snap')}
+          variant="default"
+          size="default">
+          {busyAction === 'retry_snap' ? (
+            <ButtonSpinner color={colors.onPrimary} />
+          ) : (
+            <Ionicons name="refresh-circle-outline" size={18} color={colors.onPrimary} />
+          )}
+          <ButtonText size="sm">
+            {busyAction === 'retry_snap'
+              ? 'Menyiapkan Link Baru...'
+              : 'Bayar Sekarang / Link Baru'}
           </ButtonText>
         </Button>
 
-        {sandboxEnabled && (
+        <HStack space="sm">
           <Button
             disabled={busyAction !== null}
-            onPress={() => void runAction('sandbox_confirm')}
-            variant="secondary"
+            onPress={() => void runAction('sync_status')}
+            variant="outline"
             size="default"
             className="flex-1 px-3">
-            <Ionicons name="checkmark-done-outline" size={15} color={colors.onPrimary} />
-            <ButtonText size="sm">
-              {busyAction === 'sandbox_confirm' ? 'Memproses...' : 'Lunas (Sandbox)'}
+            {busyAction === 'sync_status' ? (
+              <ButtonSpinner color={colors.primary} />
+            ) : (
+              <Ionicons name="sync-outline" size={15} color={colors.primary} />
+            )}
+            <ButtonText size="sm" className="text-primary dark:text-primary-strong">
+              {busyAction === 'sync_status' ? 'Mengecek...' : 'Cek Status'}
             </ButtonText>
           </Button>
-        )}
-      </HStack>
+
+          {sandboxEnabled && (
+            <Button
+              disabled={busyAction !== null}
+              onPress={() => void runAction('sandbox_confirm')}
+              variant="secondary"
+              size="default"
+              className="flex-1 px-3">
+              {busyAction === 'sandbox_confirm' ? (
+                <ButtonSpinner color={colors.onPrimary} />
+              ) : (
+                <Ionicons name="checkmark-done-outline" size={15} color={colors.onPrimary} />
+              )}
+              <ButtonText size="sm">
+                {busyAction === 'sandbox_confirm' ? 'Memproses...' : 'Lunas (Sandbox)'}
+              </ButtonText>
+            </Button>
+          )}
+        </HStack>
+      </VStack>
     </Card>
   );
 }

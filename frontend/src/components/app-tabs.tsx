@@ -1,29 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-import { type ColorValue, StyleSheet, useColorScheme, View } from 'react-native';
+import { useColorScheme } from 'react-native';
 
 import { Colors, FontFamily } from '@/constants/theme';
-
-function TabIconWithDot({
-  name,
-  focused,
-  color,
-  size,
-}: {
-  name: keyof typeof Ionicons.glyphMap;
-  focused: boolean;
-  color: ColorValue;
-  size: number;
-}) {
-  const iconColor = typeof color === 'string' ? color : undefined;
-
-  return (
-    <View style={styles.iconWrap}>
-      <Ionicons name={name} size={size} color={iconColor} />
-      {focused && <View style={[styles.activeDot, { backgroundColor: color }]} />}
-    </View>
-  );
-}
 
 export default function AppTabs() {
   const scheme = useColorScheme();
@@ -39,7 +18,7 @@ export default function AppTabs() {
           backgroundColor: colors.backgroundElement,
           borderTopColor: colors.border,
           borderTopWidth: 1,
-          minHeight: 64,
+          minHeight: 62,
           paddingBottom: 8,
           paddingTop: 6,
         },
@@ -53,11 +32,10 @@ export default function AppTabs() {
         options={{
           title: 'Beranda',
           tabBarIcon: ({ focused, size, color }) => (
-            <TabIconWithDot
+            <Ionicons
               name={focused ? 'storefront' : 'storefront-outline'}
-              focused={focused}
-              color={color}
               size={size}
+              color={typeof color === 'string' ? color : undefined}
             />
           ),
         }}
@@ -67,11 +45,10 @@ export default function AppTabs() {
         options={{
           title: 'Pesanan',
           tabBarIcon: ({ focused, size, color }) => (
-            <TabIconWithDot
+            <Ionicons
               name={focused ? 'receipt' : 'receipt-outline'}
-              focused={focused}
-              color={color}
               size={size}
+              color={typeof color === 'string' ? color : undefined}
             />
           ),
         }}
@@ -81,11 +58,10 @@ export default function AppTabs() {
         options={{
           title: 'Dampak',
           tabBarIcon: ({ focused, size, color }) => (
-            <TabIconWithDot
+            <Ionicons
               name={focused ? 'leaf' : 'leaf-outline'}
-              focused={focused}
-              color={color}
               size={size}
+              color={typeof color === 'string' ? color : undefined}
             />
           ),
         }}
@@ -93,16 +69,3 @@ export default function AppTabs() {
     </Tabs>
   );
 }
-
-const styles = StyleSheet.create({
-  iconWrap: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  activeDot: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    marginTop: 2,
-  },
-});

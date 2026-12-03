@@ -1,25 +1,25 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Link, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import {
-  ActivityIndicator,
-  Linking,
-  Platform,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Share,
-  StyleSheet,
-  Text,
-  useColorScheme,
-  View,
-} from 'react-native';
+import { Linking, Platform, RefreshControl, Share, useColorScheme } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OfflineBanner } from '@/components/offline-banner';
 import { PaymentHelpCard } from '@/components/payment-help-card';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Alert, AlertText } from '@/components/ui/alert';
+import { Badge, BadgeText } from '@/components/ui/badge';
+import { Box } from '@/components/ui/box';
+import { Button, ButtonText } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Divider } from '@/components/ui/divider';
+import { Heading } from '@/components/ui/heading';
+import { HStack } from '@/components/ui/hstack';
+import { SafeAreaView } from '@/components/ui/safe-area-view';
+import { ScrollView } from '@/components/ui/scroll-view';
+import { Spinner } from '@/components/ui/spinner';
+import { Text } from '@/components/ui/text';
+import { VStack } from '@/components/ui/vstack';
+import { Colors } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import {
   formatDateTimeId,
@@ -104,9 +104,9 @@ export default function OrdersScreen() {
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+    <SafeAreaView className="flex-1 bg-background">
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={{ padding: 16 }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -114,671 +114,378 @@ export default function OrdersScreen() {
             tintColor={colors.primaryContainer}
           />
         }>
-        <Text style={[styles.title, { color: colors.text }]}>Tiket Self-Pickup</Text>
-        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-          Tunjukkan QR Code atau kode token pesanan kepada kasir mitra saat mengambil Surprise Box.
-        </Text>
-
-        <OfflineBanner onRetry={() => void loadOrders()} />
-
-        {!authLoading && !user ? (
-          <View
-            style={[
-              styles.stateCard,
-              { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-            ]}>
-            <Ionicons name="ticket-outline" size={28} color={colors.primary} />
-            <Text style={[styles.stateTitle, { color: colors.text }]}>
-              Masuk untuk melihat tiket Anda
+        <VStack space="md">
+          <VStack space="xs">
+            <Heading size="xl" className="text-foreground">
+              Pesanan &amp; Tiket
+            </Heading>
+            <Text size="xs" className="text-muted-foreground leading-4">
+              Pantau pengantaran, tunjukkan QR ke kasir, atau beri verifikasi kualitas.
             </Text>
-            <Text style={[styles.stateDesc, { color: colors.textSecondary }]}>
-              Riwayat pembelian dan QR Code self-pickup tersimpan aman pada akun Food Hero Anda.
-            </Text>
-            <Link href="/login" asChild>
-              <Pressable
-                accessibilityRole="button"
-                style={StyleSheet.flatten([styles.primaryBtn, { backgroundColor: colors.primaryContainer }])}>
-                <Text style={[styles.primaryBtnText, { color: colors.onPrimary }]}>
-                  Masuk Akun Food Hero
+          </VStack>
+
+          <OfflineBanner onRetry={() => void loadOrders()} />
+
+          {!authLoading && !user ? (
+            <Card className="items-center p-6">
+              <VStack space="sm" className="items-center">
+                <Ionicons name="ticket-outline" size={28} color={colors.primary} />
+                <Text size="md" bold className="text-foreground text-center">
+                  Masuk untuk melihat pesanan Anda
                 </Text>
-              </Pressable>
-            </Link>
-          </View>
-        ) : loading ? (
-          <View
-            style={[
-              styles.stateCard,
-              { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-            ]}>
-            <ActivityIndicator size="small" color={colors.primaryContainer} />
-            <Text style={[styles.stateDesc, { color: colors.textSecondary }]}>
-              Memuat daftar tiket pesanan...
-            </Text>
-          </View>
-        ) : errorMessage ? (
-          <View
-            style={[
-              styles.stateCard,
-              { backgroundColor: colors.dangerMuted, borderColor: colors.border },
-            ]}>
-            <Ionicons name="alert-circle-outline" size={26} color={colors.danger} />
-            <Text style={[styles.stateTitle, { color: colors.text }]}>
-              Gagal Memuat Tiket
-            </Text>
-            <Text style={[styles.stateDesc, { color: colors.textSecondary }]}>
-              {errorMessage}
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => void loadOrders()}
-              style={[styles.primaryBtn, { backgroundColor: colors.primaryContainer }]}>
-              <Text style={[styles.primaryBtnText, { color: colors.onPrimary }]}>Coba Lagi</Text>
-            </Pressable>
-          </View>
-        ) : orders.length === 0 ? (
-          <View
-            style={[
-              styles.stateCard,
-              { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-            ]}>
-            <Ionicons name="bag-outline" size={28} color={colors.muted} />
-            <Text style={[styles.stateTitle, { color: colors.text }]}>
-              Belum ada tiket pesanan
-            </Text>
-            <Text style={[styles.stateDesc, { color: colors.textSecondary }]}>
-              Pilih Surprise Box di tab Jelajah untuk mendapatkan QR Code pengambilan.
-            </Text>
-            <Link href="/(tabs)" asChild>
-              <Pressable
-                accessibilityRole="button"
-                style={StyleSheet.flatten([styles.primaryBtn, { backgroundColor: colors.primaryContainer }])}>
-                <Text style={[styles.primaryBtnText, { color: colors.onPrimary }]}>
-                  Cari Surprise Box
+                <Text size="xs" className="text-muted-foreground text-center">
+                  Riwayat pembelian dan QR Code self-pickup tersimpan di akun Food Hero.
                 </Text>
-              </Pressable>
-            </Link>
-          </View>
-        ) : (
-          orders.map((order) => {
-            const isDelivery = order.fulfillment_type === 'delivery';
-            const lifecycle = resolveOrderLifecycleStatus(order);
-            const statusMeta = getOrderLifecycleMeta(lifecycle, colors);
-            const conditionMeta = isDelivery
-              ? getFoodConditionMeta(order.food_condition_status, colors)
-              : null;
-            const merchant = order.box?.merchant;
-            const isUnpaid = order.payment_status === 'unpaid';
-            const showQr = !isDelivery && order.payment_status === 'paid' && order.order_status === 'paid';
-
-            return (
-              <View
-                key={order.id}
-                style={[
-                  styles.ticketCard,
-                  { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-                ]}>
-                <View style={styles.ticketHeader}>
-                  <View style={styles.ticketBadgeRow}>
-                    <View
-                      style={[
-                        styles.statusPill,
-                        { backgroundColor: statusMeta.backgroundColor },
-                      ]}>
-                      <Text style={[styles.statusText, { color: statusMeta.textColor }]}>
-                        {statusMeta.label}
-                      </Text>
-                    </View>
-                    <View
-                      style={[
-                        styles.statusPill,
-                        { backgroundColor: colors.backgroundContainer },
-                      ]}>
-                      <Text style={[styles.statusText, { color: colors.textSecondary }]}>
-                        {isDelivery ? 'Pesan Antar' : 'Self-Pickup'}
-                      </Text>
-                    </View>
-                  </View>
-                  <Text style={[styles.paidText, { color: colors.primary }]}>
-                    {formatRupiah(order.total_paid)}
-                  </Text>
-                </View>
-
-                <Text style={[styles.storeName, { color: colors.secondary }]}>
-                  {merchant?.store_name ?? 'Mitra SisaRasa'}
+                <Link href="/login" asChild>
+                  <Button variant="default" size="default" className="mt-1">
+                    <ButtonText size="sm">Masuk Akun Food Hero</ButtonText>
+                  </Button>
+                </Link>
+              </VStack>
+            </Card>
+          ) : loading ? (
+            <Card className="items-center p-6">
+              <VStack space="sm" className="items-center">
+                <Spinner size="small" color={colors.primaryContainer} />
+                <Text size="xs" className="text-muted-foreground">
+                  Memuat daftar pesanan...
                 </Text>
-                <Text style={[styles.boxTitle, { color: colors.text }]}>
-                  {order.box?.title ?? 'Surprise Box'}
+              </VStack>
+            </Card>
+          ) : errorMessage ? (
+            <Card className="items-center bg-destructive-muted p-6">
+              <VStack space="sm" className="items-center">
+                <Ionicons name="alert-circle-outline" size={26} color={colors.danger} />
+                <Text size="md" bold className="text-foreground">
+                  Gagal Memuat Pesanan
                 </Text>
+                <Text size="xs" className="text-muted-foreground text-center">
+                  {errorMessage}
+                </Text>
+                <Button onPress={() => void loadOrders()} variant="default" size="sm">
+                  <ButtonText size="sm">Coba Lagi</ButtonText>
+                </Button>
+              </VStack>
+            </Card>
+          ) : orders.length === 0 ? (
+            <Card className="items-center p-6">
+              <VStack space="sm" className="items-center">
+                <Ionicons name="bag-outline" size={28} color={colors.muted} />
+                <Text size="md" bold className="text-foreground">
+                  Belum ada pesanan
+                </Text>
+                <Text size="xs" className="text-muted-foreground text-center">
+                  Pilih Surprise Box di Jelajah untuk memesan paket hemat.
+                </Text>
+                <Link href="/(tabs)" asChild>
+                  <Button variant="default" size="sm">
+                    <ButtonText size="sm">Cari Surprise Box</ButtonText>
+                  </Button>
+                </Link>
+              </VStack>
+            </Card>
+          ) : (
+            <VStack space="sm">
+              {orders.map((order) => {
+                const isDelivery = order.fulfillment_type === 'delivery';
+                const lifecycle = resolveOrderLifecycleStatus(order);
+                const statusMeta = getOrderLifecycleMeta(lifecycle, colors);
+                const conditionMeta = isDelivery
+                  ? getFoodConditionMeta(order.food_condition_status, colors)
+                  : null;
+                const merchant = order.box?.merchant;
+                const isUnpaid = order.payment_status === 'unpaid';
+                const showQr =
+                  !isDelivery && order.payment_status === 'paid' && order.order_status === 'paid';
 
-                {isDelivery && (
-                  <View
-                    style={[
-                      styles.deliverySummaryBox,
-                      { backgroundColor: colors.backgroundContainer, borderColor: colors.border },
-                    ]}>
-                    {order.delivery_address && (
-                      <Text style={[styles.safetyDetail, { color: colors.text }]}>
-                        Antar ke: {order.delivery_address}
-                      </Text>
-                    )}
-                    {conditionMeta && (
-                      <View style={styles.conditionRow}>
-                        <Text style={[styles.safetyTitle, { color: colors.primary }]}>
-                          Kondisi Paket:
+                return (
+                  <Card key={order.id}>
+                    <VStack space="sm">
+                      {/* Header Badges + Price */}
+                      <HStack space="sm" className="items-center justify-between">
+                        <HStack space="xs" className="flex-wrap flex-1">
+                          <Badge
+                            className="px-2.5 py-0.5"
+                            style={{ backgroundColor: statusMeta.backgroundColor }}>
+                            <BadgeText
+                              className="text-[11px]"
+                              style={{ color: statusMeta.textColor }}>
+                              {statusMeta.label}
+                            </BadgeText>
+                          </Badge>
+                          <Badge variant="muted" className="px-2.5 py-0.5">
+                            <BadgeText className="text-[11px]">
+                              {isDelivery ? 'Pesan Antar' : 'Self-Pickup'}
+                            </BadgeText>
+                          </Badge>
+                        </HStack>
+                        <Text size="md" bold className="text-primary dark:text-primary-strong">
+                          {formatRupiah(order.total_paid)}
                         </Text>
-                        <View
-                          style={[
-                            styles.statusPill,
-                            { backgroundColor: conditionMeta.backgroundColor },
-                          ]}>
-                          <Text style={[styles.statusText, { color: conditionMeta.textColor }]}>
-                            {conditionMeta.label}
-                          </Text>
-                        </View>
-                      </View>
-                    )}
-                    {order.food_condition_note && (
-                      <Text style={[styles.safetyDetail, { color: colors.textSecondary }]}>
-                        {order.food_condition_note}
-                      </Text>
-                    )}
-                    {order.payment_status === 'paid' ? (
-                      <Pressable
-                        accessibilityRole="button"
-                        onPress={() =>
-                          router.push({
-                            pathname: '/orders/[id]/tracking',
-                            params: { id: String(order.id) },
-                          })
-                        }
-                        style={[
-                          styles.trackBtn,
-                          { backgroundColor: colors.primaryContainer },
-                        ]}>
-                        <Ionicons name="map-outline" size={16} color={colors.onPrimary} />
-                        <Text style={[styles.trackBtnText, { color: colors.onPrimary }]}>
-                          Pantau Live di Peta Leaflet
+                      </HStack>
+
+                      <VStack space="xs">
+                        <Text size="xs" bold className="text-secondary">
+                          {merchant?.store_name ?? 'Mitra SisaRasa'}
                         </Text>
-                      </Pressable>
-                    ) : (
-                      <Text style={[styles.safetyDetail, { color: colors.accent }]}>
-                        Selesaikan pembayaran terlebih dahulu agar pesanan diteruskan ke driver.
-                      </Text>
-                    )}
-                  </View>
-                )}
+                        <Heading size="md" className="text-foreground">
+                          {order.box?.title ?? 'Surprise Box'}
+                        </Heading>
+                      </VStack>
 
-                {isUnpaid && (
-                  <PaymentHelpCard
-                    orderId={order.id}
-                    lockedUntil={order.locked_until}
-                    sandboxEnabled={Boolean(order.sandbox_payment_enabled)}
-                    onUpdated={(updatedOrder) => {
-                      setOrders((prev) =>
-                        prev.map((row) => (row.id === updatedOrder.id ? updatedOrder : row)),
-                      );
-                    }}
-                  />
-                )}
+                      {/* Delivery Status & Live Tracking */}
+                      {isDelivery && (
+                        <>
+                          <Divider />
+                          <VStack space="xs">
+                            {order.delivery_address && (
+                              <Text size="xs" className="text-foreground">
+                                Antar ke: {order.delivery_address}
+                              </Text>
+                            )}
+                            {conditionMeta && (
+                              <HStack space="xs" className="items-center">
+                                <Text size="xs" bold className="text-muted-foreground">
+                                  Kondisi:
+                                </Text>
+                                <Badge
+                                  className="px-2 py-0.5"
+                                  style={{ backgroundColor: conditionMeta.backgroundColor }}>
+                                  <BadgeText
+                                    className="text-[11px]"
+                                    style={{ color: conditionMeta.textColor }}>
+                                    {conditionMeta.label}
+                                  </BadgeText>
+                                </Badge>
+                              </HStack>
+                            )}
+                            {order.food_condition_note && (
+                              <Text size="xs" className="text-muted-foreground">
+                                {order.food_condition_note}
+                              </Text>
+                            )}
+                            {order.payment_status === 'paid' ? (
+                              <Button
+                                onPress={() =>
+                                  router.push({
+                                    pathname: '/orders/[id]/tracking',
+                                    params: { id: String(order.id) },
+                                  })
+                                }
+                                size="sm"
+                                variant="default"
+                                className="mt-1">
+                                <Ionicons name="map-outline" size={16} color={colors.onPrimary} />
+                                <ButtonText size="sm">Pantau Live di Peta</ButtonText>
+                              </Button>
+                            ) : (
+                              <Text size="xs" bold className="text-accent-foreground">
+                                Selesaikan pembayaran agar pesanan diteruskan ke kurir.
+                              </Text>
+                            )}
+                          </VStack>
+                        </>
+                      )}
 
-                {showQr && (
-                  <View
-                    style={{
-                      borderTopWidth: 1,
-                      borderTopColor: colors.border,
-                      borderStyle: 'dashed',
-                      paddingTop: 14,
-                      gap: 12,
-                    }}>
-                    <View
-                      style={[
-                        styles.qrWrapper,
-                        {
-                          borderColor: colors.border,
-                          backgroundColor: '#FFFFFF',
-                          padding: 16,
-                          borderRadius: 18,
-                        },
-                      ]}>
-                      <QRCode value={order.qr_token} size={172} />
-                      <Text
-                        style={{
-                          marginTop: 8,
-                          fontSize: 11,
-                          fontWeight: '600',
-                          color: colors.muted,
-                        }}>
-                        Tunjukkan QR atau Kode PIN ke kasir outlet
-                      </Text>
-                    </View>
+                      {isUnpaid && (
+                        <PaymentHelpCard
+                          orderId={order.id}
+                          lockedUntil={order.locked_until}
+                          sandboxEnabled={Boolean(order.sandbox_payment_enabled)}
+                          onUpdated={(updatedOrder) => {
+                            setOrders((prev) =>
+                              prev.map((row) => (row.id === updatedOrder.id ? updatedOrder : row)),
+                            );
+                          }}
+                        />
+                      )}
 
-                    <View
-                      style={[
-                        styles.tokenRow,
-                        {
-                          backgroundColor: '#FFF1EA',
-                          borderWidth: 1,
-                          borderColor: '#EADAD2',
-                          borderRadius: 14,
-                          paddingHorizontal: 14,
-                          paddingVertical: 10,
-                        },
-                      ]}>
-                      <View style={{ flex: 1, gap: 2 }}>
-                        <Text
-                          style={{
-                            fontSize: 10,
-                            fontWeight: '700',
-                            letterSpacing: 0.6,
-                            color: colors.muted,
-                            textTransform: 'uppercase',
-                          }}>
-                          KODE PIN PENGAMBILAN
-                        </Text>
-                        <Text
-                          style={[
-                            styles.tokenText,
-                            { color: colors.text, fontSize: 16, fontWeight: '800', letterSpacing: 0.4 },
-                          ]}>
-                          {order.qr_token}
-                        </Text>
-                      </View>
-                      <Pressable
-                        accessibilityRole="button"
-                        onPress={() => void handleCopyOrShareToken(order.qr_token)}
-                        style={[
-                          styles.copyBtn,
-                          {
-                            backgroundColor: colors.backgroundElement,
-                            borderColor: colors.border,
-                            paddingHorizontal: 12,
-                            paddingVertical: 8,
-                            borderRadius: 999,
-                          },
-                        ]}>
-                        <Ionicons name="copy-outline" size={14} color={colors.primary} />
-                        <Text style={[styles.copyText, { color: colors.primary, fontWeight: '700' }]}>
-                          {copiedToken === order.qr_token ? 'Tersalin' : 'Salin'}
-                        </Text>
-                      </Pressable>
-                    </View>
-                  </View>
-                )}
+                      {/* Self-Pickup QR & PIN */}
+                      {showQr && (
+                        <>
+                          <Divider />
+                          <VStack space="sm">
+                            <VStack
+                              space="xs"
+                              className="items-center rounded-2xl border border-border bg-white p-4">
+                              <QRCode value={order.qr_token} size={164} />
+                              <Text size="2xs" bold className="text-muted-foreground pt-1">
+                                Tunjukkan QR atau Kode PIN ke kasir outlet
+                              </Text>
+                            </VStack>
 
-                {order.order_status === 'picked_up' && order.picked_up_at && (
-                  <View style={[styles.warningBox, { backgroundColor: colors.primaryMuted }]}>
-                    <Text style={[styles.warningText, { color: colors.onPrimaryMuted }]}>
-                      Diterima pada {formatDateTimeId(order.picked_up_at)} · Token {order.qr_token}
-                    </Text>
-                  </View>
-                )}
+                            <HStack
+                              space="sm"
+                              className="items-center justify-between rounded-xl border border-border bg-muted px-3.5 py-2.5">
+                              <VStack className="flex-1">
+                                <Text
+                                  size="2xs"
+                                  bold
+                                  className="text-muted-foreground uppercase tracking-wider">
+                                  Kode PIN
+                                </Text>
+                                <Text size="md" bold className="text-foreground tracking-wide">
+                                  {order.qr_token}
+                                </Text>
+                              </VStack>
+                              <Button
+                                onPress={() => void handleCopyOrShareToken(order.qr_token)}
+                                size="sm"
+                                variant="outline">
+                                <Ionicons name="copy-outline" size={14} color={colors.primary} />
+                                <ButtonText
+                                  size="sm"
+                                  className="text-primary dark:text-primary-strong">
+                                  {copiedToken === order.qr_token ? 'Tersalin' : 'Salin'}
+                                </ButtonText>
+                              </Button>
+                            </HStack>
+                          </VStack>
+                        </>
+                      )}
 
-                {(order.box?.produced_at || order.box?.storage_condition_label || order.box?.packed_at || order.box?.best_before) && (
-                  <View style={[styles.safetyBox, { backgroundColor: colors.backgroundContainer }]}>
-                    <Text style={[styles.safetyTitle, { color: colors.primary }]}>
-                      Info Kesegaran &amp; Keamanan Pangan
-                    </Text>
-                    <Text style={[styles.safetyDetail, { color: colors.text }]}>
-                      {order.box?.produced_at
-                        ? `Dibuat: ${formatDateTimeId(order.box.produced_at)}`
-                        : `Dikemas: ${formatDateTimeId(order.box?.packed_at ?? null)}`}
-                      {order.box?.storage_condition_label
-                        ? ` · Simpan: ${order.box.storage_condition_label}`
-                        : ''}
-                      {order.box?.best_before
-                        ? ` · Baik sebelum: ${formatDateTimeId(order.box.best_before)}`
-                        : ''}
-                    </Text>
-                  </View>
-                )}
+                      {order.order_status === 'picked_up' && order.picked_up_at && (
+                        <Alert variant="success" className="py-2 px-3">
+                          <AlertText className="text-xs">
+                            Diterima pada {formatDateTimeId(order.picked_up_at)} · {order.qr_token}
+                          </AlertText>
+                        </Alert>
+                      )}
 
-                {order.quality_claim && (() => {
-                  const claimMeta = getClaimStatusMeta(order.quality_claim.claim_status, colors);
-                  const aiSummary =
-                    typeof order.quality_claim.ai_verdict_json?.summary === 'string'
-                      ? order.quality_claim.ai_verdict_json.summary
-                      : null;
+                      {(order.box?.produced_at ||
+                        order.box?.storage_condition_label ||
+                        order.box?.packed_at ||
+                        order.box?.best_before) && (
+                        <>
+                          <Divider />
+                          <VStack space="xs">
+                            <Text size="xs" bold className="text-primary dark:text-primary-strong">
+                              Info Kesegaran Pangan
+                            </Text>
+                            <Text size="xs" className="text-muted-foreground leading-4">
+                              {order.box?.produced_at
+                                ? `Dibuat: ${formatDateTimeId(order.box.produced_at)}`
+                                : `Dikemas: ${formatDateTimeId(order.box?.packed_at ?? null)}`}
+                              {order.box?.storage_condition_label
+                                ? ` · Simpan: ${order.box.storage_condition_label}`
+                                : ''}
+                              {order.box?.best_before
+                                ? ` · Baik sebelum: ${formatDateTimeId(order.box.best_before)}`
+                                : ''}
+                            </Text>
+                          </VStack>
+                        </>
+                      )}
 
-                  return (
-                    <View
-                      style={[
-                        styles.claimBox,
-                        {
-                          backgroundColor: colors.backgroundContainer,
-                          borderColor: colors.border,
-                        },
-                      ]}>
-                      <View style={styles.claimHeaderRow}>
-                        <Text style={[styles.claimTitle, { color: colors.text }]}>
-                          Klaim Kualitas
-                        </Text>
-                        <View
-                          style={[
-                            styles.statusPill,
-                            { backgroundColor: claimMeta.backgroundColor },
-                          ]}>
-                          <Text style={[styles.statusText, { color: claimMeta.textColor }]}>
-                            {claimMeta.label}
-                          </Text>
-                        </View>
-                      </View>
-                      <Text style={[styles.safetyDetail, { color: colors.textSecondary }]}>
-                        {aiSummary ?? 'Bukti foto diterima dan sedang dievaluasi AI.'}
-                      </Text>
-                      <Pressable
-                        accessibilityRole="button"
-                        onPress={() =>
-                          router.push({
-                            pathname: '/orders/[id]/claim',
-                            params: { id: String(order.id) },
-                          })
-                        }
-                        style={[
-                          styles.claimActionBtn,
-                          {
-                            backgroundColor: colors.backgroundElement,
-                            borderColor: colors.border,
-                          },
-                        ]}>
-                        <Ionicons name="document-text-outline" size={15} color={colors.primary} />
-                        <Text style={[styles.mapBtnText, { color: colors.primary }]}>
-                          {order.quality_claim.rating
-                            ? `Ulasan ★ ${order.quality_claim.rating}/5 · Detail`
-                            : 'Lihat Detail Verifikasi'}
-                        </Text>
-                      </Pressable>
-                    </View>
-                  );
-                })()}
+                      {order.quality_claim &&
+                        (() => {
+                          const claimMeta = getClaimStatusMeta(
+                            order.quality_claim.claim_status,
+                            colors,
+                          );
+                          const aiSummary =
+                            typeof order.quality_claim.ai_verdict_json?.summary === 'string'
+                              ? order.quality_claim.ai_verdict_json.summary
+                              : null;
 
-                {resolveOrderLifecycleStatus(order) === 'diterima' && !order.quality_claim && (
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() =>
-                      router.push({
-                        pathname: '/orders/[id]/claim',
-                        params: { id: String(order.id) },
-                      })
-                    }
-                    style={[
-                      styles.claimTriggerBtn,
-                      {
-                        backgroundColor: colors.backgroundContainer,
-                        borderColor: colors.border,
-                      },
-                    ]}>
-                    <Ionicons name="star-outline" size={16} color={colors.primary} />
-                    <Text style={[styles.claimTriggerText, { color: colors.primary }]}>
-                      Beri Rating &amp; Verifikasi Foto
-                    </Text>
-                  </Pressable>
-                )}
+                          return (
+                            <>
+                              <Divider />
+                              <VStack space="xs">
+                                <HStack className="items-center justify-between">
+                                  <Text size="xs" bold className="text-foreground">
+                                    Verifikasi Kualitas
+                                  </Text>
+                                  <Badge
+                                    className="px-2 py-0.5"
+                                    style={{ backgroundColor: claimMeta.backgroundColor }}>
+                                    <BadgeText
+                                      className="text-[11px]"
+                                      style={{ color: claimMeta.textColor }}>
+                                      {claimMeta.label}
+                                    </BadgeText>
+                                  </Badge>
+                                </HStack>
+                                <Text size="xs" className="text-muted-foreground leading-4">
+                                  {aiSummary ?? 'Bukti foto diterima dan sedang dievaluasi AI.'}
+                                </Text>
+                                <Button
+                                  onPress={() =>
+                                    router.push({
+                                      pathname: '/orders/[id]/claim',
+                                      params: { id: String(order.id) },
+                                    })
+                                  }
+                                  size="sm"
+                                  variant="outline">
+                                  <Ionicons
+                                    name="document-text-outline"
+                                    size={14}
+                                    color={colors.primary}
+                                  />
+                                  <ButtonText
+                                    size="sm"
+                                    className="text-primary dark:text-primary-strong">
+                                    {order.quality_claim.rating
+                                      ? `Ulasan ★ ${order.quality_claim.rating}/5 · Detail`
+                                      : 'Lihat Detail Verifikasi'}
+                                  </ButtonText>
+                                </Button>
+                              </VStack>
+                            </>
+                          );
+                        })()}
 
-                {merchant && (
-                  <View style={styles.footerActions}>
-                    <Text style={[styles.pickupWindowText, { color: colors.textSecondary }]}>
-                      {order.box?.order_schedule_label ?? merchant.address ?? merchant.store_name}
-                    </Text>
-                    <Pressable
-                      accessibilityRole="button"
-                      onPress={() => handleOpenDirections(merchant.latitude, merchant.longitude)}
-                      style={[
-                        styles.mapBtn,
-                        {
-                          backgroundColor: colors.backgroundContainer,
-                          borderColor: colors.border,
-                        },
-                      ]}>
-                      <Ionicons name="navigate-outline" size={15} color={colors.primary} />
-                      <Text style={[styles.mapBtnText, { color: colors.primary }]}>
-                        Petunjuk Arah
-                      </Text>
-                    </Pressable>
-                  </View>
-                )}
-              </View>
-            );
-          })
-        )}
+                      {resolveOrderLifecycleStatus(order) === 'diterima' && !order.quality_claim && (
+                        <Button
+                          onPress={() =>
+                            router.push({
+                              pathname: '/orders/[id]/claim',
+                              params: { id: String(order.id) },
+                            })
+                          }
+                          size="sm"
+                          variant="outline">
+                          <Ionicons name="star-outline" size={15} color={colors.primary} />
+                          <ButtonText
+                            size="sm"
+                            className="text-primary dark:text-primary-strong">
+                            Beri Rating &amp; Verifikasi Foto
+                          </ButtonText>
+                        </Button>
+                      )}
+
+                      {merchant && (
+                        <>
+                          <Divider />
+                          <HStack space="sm" className="items-center justify-between">
+                            <Text size="xs" className="flex-1 text-muted-foreground" numberOfLines={1}>
+                              {order.box?.order_schedule_label ?? merchant.address ?? merchant.store_name}
+                            </Text>
+                            <Button
+                              onPress={() =>
+                                handleOpenDirections(merchant.latitude, merchant.longitude)
+                              }
+                              size="sm"
+                              variant="outline">
+                              <Ionicons name="navigate-outline" size={14} color={colors.primary} />
+                              <ButtonText
+                                size="sm"
+                                className="text-primary dark:text-primary-strong">
+                                Peta Outlet
+                              </ButtonText>
+                            </Button>
+                          </HStack>
+                        </>
+                      )}
+                    </VStack>
+                  </Card>
+                );
+              })}
+            </VStack>
+          )}
+        </VStack>
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  content: {
-    padding: Spacing.three,
-    gap: Spacing.three,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: '800',
-  },
-  subtitle: {
-    fontSize: 14,
-    lineHeight: 20,
-  },
-  stateCard: {
-    padding: Spacing.four,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    alignItems: 'center',
-    gap: Spacing.two,
-  },
-  stateTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  stateDesc: {
-    fontSize: 13,
-    textAlign: 'center',
-    lineHeight: 19,
-  },
-  primaryBtn: {
-    marginTop: Spacing.one,
-    minHeight: 44,
-    paddingHorizontal: 20,
-    borderRadius: Radius.pill,
-    justifyContent: 'center',
-  },
-  primaryBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  ticketCard: {
-    padding: Spacing.three,
-    borderRadius: Radius.xl,
-    borderWidth: 1,
-    alignItems: 'center',
-    gap: Spacing.two,
-  },
-  ticketHeader: {
-    width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 8,
-  },
-  ticketBadgeRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-    flex: 1,
-  },
-  deliverySummaryBox: {
-    width: '100%',
-    padding: 12,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    gap: 8,
-  },
-  conditionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-  },
-  trackBtn: {
-    minHeight: 44,
-    borderRadius: Radius.pill,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    marginTop: 2,
-  },
-  trackBtnText: {
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  statusPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: Radius.pill,
-  },
-  statusText: {
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  paidText: {
-    fontSize: 15,
-    fontWeight: '800',
-  },
-  storeName: {
-    fontSize: 13,
-    fontWeight: '700',
-    marginTop: 2,
-  },
-  boxTitle: {
-    fontSize: 17,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  qrWrapper: {
-    padding: Spacing.three,
-    backgroundColor: '#FFFFFF',
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    marginTop: Spacing.one,
-  },
-  tokenRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginTop: Spacing.one,
-  },
-  tokenText: {
-    fontSize: 14,
-    fontWeight: '800',
-    letterSpacing: 0.5,
-  },
-  copyBtn: {
-    minHeight: 44,
-    paddingHorizontal: 12,
-    borderRadius: Radius.pill,
-    borderWidth: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  copyText: {
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  warningBox: {
-    width: '100%',
-    padding: 10,
-    borderRadius: Radius.md,
-  },
-  warningText: {
-    fontSize: 12,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  safetyBox: {
-    width: '100%',
-    padding: 12,
-    borderRadius: Radius.md,
-    gap: 4,
-  },
-  safetyTitle: {
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  safetyDetail: {
-    fontSize: 12,
-    lineHeight: 18,
-  },
-  footerActions: {
-    width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: Spacing.two,
-    marginTop: 2,
-  },
-  pickupWindowText: {
-    flex: 1,
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  mapBtn: {
-    minHeight: 44,
-    paddingHorizontal: 14,
-    borderRadius: Radius.pill,
-    borderWidth: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  mapBtnText: {
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  claimBox: {
-    width: '100%',
-    padding: 12,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    gap: Spacing.two,
-  },
-  claimHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: Spacing.two,
-  },
-  claimTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  claimActionBtn: {
-    minHeight: 44,
-    paddingHorizontal: 14,
-    borderRadius: Radius.pill,
-    borderWidth: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  claimTriggerBtn: {
-    width: '100%',
-    minHeight: 44,
-    paddingHorizontal: 14,
-    borderRadius: Radius.pill,
-    borderWidth: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  claimTriggerText: {
-    fontSize: 13,
-    fontWeight: '700',
-  },
-});

@@ -3,21 +3,29 @@ import * as Linking from 'expo-linking';
 import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  useColorScheme,
-  View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useColorScheme } from 'react-native';
 
 import { LeafletMap } from '@/components/leaflet-map';
 import { OfflineBanner } from '@/components/offline-banner';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Alert, AlertText } from '@/components/ui/alert';
+import { Badge, BadgeText } from '@/components/ui/badge';
+import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Divider } from '@/components/ui/divider';
+import {
+  FormControl,
+  FormControlLabel,
+  FormControlLabelText,
+} from '@/components/ui/form-control';
+import { Heading } from '@/components/ui/heading';
+import { HStack } from '@/components/ui/hstack';
+import { Input, InputField } from '@/components/ui/input';
+import { SafeAreaView } from '@/components/ui/safe-area-view';
+import { ScrollView } from '@/components/ui/scroll-view';
+import { Spinner } from '@/components/ui/spinner';
+import { Text } from '@/components/ui/text';
+import { VStack } from '@/components/ui/vstack';
+import { Colors } from '@/constants/theme';
 import { formatRupiah, getDeliveryStatusMeta } from '@/lib/format';
 import {
   driverUpdateLocation,
@@ -191,320 +199,202 @@ export default function DriverActiveDeliveryScreen() {
           : null;
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <View style={styles.headerRow}>
-          <Text style={[styles.title, { color: colors.text }]}>Pengantaran Aktif</Text>
-          {activeOrder && (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => void handleSyncGpsNow()}
-              style={[
-                styles.gpsBtn,
-                { backgroundColor: colors.backgroundContainer, borderColor: colors.border },
-              ]}>
-              <Ionicons name="locate" size={14} color={colors.primary} />
-              <Text style={[styles.gpsBtnText, { color: colors.primary }]}>Sync GPS</Text>
-            </Pressable>
+    <SafeAreaView className="flex-1 bg-background">
+      <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
+        <VStack space="md">
+          <HStack className="items-center justify-between">
+            <Heading size="xl" className="text-foreground">
+              Pengantaran Aktif
+            </Heading>
+            {activeOrder && (
+              <Button onPress={() => void handleSyncGpsNow()} size="sm" variant="outline">
+                <Ionicons name="locate" size={14} color={colors.primary} />
+                <ButtonText size="sm" className="text-primary dark:text-primary-strong">
+                  Sync GPS
+                </ButtonText>
+              </Button>
+            )}
+          </HStack>
+
+          <OfflineBanner onRetry={() => void loadActive()} />
+
+          {feedback && (
+            <Alert variant="success">
+              <AlertText className="text-xs">{feedback}</AlertText>
+            </Alert>
           )}
-        </View>
 
-        <OfflineBanner onRetry={() => void loadActive()} />
+          {errorMessage && (
+            <Alert variant="destructive">
+              <AlertText className="text-xs">{errorMessage}</AlertText>
+            </Alert>
+          )}
 
-        {feedback && (
-          <View style={[styles.feedbackBox, { backgroundColor: colors.secondaryMuted }]}>
-            <Text style={[styles.feedbackText, { color: colors.onSecondaryMuted }]}>{feedback}</Text>
-          </View>
-        )}
-
-        {errorMessage && (
-          <View style={[styles.feedbackBox, { backgroundColor: colors.dangerMuted }]}>
-            <Text style={[styles.feedbackText, { color: colors.danger }]}>{errorMessage}</Text>
-          </View>
-        )}
-
-        {loading ? (
-          <View
-            style={[
-              styles.stateCard,
-              { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-            ]}>
-            <ActivityIndicator size="small" color={colors.primaryContainer} />
-            <Text style={[styles.mutedText, { color: colors.textSecondary }]}>
-              Memuat peta navigasi kurir...
-            </Text>
-          </View>
-        ) : !activeOrder ? (
-          <View
-            style={[
-              styles.stateCard,
-              { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-            ]}>
-            <Ionicons name="map-outline" size={32} color={colors.muted} />
-            <Text style={[styles.stateTitle, { color: colors.text }]}>
-              Belum ada pengantaran aktif
-            </Text>
-            <Text style={[styles.mutedText, { color: colors.textSecondary }]}>
-              Ambil order baru di tab Order Masuk untuk mulai mengantar.
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.replace('/(driver)')}
-              style={[styles.primaryBtn, { backgroundColor: colors.primaryContainer }]}>
-              <Text style={[styles.primaryBtnText, { color: colors.onPrimary }]}>
-                Lihat Order Masuk
-              </Text>
-            </Pressable>
-          </View>
-        ) : (
-          <>
-            <LeafletMap
-              height={280}
-              deliveryStatus={activeOrder.delivery_status}
-              merchant={
-                merchant
-                  ? { lat: merchant.latitude, lng: merchant.longitude, label: merchant.store_name }
-                  : null
-              }
-              buyer={
-                activeOrder.delivery_latitude !== null && activeOrder.delivery_longitude !== null
-                  ? {
-                      lat: activeOrder.delivery_latitude,
-                      lng: activeOrder.delivery_longitude,
-                      label: activeOrder.delivery_address ?? 'Lokasi Pembeli',
-                    }
-                  : null
-              }
-              driver={
-                driverCoords
-                  ? { lat: driverCoords.lat, lng: driverCoords.lng, label: 'Posisi Anda' }
-                  : merchant
-                    ? { lat: merchant.latitude, lng: merchant.longitude, label: 'Posisi Awal' }
-                    : null
-              }
-            />
-
-            <View
-              style={[
-                styles.card,
-                { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-              ]}>
-              <View style={styles.rowBetween}>
-                <View style={[styles.pill, { backgroundColor: statusMeta.backgroundColor }]}>
-                  <Text style={[styles.pillText, { color: statusMeta.textColor }]}>
-                    {statusMeta.label}
-                  </Text>
-                </View>
-                <Text style={[styles.feeText, { color: colors.secondary }]}>
-                  Ongkir {formatRupiah(activeOrder.delivery_fee)}
+          {loading ? (
+            <Card className="items-center p-6">
+              <VStack space="sm" className="items-center">
+                <Spinner size="small" color={colors.primaryContainer} />
+                <Text size="xs" className="text-muted-foreground">
+                  Memuat peta navigasi kurir...
                 </Text>
-              </View>
-
-              <Text style={[styles.orderTitle, { color: colors.text }]}>
-                {activeOrder.box?.title ?? 'Surprise Box'} · {activeOrder.qr_token}
-              </Text>
-              <Text style={[styles.detailText, { color: colors.textSecondary }]}>
-                Toko: {merchant?.store_name} ({merchant?.address ?? '-'})
-              </Text>
-              <Text style={[styles.detailText, { color: colors.text }]}>
-                Tujuan: {activeOrder.delivery_address ?? '-'}
-              </Text>
-              {activeOrder.buyer && (
-                <View style={styles.rowBetween}>
-                  <Text style={[styles.detailText, { color: colors.textSecondary }]}>
-                    Pembeli: {activeOrder.buyer.name}
-                  </Text>
-                  {activeOrder.buyer.phone && (
-                    <Pressable
-                      accessibilityRole="button"
-                      onPress={() => void Linking.openURL(`tel:${activeOrder.buyer?.phone}`)}
-                      style={[styles.callChip, { backgroundColor: colors.secondaryMuted }]}>
-                      <Ionicons name="call-outline" size={14} color={colors.onSecondaryMuted} />
-                      <Text style={[styles.callChipText, { color: colors.onSecondaryMuted }]}>
-                        Telepon
-                      </Text>
-                    </Pressable>
-                  )}
-                </View>
-              )}
-            </View>
-
-            {/* Food Condition Reporting Card */}
-            <View
-              style={[
-                styles.card,
-                { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-              ]}>
-              <Text style={[styles.cardTitle, { color: colors.text }]}>
-                Laporkan Kondisi Makanan Saat Diantar
-              </Text>
-              <View style={styles.chipRow}>
-                {CONDITION_OPTIONS.map((opt) => {
-                  const active = conditionStatus === opt.id;
-                  return (
-                    <Pressable
-                      key={opt.id}
-                      accessibilityRole="button"
-                      onPress={() => setConditionStatus(opt.id)}
-                      style={[
-                        styles.condChip,
-                        {
-                          backgroundColor: active
-                            ? colors.primaryContainer
-                            : colors.backgroundContainer,
-                          borderColor: active ? colors.primaryContainer : colors.border,
-                        },
-                      ]}>
-                      <Text
-                        style={[
-                          styles.condChipText,
-                          { color: active ? colors.onPrimary : colors.textSecondary },
-                        ]}>
-                        {opt.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-
-              <TextInput
-                value={conditionNote}
-                onChangeText={setConditionNote}
-                placeholder="Catatan kondisi kemasan/makanan untuk pembeli..."
-                placeholderTextColor={colors.muted}
-                style={[
-                  styles.input,
-                  {
-                    backgroundColor: colors.backgroundContainer,
-                    borderColor: colors.border,
-                    color: colors.text,
-                  },
-                ]}
+              </VStack>
+            </Card>
+          ) : !activeOrder ? (
+            <Card className="items-center p-6">
+              <VStack space="sm" className="items-center">
+                <Ionicons name="map-outline" size={30} color={colors.muted} />
+                <Text size="md" bold className="text-foreground">
+                  Belum ada pengantaran aktif
+                </Text>
+                <Text size="xs" className="text-muted-foreground text-center">
+                  Ambil order baru di tab Order Masuk untuk mulai mengantar.
+                </Text>
+                <Button
+                  onPress={() => router.replace('/(driver)')}
+                  size="default"
+                  variant="default">
+                  <ButtonText size="sm">Lihat Order Masuk</ButtonText>
+                </Button>
+              </VStack>
+            </Card>
+          ) : (
+            <VStack space="md">
+              <LeafletMap
+                height={280}
+                deliveryStatus={activeOrder.delivery_status}
+                merchant={
+                  merchant
+                    ? { lat: merchant.latitude, lng: merchant.longitude, label: merchant.store_name }
+                    : null
+                }
+                buyer={
+                  activeOrder.delivery_latitude !== null && activeOrder.delivery_longitude !== null
+                    ? {
+                        lat: activeOrder.delivery_latitude,
+                        lng: activeOrder.delivery_longitude,
+                        label: activeOrder.delivery_address ?? 'Lokasi Pembeli',
+                      }
+                    : null
+                }
+                driver={
+                  driverCoords
+                    ? { lat: driverCoords.lat, lng: driverCoords.lng, label: 'Posisi Anda' }
+                    : merchant
+                      ? { lat: merchant.latitude, lng: merchant.longitude, label: 'Posisi Awal' }
+                      : null
+                }
               />
 
-              <Pressable
-                accessibilityRole="button"
-                disabled={submitting}
-                onPress={() => void handleAdvanceStatus(undefined)}
-                style={[
-                  styles.secondaryBtn,
-                  { backgroundColor: colors.backgroundContainer, borderColor: colors.border },
-                ]}>
-                <Text style={[styles.secondaryBtnText, { color: colors.primary }]}>
-                  Simpan Info Kondisi Makanan
-                </Text>
-              </Pressable>
-            </View>
+              {/* Order Summary */}
+              <Card>
+                <VStack space="xs">
+                  <HStack className="items-center justify-between pb-1">
+                    <Badge
+                      className="px-2.5 py-0.5"
+                      style={{ backgroundColor: statusMeta.backgroundColor }}>
+                      <BadgeText className="text-[11px]" style={{ color: statusMeta.textColor }}>
+                        {statusMeta.label}
+                      </BadgeText>
+                    </Badge>
+                    <Text size="sm" bold className="text-secondary">
+                      Ongkir {formatRupiah(activeOrder.delivery_fee)}
+                    </Text>
+                  </HStack>
 
-            {nextAction && (
-              <Pressable
-                accessibilityRole="button"
-                disabled={submitting}
-                onPress={() => void handleAdvanceStatus(nextAction.status)}
-                style={[
-                  styles.actionBtn,
-                  { backgroundColor: colors.primaryContainer, opacity: submitting ? 0.65 : 1 },
-                ]}>
-                {submitting ? (
-                  <ActivityIndicator size="small" color={colors.onPrimary} />
-                ) : (
-                  <Text style={[styles.actionBtnText, { color: colors.onPrimary }]}>
-                    {nextAction.label}
+                  <Heading size="md" className="text-foreground">
+                    {activeOrder.box?.title ?? 'Surprise Box'} · {activeOrder.qr_token}
+                  </Heading>
+                  <Text size="xs" className="text-muted-foreground leading-4">
+                    Toko: {merchant?.store_name} ({merchant?.address ?? '-'})
                   </Text>
-                )}
-              </Pressable>
-            )}
-          </>
-        )}
+                  <Text size="xs" className="text-foreground leading-4">
+                    Tujuan: {activeOrder.delivery_address ?? '-'}
+                  </Text>
+
+                  {activeOrder.buyer && (
+                    <>
+                      <Divider />
+                      <HStack className="items-center justify-between pt-1">
+                        <Text size="xs" className="text-muted-foreground">
+                          Pembeli: {activeOrder.buyer.name}
+                        </Text>
+                        {activeOrder.buyer.phone && (
+                          <Button
+                            onPress={() => void Linking.openURL(`tel:${activeOrder.buyer?.phone}`)}
+                            size="sm"
+                            variant="secondary">
+                            <Ionicons name="call-outline" size={14} color={colors.onPrimary} />
+                            <ButtonText size="sm">Telepon</ButtonText>
+                          </Button>
+                        )}
+                      </HStack>
+                    </>
+                  )}
+                </VStack>
+              </Card>
+
+              {/* Food Condition Form */}
+              <Card>
+                <VStack space="sm">
+                  <Heading size="sm" className="text-foreground">
+                    Kondisi Paket Saat Diantar
+                  </Heading>
+
+                  <HStack space="xs" className="flex-wrap">
+                    {CONDITION_OPTIONS.map((opt) => {
+                      const active = conditionStatus === opt.id;
+                      return (
+                        <Button
+                          key={opt.id}
+                          onPress={() => setConditionStatus(opt.id)}
+                          size="sm"
+                          variant={active ? 'default' : 'outline'}>
+                          <ButtonText size="sm">{opt.label}</ButtonText>
+                        </Button>
+                      );
+                    })}
+                  </HStack>
+
+                  <FormControl>
+                    <FormControlLabel>
+                      <FormControlLabelText>Catatan Kondisi</FormControlLabelText>
+                    </FormControlLabel>
+                    <Input>
+                      <InputField
+                        value={conditionNote}
+                        onChangeText={setConditionNote}
+                        placeholder="Catatan kemasan/makanan untuk pembeli..."
+                        placeholderTextColor={colors.muted}
+                      />
+                    </Input>
+                  </FormControl>
+
+                  <Button
+                    disabled={submitting}
+                    onPress={() => void handleAdvanceStatus(undefined)}
+                    size="sm"
+                    variant="outline">
+                    <ButtonText size="sm" className="text-primary dark:text-primary-strong">
+                      Simpan Info Kondisi
+                    </ButtonText>
+                  </Button>
+                </VStack>
+              </Card>
+
+              {nextAction && (
+                <Button
+                  disabled={submitting}
+                  onPress={() => void handleAdvanceStatus(nextAction.status)}
+                  size="lg"
+                  variant="default">
+                  {submitting && <ButtonSpinner color={colors.onPrimary} />}
+                  <ButtonText>{nextAction.label}</ButtonText>
+                </Button>
+              )}
+            </VStack>
+          )}
+        </VStack>
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1 },
-  content: { padding: Spacing.three, gap: Spacing.three },
-  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { fontSize: 20, fontWeight: '800' },
-  gpsBtn: {
-    minHeight: 38,
-    paddingHorizontal: 12,
-    borderRadius: Radius.pill,
-    borderWidth: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  gpsBtnText: { fontSize: 12, fontWeight: '700' },
-  feedbackBox: { padding: 12, borderRadius: Radius.md },
-  feedbackText: { fontSize: 13, fontWeight: '600' },
-  stateCard: {
-    padding: Spacing.four,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    alignItems: 'center',
-    gap: Spacing.two,
-  },
-  stateTitle: { fontSize: 16, fontWeight: '700', textAlign: 'center' },
-  mutedText: { fontSize: 13, textAlign: 'center' },
-  primaryBtn: {
-    minHeight: 44,
-    paddingHorizontal: 20,
-    borderRadius: Radius.pill,
-    justifyContent: 'center',
-  },
-  primaryBtnText: { fontSize: 14, fontWeight: '700' },
-  card: {
-    padding: Spacing.three,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    gap: 8,
-  },
-  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  pill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: Radius.pill },
-  pillText: { fontSize: 11, fontWeight: '700' },
-  feeText: { fontSize: 14, fontWeight: '800' },
-  orderTitle: { fontSize: 16, fontWeight: '700' },
-  detailText: { fontSize: 13, lineHeight: 18 },
-  callChip: {
-    minHeight: 34,
-    paddingHorizontal: 12,
-    borderRadius: Radius.pill,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  callChipText: { fontSize: 12, fontWeight: '700' },
-  cardTitle: { fontSize: 14, fontWeight: '700' },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  condChip: {
-    minHeight: 38,
-    paddingHorizontal: 12,
-    borderRadius: Radius.pill,
-    borderWidth: 1,
-    justifyContent: 'center',
-  },
-  condChipText: { fontSize: 12, fontWeight: '700' },
-  input: {
-    minHeight: 44,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    fontSize: 13,
-  },
-  secondaryBtn: {
-    minHeight: 44,
-    borderRadius: Radius.pill,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  secondaryBtnText: { fontSize: 13, fontWeight: '700' },
-  actionBtn: {
-    minHeight: 50,
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  actionBtnText: { fontSize: 15, fontWeight: '800' },
-});

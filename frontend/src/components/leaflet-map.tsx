@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ComponentType, type RefObject } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import {
   WebView,
   type WebViewMessageEvent,
@@ -11,7 +11,9 @@ const NativeWebView = WebView as unknown as ComponentType<
 >;
 
 import { BUYER_3D_ICON_URI, DRIVER_3D_ICON_URI, MERCHANT_3D_ICON_URI } from '@/components/map-icons';
-import { Colors, Radius } from '@/constants/theme';
+import { Badge, BadgeText } from '@/components/ui/badge';
+import { Box } from '@/components/ui/box';
+import { Colors } from '@/constants/theme';
 import {
   fetchEffectiveRoadRoute,
   formatRoadRouteEta,
@@ -298,7 +300,9 @@ export function LeafletMap({
   const roadEtaText = useMemo(() => formatRoadRouteEta(roadRoute), [roadRoute]);
 
   return (
-    <View style={[styles.wrapper, { height, borderColor: Colors.light.border }]}>
+    <Box
+      className="w-full relative rounded-2xl border border-border overflow-hidden bg-background"
+      style={{ height }}>
       {Platform.OS === 'web' ? (
         <iframe
           ref={iframeRef}
@@ -318,39 +322,18 @@ export function LeafletMap({
         />
       )}
       {roadEtaText && (
-        <View pointerEvents="none" style={styles.etaBadge}>
-          <Text style={styles.etaBadgeText}>{roadEtaText}</Text>
-        </View>
+        <Badge
+          pointerEvents="none"
+          variant="muted"
+          className="absolute left-2.5 bottom-2.5 bg-card/95 px-2.5 py-1">
+          <BadgeText className="text-[11px] text-foreground">{roadEtaText}</BadgeText>
+        </Badge>
       )}
-    </View>
+    </Box>
   );
 }
 
 const styles = StyleSheet.create({
-  wrapper: {
-    width: '100%',
-    position: 'relative',
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    overflow: 'hidden',
-    backgroundColor: Colors.light.background,
-  },
-  etaBadge: {
-    position: 'absolute',
-    left: 10,
-    bottom: 10,
-    backgroundColor: 'rgba(255, 248, 245, 0.94)',
-    borderColor: '#E5DCD5',
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  etaBadgeText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#221A15',
-  },
   webview: {
     flex: 1,
     backgroundColor: 'transparent',
