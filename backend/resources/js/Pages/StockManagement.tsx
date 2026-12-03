@@ -595,11 +595,17 @@ export default function StockManagement({
                             box.discount_price,
                         );
                         const isBusy = busyBoxId === box.id;
+                        const isScheduleClosed = box.is_order_open_now === false;
+                        const isDimmed = !box.is_active || isScheduleClosed;
 
                         return (
                             <article
                                 key={box.id}
-                                className="flex flex-col justify-between rounded-2xl border border-outline-variant bg-surface-container-lowest p-5"
+                                className={`flex flex-col justify-between rounded-2xl border p-5 transition-opacity ${
+                                    isDimmed
+                                        ? 'border-outline-variant/60 bg-surface-container opacity-65'
+                                        : 'border-outline-variant bg-surface-container-lowest'
+                                }`}
                             >
                                 <div>
                                     <div className="flex items-start justify-between gap-3">
@@ -608,7 +614,9 @@ export default function StockManagement({
                                                 <img
                                                     src={box.sample_photo_url}
                                                     alt={`Sampel ${box.title}`}
-                                                    className="h-14 w-14 shrink-0 rounded-xl border border-outline-variant object-cover"
+                                                    className={`h-14 w-14 shrink-0 rounded-xl border border-outline-variant object-cover ${
+                                                        isDimmed ? 'grayscale opacity-70' : ''
+                                                    }`}
                                                 />
                                             )}
                                             <div>

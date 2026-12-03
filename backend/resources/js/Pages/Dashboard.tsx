@@ -2,7 +2,6 @@ import { Link, router, useForm } from '@inertiajs/react';
 import {
     AlertCircle,
     CheckCircle2,
-    Clock,
     Leaf,
     Package,
     QrCode,
@@ -13,7 +12,6 @@ import { useState, type FormEvent } from 'react';
 import DeliveryMap, { type ActiveDeliveryMapItem } from '@/Components/DeliveryMap';
 import PortalLayout from '@/Layouts/PortalLayout';
 import {
-    formatPickupWindow,
     formatRupiah,
     getHalalBadge,
     getOrderStatusBadge,
@@ -127,21 +125,6 @@ export default function Dashboard({
 
                     {merchant && (
                         <div className="flex flex-wrap items-center gap-3">
-                            <div className="flex items-center gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-2.5">
-                                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-container-high text-primary">
-                                    <Clock className="h-4 w-4" aria-hidden="true" />
-                                </div>
-                                <div>
-                                    <p className="text-xs font-medium text-muted">Jendela Ambil</p>
-                                    <p className="text-sm font-bold text-on-surface">
-                                        {formatPickupWindow(
-                                            merchant.pickup_start_time,
-                                            merchant.pickup_end_time,
-                                        )}
-                                    </p>
-                                </div>
-                            </div>
-
                             <div className="flex items-center gap-3 rounded-xl border border-outline-variant bg-surface-container px-4 py-2.5">
                                 <div>
                                     <p className="text-xs font-semibold text-on-surface">

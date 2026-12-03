@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import PortalLayout from '@/Layouts/PortalLayout';
-import { formatPickupWindow, getHalalBadge } from '@/lib/format';
+import { getHalalBadge } from '@/lib/format';
 import type { HalalStatus, MerchantRow, RegisteredAccountsSummary } from '@/types/portal';
 
 interface MerchantVerificationProps {
@@ -272,7 +272,7 @@ export default function MerchantVerification({
                                 <tr className="border-b border-outline-variant bg-surface-container-low text-xs font-semibold text-muted">
                                     <th className="px-5 py-3.5">Outlet &amp; Alamat</th>
                                     <th className="px-4 py-3.5">Status Halal &amp; Sertifikat</th>
-                                    <th className="px-4 py-3.5">Jam Pick-Up</th>
+                                    <th className="px-4 py-3.5">Total Paket</th>
                                     <th className="px-4 py-3.5">Status Outlet</th>
                                     <th className="px-5 py-3.5 text-right">Aksi</th>
                                 </tr>
@@ -317,10 +317,7 @@ export default function MerchantVerification({
                                                     )}
                                             </td>
                                             <td className="px-4 py-4 text-xs font-semibold text-on-surface">
-                                                {formatPickupWindow(
-                                                    merchant.pickup_start_time,
-                                                    merchant.pickup_end_time,
-                                                )}
+                                                {merchant.surprise_boxes_count} Paket
                                             </td>
                                             <td className="px-4 py-4">
                                                 <span
