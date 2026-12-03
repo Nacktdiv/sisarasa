@@ -85,6 +85,12 @@ export interface StockBoxRow {
     stock_available: number;
     packed_at: string | null;
     best_before: string | null;
+    order_start_time?: string | null;
+    order_end_time?: string | null;
+    order_days?: number[];
+    has_order_schedule?: boolean;
+    is_order_open_now?: boolean;
+    order_schedule_label?: string | null;
     produced_at?: string | null;
     storage_condition?: string | null;
     storage_condition_label?: string | null;

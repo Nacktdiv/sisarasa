@@ -232,6 +232,12 @@ class PortalController extends Controller
                 'packed_at' => $box->packed_at?->toIso8601String(),
                 'best_before' => $box->best_before?->toIso8601String(),
                 'produced_at' => $box->produced_at?->toIso8601String(),
+                'order_start_time' => $box->orderStartHm(),
+                'order_end_time' => $box->orderEndHm(),
+                'order_days' => $box->normalizedOrderDays(),
+                'has_order_schedule' => $box->hasOrderSchedule(),
+                'is_order_open_now' => $box->isAcceptingOrdersAt(),
+                'order_schedule_label' => $box->orderScheduleLabel(),
                 'storage_condition' => $box->storage_condition,
                 'storage_condition_label' => $box->storageConditionLabel(),
                 'storage_detail' => $box->storage_detail,
@@ -244,6 +250,7 @@ class PortalController extends Controller
             'boxes' => $boxes,
             'merchants' => $merchants,
             'storageConditions' => SurpriseBox::STORAGE_CONDITION_LABELS,
+            'orderDayOptions' => SurpriseBox::ORDER_DAY_LABELS,
         ]);
     }
 
@@ -328,6 +335,8 @@ class PortalController extends Controller
             ];
         }
 
+        $schedule = $this->validateOrderSchedule($request);
+
         $box = SurpriseBox::create([
             'merchant_id' => $validated['merchant_id'],
             'title' => trim($validated['title']),
@@ -343,6 +352,9 @@ class PortalController extends Controller
             'stock_available' => $validated['stock_available'],
             'packed_at' => now(),
             'best_before' => now()->addHours(12),
+            'order_start_time' => $schedule['order_start_time'],
+            'order_end_time' => $schedule['order_end_time'],
+            'order_days' => $schedule['order_days'],
             'produced_at' => $validated['produced_at'] ?? null,
             'storage_condition' => $validated['storage_condition'] ?? null,
             'storage_detail' => isset($validated['storage_detail']) && trim($validated['storage_detail']) !== ''
@@ -379,6 +391,13 @@ class PortalController extends Controller
             return back()->with('success', "Paket '{$box->title}' berhasil {$label}.");
         }
 
+        if ($request->boolean('schedule_only')) {
+            $schedule = $this->validateOrderSchedule($request);
+            $box->update($schedule);
+
+            return back()->with('success', "Jadwal penerimaan pesanan '{$box->title}' berhasil diperbarui.");
+        }
+
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:100'],
             'description' => ['nullable', 'string', 'max:500'],
@@ -390,16 +409,62 @@ class PortalController extends Controller
             'discount_price.lte' => 'Harga diskon tidak boleh lebih besar dari harga normal.',
         ]);
 
-        $box->update([
+        $updatePayload = [
             'title' => trim($validated['title']),
             'description' => isset($validated['description']) ? trim($validated['description']) : null,
             'original_price' => $validated['original_price'],
             'discount_price' => $validated['discount_price'],
             'stock_available' => $validated['stock_available'],
             'is_active' => $validated['is_active'],
+        ];
+
+        if ($request->hasAny(['order_start_time', 'order_end_time', 'order_days'])) {
+            $updatePayload = array_merge($updatePayload, $this->validateOrderSchedule($request));
+        }
+
+        $box->update($updatePayload);
+
+        return back()->with('success', "Detail & jadwal paket '{$box->title}' berhasil disimpan.");
+    }
+
+    /**
+     * @return array{order_start_time: ?string, order_end_time: ?string, order_days: list<int>|null}
+     */
+    private function validateOrderSchedule(Request $request): array
+    {
+        $validated = $request->validate([
+            'order_start_time' => ['nullable', 'date_format:H:i'],
+            'order_end_time' => ['nullable', 'date_format:H:i'],
+            'order_days' => ['nullable', 'array'],
+            'order_days.*' => ['integer', 'between:1,7'],
+        ], [
+            'order_start_time.date_format' => 'Format jam mulai pesan harus JJ:MM.',
+            'order_end_time.date_format' => 'Format jam tutup pesan harus JJ:MM.',
         ]);
 
-        return back()->with('success', "Detail paket '{$box->title}' berhasil disimpan.");
+        $rawDays = $validated['order_days'] ?? [];
+        $normalizedDays = array_values(array_unique(array_filter(
+            array_map(static fn (mixed $day): int => (int) $day, is_array($rawDays) ? $rawDays : []),
+            static fn (int $day): bool => $day >= 1 && $day <= 7,
+        )));
+        sort($normalizedDays);
+
+        if ($normalizedDays === [] || count($normalizedDays) === 7) {
+            $normalizedDays = null;
+        }
+
+        $startTime = isset($validated['order_start_time']) && trim((string) $validated['order_start_time']) !== ''
+            ? trim((string) $validated['order_start_time'])
+            : null;
+        $endTime = isset($validated['order_end_time']) && trim((string) $validated['order_end_time']) !== ''
+            ? trim((string) $validated['order_end_time'])
+            : null;
+
+        return [
+            'order_start_time' => $startTime,
+            'order_end_time' => $endTime,
+            'order_days' => $normalizedDays,
+        ];
     }
 
     public function destroyBox(Request $request, SurpriseBox $box): RedirectResponse

@@ -3,8 +3,10 @@ import {
     AlertCircle,
     Camera,
     CheckCircle2,
+    Clock,
     Minus,
     Package,
+    Pencil,
     Plus,
     Search,
     Sparkles,
@@ -25,6 +27,163 @@ interface StockManagementProps {
     boxes: StockBoxRow[];
     merchants: MerchantOption[];
     storageConditions: Record<string, string>;
+    orderDayOptions?: Record<string, string>;
+}
+
+const DEFAULT_ORDER_DAY_OPTIONS: Record<string, string> = {
+    '1': 'Sen',
+    '2': 'Sel',
+    '3': 'Rab',
+    '4': 'Kam',
+    '5': 'Jum',
+    '6': 'Sab',
+    '7': 'Min',
+};
+
+interface OrderScheduleFieldsProps {
+    idPrefix: string;
+    dayOptions: Record<string, string>;
+    days: number[];
+    startTime: string;
+    endTime: string;
+    onDaysChange: (days: number[]) => void;
+    onStartTimeChange: (value: string) => void;
+    onEndTimeChange: (value: string) => void;
+    error?: string;
+}
+
+function OrderScheduleFields({
+    idPrefix,
+    dayOptions,
+    days,
+    startTime,
+    endTime,
+    onDaysChange,
+    onStartTimeChange,
+    onEndTimeChange,
+    error,
+}: OrderScheduleFieldsProps) {
+    const entries = Object.entries(dayOptions);
+
+    const toggleDay = (dayNum: number) => {
+        if (days.includes(dayNum)) {
+            onDaysChange(days.filter((item) => item !== dayNum));
+        } else {
+            onDaysChange([...days, dayNum].sort((a, b) => a - b));
+        }
+    };
+
+    return (
+        <div className="space-y-3 rounded-xl border border-outline-variant bg-surface-container-low p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <p className="text-xs font-bold text-on-surface">
+                        Jadwal Penerimaan Pesanan Produk (Opsional)
+                    </p>
+                    <p className="text-[11px] text-on-surface-variant">
+                        Kosongkan jika produk boleh dipesan kapan saja selama stok aktif.
+                    </p>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                    <button
+                        type="button"
+                        onClick={() => onDaysChange([])}
+                        className="min-h-[34px] rounded-full border border-outline-variant bg-surface-container-lowest px-2.5 text-[11px] font-semibold text-on-surface hover:bg-surface-container-high"
+                    >
+                        Setiap Hari
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => onDaysChange([1, 2, 3, 4, 5])}
+                        className="min-h-[34px] rounded-full border border-outline-variant bg-surface-container-lowest px-2.5 text-[11px] font-semibold text-on-surface hover:bg-surface-container-high"
+                    >
+                        Sen–Jum
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => onDaysChange([6, 7])}
+                        className="min-h-[34px] rounded-full border border-outline-variant bg-surface-container-lowest px-2.5 text-[11px] font-semibold text-on-surface hover:bg-surface-container-high"
+                    >
+                        Sab–Min
+                    </button>
+                    {(startTime || endTime) && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                onStartTimeChange('');
+                                onEndTimeChange('');
+                            }}
+                            className="min-h-[34px] rounded-full border border-outline-variant bg-surface-container-lowest px-2.5 text-[11px] font-semibold text-primary hover:bg-surface-container-high"
+                        >
+                            Bebas Jam
+                        </button>
+                    )}
+                </div>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Pilih hari terima pesanan">
+                {entries.map(([key, label]) => {
+                    const dayNum = Number(key);
+                    const selected = days.includes(dayNum);
+                    return (
+                        <button
+                            key={key}
+                            type="button"
+                            aria-pressed={selected}
+                            onClick={() => toggleDay(dayNum)}
+                            className={`min-h-[40px] min-w-[44px] rounded-xl border px-2.5 text-xs font-semibold transition-colors ${
+                                selected
+                                    ? 'border-primary-container bg-primary-container text-on-primary'
+                                    : 'border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-high'
+                            }`}
+                        >
+                            {label}
+                        </button>
+                    );
+                })}
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                    <label
+                        htmlFor={`${idPrefix}-order-start`}
+                        className="block text-xs font-semibold text-on-surface-variant"
+                    >
+                        Jam Mulai Terima Pesanan
+                    </label>
+                    <input
+                        id={`${idPrefix}-order-start`}
+                        type="time"
+                        value={startTime}
+                        onChange={(event) => onStartTimeChange(event.target.value)}
+                        className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm text-on-surface"
+                    />
+                </div>
+                <div>
+                    <label
+                        htmlFor={`${idPrefix}-order-end`}
+                        className="block text-xs font-semibold text-on-surface-variant"
+                    >
+                        Jam Tutup Terima Pesanan
+                    </label>
+                    <input
+                        id={`${idPrefix}-order-end`}
+                        type="time"
+                        value={endTime}
+                        onChange={(event) => onEndTimeChange(event.target.value)}
+                        className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm text-on-surface"
+                    />
+                </div>
+            </div>
+
+            {error && (
+                <p role="alert" className="flex items-center gap-1.5 text-xs font-semibold text-error">
+                    <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{error}</span>
+                </p>
+            )}
+        </div>
+    );
 }
 
 function defaultProducedAtInput(): string {
@@ -37,11 +196,13 @@ export default function StockManagement({
     boxes,
     merchants,
     storageConditions = {},
+    orderDayOptions = DEFAULT_ORDER_DAY_OPTIONS,
 }: StockManagementProps) {
     const [searchQuery, setSearchQuery] = useState('');
     const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
     const [busyBoxId, setBusyBoxId] = useState<number | null>(null);
     const [modalOpen, setModalOpen] = useState(false);
+    const [editingBox, setEditingBox] = useState<StockBoxRow | null>(null);
 
     const [sampleFile, setSampleFile] = useState<File | null>(null);
     const [samplePreview, setSamplePreview] = useState<string | null>(null);
@@ -58,6 +219,9 @@ export default function StockManagement({
         produced_at: defaultProducedAtInput(),
         storage_condition: Object.keys(storageConditions)[3] ?? 'closed_room_temp',
         storage_detail: '',
+        order_start_time: '',
+        order_end_time: '',
+        order_days: [] as number[],
         sample_photo_url: '',
         edibility_status: 'edible',
         quality_score: '',
@@ -70,6 +234,18 @@ export default function StockManagement({
         is_active: true,
     });
 
+    const editForm = useForm({
+        title: '',
+        description: '',
+        original_price: '',
+        discount_price: '',
+        stock_available: '',
+        is_active: true,
+        order_start_time: '',
+        order_end_time: '',
+        order_days: [] as number[],
+    });
+
     useEffect(() => {
         return () => {
             if (samplePreview) {
@@ -79,17 +255,18 @@ export default function StockManagement({
     }, [samplePreview]);
 
     useEffect(() => {
-        if (!modalOpen) {
+        if (!modalOpen && !editingBox) {
             return;
         }
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
                 setModalOpen(false);
+                setEditingBox(null);
             }
         };
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, [modalOpen]);
+    }, [modalOpen, editingBox]);
 
     const filteredBoxes = useMemo(() => {
         const needle = searchQuery.trim().toLowerCase();
@@ -264,6 +441,9 @@ export default function StockManagement({
                 createForm.reset(
                     'title',
                     'description',
+                    'order_start_time',
+                    'order_end_time',
+                    'order_days',
                     'sample_photo_url',
                     'quality_score',
                     'ai_price_min',
@@ -271,6 +451,33 @@ export default function StockManagement({
                     'ai_summary',
                 );
             },
+        });
+    };
+
+    const openEditModal = (box: StockBoxRow) => {
+        editForm.setData({
+            title: box.title,
+            description: box.description ?? '',
+            original_price: String(box.original_price),
+            discount_price: String(box.discount_price),
+            stock_available: String(box.stock_available),
+            is_active: box.is_active,
+            order_start_time: box.order_start_time ?? '',
+            order_end_time: box.order_end_time ?? '',
+            order_days: box.order_days ?? [],
+        });
+        editForm.clearErrors();
+        setEditingBox(box);
+    };
+
+    const handleEditSubmit = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (!editingBox) {
+            return;
+        }
+        editForm.patch(`/stok/${editingBox.id}`, {
+            preserveScroll: true,
+            onSuccess: () => setEditingBox(null),
         });
     };
 
@@ -466,6 +673,22 @@ export default function StockManagement({
                                         </p>
                                     )}
 
+                                    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                                        <span className="inline-flex items-center gap-1 rounded-full bg-surface-container-low px-2.5 py-0.5 font-semibold text-on-surface-variant">
+                                            <Clock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                                            Jadwal Pesan: {box.order_schedule_label ?? 'Setiap Hari · Bebas Jam Pesan'}
+                                        </span>
+                                        <span
+                                            className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                                                box.is_order_open_now !== false
+                                                    ? 'bg-secondary-container text-on-secondary-container'
+                                                    : 'bg-error-container text-on-error-container'
+                                            }`}
+                                        >
+                                            {box.is_order_open_now !== false ? 'Terima Pesanan' : 'Di Luar Jadwal'}
+                                        </span>
+                                    </div>
+
                                     <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2 rounded-xl bg-surface-container-low px-4 py-3">
                                         <div className="flex items-baseline gap-2">
                                             <span className="text-lg font-bold text-primary">
@@ -511,6 +734,15 @@ export default function StockManagement({
                                         <button
                                             type="button"
                                             disabled={isBusy}
+                                            onClick={() => openEditModal(box)}
+                                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-outline-variant bg-surface-container-low px-3 py-1.5 text-xs font-semibold text-primary hover:bg-surface-container-high disabled:opacity-50"
+                                        >
+                                            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                                            <span>Jadwal &amp; Edit</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            disabled={isBusy}
                                             onClick={() => handleToggleActive(box.id)}
                                             className="min-h-[40px] rounded-xl border border-outline-variant bg-surface-container-low px-3 py-1.5 text-xs font-semibold text-on-surface hover:bg-surface-container-high disabled:opacity-50"
                                         >
@@ -546,7 +778,7 @@ export default function StockManagement({
                         onClick={() => setModalOpen(false)}
                         aria-hidden="true"
                     />
-                    <div className="relative z-10 w-full max-w-lg rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-xl">
+                    <div className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-xl">
                         <div className="flex items-center justify-between">
                             <h2 id="create-box-title" className="text-lg font-bold text-on-surface">
                                 Tambah Paket Surprise Box
@@ -893,6 +1125,18 @@ export default function StockManagement({
                                 )}
                             </div>
 
+                            <OrderScheduleFields
+                                idPrefix="create"
+                                dayOptions={orderDayOptions}
+                                days={createForm.data.order_days}
+                                startTime={createForm.data.order_start_time}
+                                endTime={createForm.data.order_end_time}
+                                onDaysChange={(days) => createForm.setData('order_days', days)}
+                                onStartTimeChange={(v) => createForm.setData('order_start_time', v)}
+                                onEndTimeChange={(v) => createForm.setData('order_end_time', v)}
+                                error={createForm.errors.order_start_time || createForm.errors.order_end_time}
+                            />
+
                             {(createForm.errors.discount_price ||
                                 createForm.errors.original_price ||
                                 createForm.errors.stock_available ||
@@ -928,6 +1172,188 @@ export default function StockManagement({
                                     className="min-h-[44px] rounded-xl bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary hover:bg-primary disabled:opacity-50"
                                 >
                                     {createForm.processing ? 'Mengunggah...' : 'Upload & Terbitkan Paket'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Edit Surprise Box & Per-Product Order Schedule Modal */}
+            {editingBox && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/40 p-4"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="edit-box-title"
+                >
+                    <div
+                        className="fixed inset-0"
+                        onClick={() => setEditingBox(null)}
+                        aria-hidden="true"
+                    />
+                    <div className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-xl">
+                        <div className="flex items-center justify-between">
+                            <h2 id="edit-box-title" className="text-lg font-bold text-on-surface">
+                                Edit Paket &amp; Jadwal Pesanan
+                            </h2>
+                            <button
+                                type="button"
+                                onClick={() => setEditingBox(null)}
+                                aria-label="Tutup modal edit"
+                                className="flex h-10 w-10 items-center justify-center rounded-xl text-on-surface-variant hover:bg-surface-container-high"
+                            >
+                                <X className="h-5 w-5" aria-hidden="true" />
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleEditSubmit} className="mt-4 space-y-4">
+                            <div>
+                                <label
+                                    htmlFor="edit-box-title-input"
+                                    className="block text-xs font-semibold text-on-surface-variant"
+                                >
+                                    Nama Paket
+                                </label>
+                                <input
+                                    id="edit-box-title-input"
+                                    type="text"
+                                    required
+                                    value={editForm.data.title}
+                                    onChange={(event) => editForm.setData('title', event.target.value)}
+                                    className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface"
+                                />
+                            </div>
+
+                            <div>
+                                <label
+                                    htmlFor="edit-box-description"
+                                    className="block text-xs font-semibold text-on-surface-variant"
+                                >
+                                    Deskripsi (Opsional)
+                                </label>
+                                <textarea
+                                    id="edit-box-description"
+                                    rows={2}
+                                    value={editForm.data.description}
+                                    onChange={(event) =>
+                                        editForm.setData('description', event.target.value)
+                                    }
+                                    className="mt-1 w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface"
+                                />
+                            </div>
+
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                                <div>
+                                    <label
+                                        htmlFor="edit-box-original-price"
+                                        className="block text-xs font-semibold text-on-surface-variant"
+                                    >
+                                        Harga Normal
+                                    </label>
+                                    <input
+                                        id="edit-box-original-price"
+                                        type="number"
+                                        min={1000}
+                                        required
+                                        value={editForm.data.original_price}
+                                        onChange={(event) =>
+                                            editForm.setData('original_price', event.target.value)
+                                        }
+                                        className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface"
+                                    />
+                                </div>
+                                <div>
+                                    <label
+                                        htmlFor="edit-box-discount-price"
+                                        className="block text-xs font-semibold text-on-surface-variant"
+                                    >
+                                        Harga Jual
+                                    </label>
+                                    <input
+                                        id="edit-box-discount-price"
+                                        type="number"
+                                        min={500}
+                                        required
+                                        value={editForm.data.discount_price}
+                                        onChange={(event) =>
+                                            editForm.setData('discount_price', event.target.value)
+                                        }
+                                        className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface"
+                                    />
+                                </div>
+                                <div>
+                                    <label
+                                        htmlFor="edit-box-stock"
+                                        className="block text-xs font-semibold text-on-surface-variant"
+                                    >
+                                        Stok
+                                    </label>
+                                    <input
+                                        id="edit-box-stock"
+                                        type="number"
+                                        min={0}
+                                        max={500}
+                                        required
+                                        value={editForm.data.stock_available}
+                                        onChange={(event) =>
+                                            editForm.setData('stock_available', event.target.value)
+                                        }
+                                        className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface"
+                                    />
+                                </div>
+                            </div>
+
+                            <OrderScheduleFields
+                                idPrefix="edit"
+                                dayOptions={orderDayOptions}
+                                days={editForm.data.order_days}
+                                startTime={editForm.data.order_start_time}
+                                endTime={editForm.data.order_end_time}
+                                onDaysChange={(days) => editForm.setData('order_days', days)}
+                                onStartTimeChange={(v) => editForm.setData('order_start_time', v)}
+                                onEndTimeChange={(v) => editForm.setData('order_end_time', v)}
+                                error={editForm.errors.order_start_time || editForm.errors.order_end_time}
+                            />
+
+                            <label className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl border border-outline-variant bg-surface-container-low px-3.5 py-2.5">
+                                <input
+                                    type="checkbox"
+                                    checked={editForm.data.is_active}
+                                    onChange={(event) =>
+                                        editForm.setData('is_active', event.target.checked)
+                                    }
+                                    className="h-4 w-4 accent-primary"
+                                />
+                                <span className="text-sm font-semibold text-on-surface">
+                                    Paket aktif dan tampil ke pembeli
+                                </span>
+                            </label>
+
+                            {(editForm.errors.title ||
+                                editForm.errors.discount_price ||
+                                editForm.errors.stock_available) && (
+                                <p role="alert" className="text-xs font-semibold text-error">
+                                    {editForm.errors.title ||
+                                        editForm.errors.discount_price ||
+                                        editForm.errors.stock_available}
+                                </p>
+                            )}
+
+                            <div className="flex justify-end gap-2 pt-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setEditingBox(null)}
+                                    className="min-h-[44px] rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2 text-sm font-semibold text-on-surface hover:bg-surface-container-high"
+                                >
+                                    Batal
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={editForm.processing}
+                                    className="min-h-[44px] rounded-xl bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary hover:bg-primary disabled:opacity-50"
+                                >
+                                    {editForm.processing ? 'Menyimpan...' : 'Simpan Perubahan'}
                                 </button>
                             </div>
                         </form>
