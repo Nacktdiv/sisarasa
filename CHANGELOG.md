@@ -4,6 +4,15 @@ Semua perubahan signifikan pada project **SisaRasa** dicatat di file ini berdasa
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-03
+
+### Added
+- **Jadwal Penerimaan Pesanan Per Produk oleh Mitra (Fase 14)**:
+  - Migrasi `2026_12_03_140000_add_order_schedule_to_surprise_boxes_table.php` menambah `order_start_time`, `order_end_time`, dan `order_days` (`1..7` Senin–Minggu) pada `surprise_boxes`.
+  - `SurpriseBox` menambahkan `isAcceptingOrdersAt()`, `orderScheduleLabel()`, dan `normalizedOrderDays()` (dukungan WIB `Asia/Jakarta` & rentang lintas tengah malam), diteruskan via `SurpriseBoxResource` serta ditegakkan di `OrderCheckoutService` (`422` jika di luar jadwal).
+  - Portal Mitra `StockManagement.tsx` menambahkan pemilih jadwal (toggle hari + preset cepat + input jam buka-tutup) saat membuat paket baru maupun mengedit paket existing (`Jadwal & Edit`).
+  - Aplikasi mobile menampilkan jadwal tiap paket dan menonaktifkan pemesanan saat di luar jadwal pada Beranda, Detail Outlet, dan Checkout.
+
 ## [0.4.0] - 2026-12-02
 
 ### Added

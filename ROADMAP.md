@@ -316,14 +316,29 @@ cd frontend && npx tsc --noEmit && npx expo export --platform web
 
 ---
 
+## Fase 14 — Jadwal Penerimaan Pesanan Per Produk oleh Mitra (Selesai)
+
+**Tujuan**: Memberikan kebebasan kepada setiap mitra untuk mengatur sendiri jadwal hari aktif dan jam buka-tutup penerimaan pesanan pada masing-masing produk Surprise Box secara independen.
+
+### Checklist Backend, Portal & Mobile (`backend/` & `frontend/`)
+- [x] Tambah migrasi `add_order_schedule_to_surprise_boxes_table.php` (`order_start_time`, `order_end_time`, `order_days`).
+- [x] Tambah helper terpusat `SurpriseBox::isAcceptingOrdersAt()`, `orderScheduleLabel()`, dan `normalizedOrderDays()` (mendukung zona `Asia/Jakarta` WIB & jadwal lintas tengah malam).
+- [x] Perbarui `SurpriseBoxResource`, `SurpriseBoxController::nearby`, dan `OrderCheckoutService::reserveBox` (blokir `422` bila memesan di luar jadwal produk).
+- [x] Perbarui `PortalController` & `StockManagement.tsx` (form pembuatan + modal `Jadwal & Edit` produk dengan preset `Setiap Hari` / `Sen–Jum` / `Sab–Min`, toggle 7 hari, dan input waktu).
+- [x] Perbarui mobile `types/sisarasa.ts`, `(tabs)/index.tsx`, `merchants/[id].tsx`, dan `checkout.tsx` untuk menampilkan jadwal produk & menonaktifkan pesanan saat tutup jadwal.
+- [x] Tambah `tests/Feature/Phase14ProductOrderScheduleTest.php`.
+
+---
+
 ## Git Workflow Tree & Aturan Commit Pengembangan Selanjutnya
 
 Aturan lengkap tersimpan di [AGENTS.md](./AGENTS.md) dan catatan rilis di [CHANGELOG.md](./CHANGELOG.md). Setiap fase dikerjakan pada branch singkat dari `main` dengan urutan *atomic commits*:
 
 ```text
-main (v0.4.0, selalu deployable)
+main (v0.5.0, selalu deployable)
  ├── feature/fase-10-freshness-lifecycle-payment   (merged)
  ├── feature/fase-11-review-rating-merchant-refund (merged)
  ├── feature/fase-12-admin-monitor-feedback        (merged)
- └── feature/fase-13-osrm-road-routing             (merged)
+ ├── feature/fase-13-osrm-road-routing             (merged)
+ └── feature/fase-14-product-order-schedule        (merged)
 ```
