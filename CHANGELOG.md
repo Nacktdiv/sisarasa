@@ -4,6 +4,12 @@ Semua perubahan signifikan pada project **SisaRasa** dicatat di file ini berdasa
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-03
+
+### Changed
+- **Hapus Tampilan "Jendela Ambil" Toko**: Menghapus badge/kolom statis `Jendela Ambil` / `Jam Pick-Up` dari `Dashboard.tsx`, `MerchantVerification.tsx`, `merchants/[id].tsx`, `checkout.tsx`, `(tabs)/index.tsx`, dan `(tabs)/orders.tsx`, menggantikannya dengan jadwal pesanan per produk.
+- **Visual Nonaktif (*Disabled*) untuk Produk Tutup Jadwal**: Kartu produk yang berada di luar jam/hari penerimaan pesanan kini tampil meredup (*disabled*) di Beranda mobile (`(tabs)/index.tsx`), Detail Outlet (`merchants/[id].tsx`), dan Portal Mitra (`StockManagement.tsx`).
+
 ## [0.5.0] - 2026-12-03
 
 ### Added
