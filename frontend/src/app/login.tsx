@@ -3,20 +3,23 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
   useColorScheme,
-  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Alert, AlertText } from '@/components/ui/alert';
+import { Box } from '@/components/ui/box';
+import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Heading } from '@/components/ui/heading';
+import { HStack } from '@/components/ui/hstack';
+import { Input, InputField } from '@/components/ui/input';
+import { Text } from '@/components/ui/text';
+import { VStack } from '@/components/ui/vstack';
+import { Colors } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import { formatRupiah } from '@/lib/format';
 import { extractApiErrorMessage } from '@/services/api';
@@ -92,87 +95,84 @@ export default function LoginScreen() {
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={[styles.topBar, { borderBottomColor: colors.border }]}>
-        <Pressable
-          accessibilityRole="button"
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+      <HStack className="items-center justify-between border-b border-border px-4 py-2.5 bg-background">
+        <Button
           accessibilityLabel="Kembali"
           onPress={() => router.back()}
-          style={[
-            styles.backBtn,
-            { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-          ]}>
+          size="icon"
+          variant="outline">
           <Ionicons name="arrow-back" size={20} color={colors.text} />
-        </Pressable>
-        <Text style={[styles.topTitle, { color: colors.text }]}>
+        </Button>
+        <Heading size="sm" className="text-foreground">
           {user ? 'Akun Food Hero' : mode === 'login' ? 'Masuk SisaRasa' : 'Daftar Food Hero'}
-        </Text>
-        <View style={styles.backPlaceholder} />
-      </View>
+        </Heading>
+        <Box className="w-[44px]" />
+      </HStack>
 
       <KeyboardAvoidingView
-        style={styles.flex}
+        style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <View style={styles.brandHero}>
+        <ScrollView
+          contentContainerStyle={{ padding: 16, gap: 16 }}
+          keyboardShouldPersistTaps="handled">
+          <VStack space="xs" className="items-center pt-1">
             <Image
               source={require('../../assets/images/brand-logo.png')}
-              style={styles.brandLogo}
+              style={{ width: 68, height: 68, borderRadius: 34 }}
               contentFit="contain"
               accessibilityLabel="Logo SisaRasa"
             />
-            <Text style={[styles.brandTitle, { color: colors.primary }]}>SisaRasa</Text>
-            <Text style={[styles.brandSubtitle, { color: colors.textSecondary }]}>
+            <Heading size="xl" className="text-primary dark:text-primary-strong">
+              SisaRasa
+            </Heading>
+            <Text size="xs" className="text-muted-foreground text-center">
               Selamatkan pangan berlebih di Kota Kediri
             </Text>
-          </View>
-          {user ? (
-            <View
-              style={[
-                styles.card,
-                { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-              ]}>
-              <Text style={[styles.profileName, { color: colors.text }]}>{user.name}</Text>
-              <Text style={[styles.profileMeta, { color: colors.textSecondary }]}>
-                {user.email || user.phone || 'Akun aktif'} · Role {user.role}
-              </Text>
+          </VStack>
 
-              <View style={styles.statsRow}>
-                <View style={[styles.statPill, { backgroundColor: colors.secondaryMuted }]}>
-                  <Text style={[styles.statValue, { color: colors.onSecondaryMuted }]}>
+          {user ? (
+            <Card className="p-5 gap-4">
+              <VStack className="gap-1">
+                <Heading size="lg" className="text-foreground">
+                  {user.name}
+                </Heading>
+                <Text size="xs" className="text-muted-foreground">
+                  {user.email || user.phone || 'Akun aktif'} · Role {user.role}
+                </Text>
+              </VStack>
+
+              <HStack space="sm">
+                <Box className="flex-1 rounded-xl bg-secondary-muted p-3 gap-0.5">
+                  <Text size="md" bold className="text-secondary-muted-foreground">
                     {user.total_co2_saved.toFixed(2)} kg
                   </Text>
-                  <Text style={[styles.statLabel, { color: colors.onSecondaryMuted }]}>
+                  <Text size="xs" className="text-secondary-muted-foreground font-semibold">
                     CO2e Tercegah
                   </Text>
-                </View>
-                <View style={[styles.statPill, { backgroundColor: colors.backgroundContainer }]}>
-                  <Text style={[styles.statValue, { color: colors.primary }]}>
+                </Box>
+                <Box className="flex-1 rounded-xl bg-muted p-3 gap-0.5">
+                  <Text size="md" bold className="text-primary dark:text-primary-strong">
                     {user.points_balance} pts
                   </Text>
-                  <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
+                  <Text size="xs" className="text-muted-foreground font-semibold">
                     Hemat {formatRupiah(user.total_money_saved)}
                   </Text>
-                </View>
-              </View>
+                </Box>
+              </HStack>
 
-              <Pressable
-                accessibilityRole="button"
+              <Button
                 disabled={submitting}
                 onPress={() => void handleSignOut()}
-                style={[styles.logoutBtn, { backgroundColor: colors.dangerMuted }]}>
-                <Text style={[styles.logoutText, { color: colors.danger }]}>
-                  {submitting ? 'Memproses...' : 'Keluar dari Akun'}
-                </Text>
-              </Pressable>
-            </View>
+                size="lg"
+                variant="destructive">
+                {submitting && <ButtonSpinner color={colors.onPrimary} />}
+                <ButtonText>{submitting ? 'Memproses...' : 'Keluar dari Akun'}</ButtonText>
+              </Button>
+            </Card>
           ) : (
-            <View
-              style={[
-                styles.card,
-                { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-              ]}>
-              <View style={[styles.modeSwitch, { backgroundColor: colors.backgroundContainer }]}>
+            <Card className="p-5 gap-4">
+              <HStack className="rounded-full bg-muted p-1 gap-1">
                 {(
                   [
                     { id: 'login', label: 'Masuk' },
@@ -181,308 +181,133 @@ export default function LoginScreen() {
                 ).map((item) => {
                   const active = mode === item.id;
                   return (
-                    <Pressable
+                    <Button
                       key={item.id}
-                      accessibilityRole="button"
                       accessibilityState={{ selected: active }}
                       onPress={() => {
                         setMode(item.id);
                         setErrorMessage(null);
                       }}
-                      style={[
-                        styles.modeBtn,
-                        active && { backgroundColor: colors.backgroundElement },
-                      ]}>
-                      <Text
-                        style={[
-                          styles.modeLabel,
-                          { color: active ? colors.primary : colors.textSecondary },
-                        ]}>
+                      variant={active ? 'outline' : 'ghost'}
+                      className={active ? 'flex-1 bg-card border-border' : 'flex-1'}>
+                      <ButtonText
+                        size="sm"
+                        className={active ? 'text-primary dark:text-primary-strong' : 'text-muted-foreground'}>
                         {item.label}
-                      </Text>
-                    </Pressable>
+                      </ButtonText>
+                    </Button>
                   );
                 })}
-              </View>
+              </HStack>
 
               {mode === 'register' && (
                 <>
-                  <View style={styles.fieldGroup}>
-                    <Text style={[styles.label, { color: colors.textSecondary }]}>Nama Lengkap</Text>
-                    <TextInput
-                      value={name}
-                      onChangeText={setName}
-                      placeholder="Nama Anda"
-                      placeholderTextColor={colors.muted}
-                      style={[
-                        styles.input,
-                        {
-                          backgroundColor: colors.backgroundContainer,
-                          borderColor: colors.border,
-                          color: colors.text,
-                        },
-                      ]}
-                    />
-                  </View>
+                  <VStack className="gap-1.5">
+                    <Text size="xs" bold className="text-muted-foreground">
+                      Nama Lengkap
+                    </Text>
+                    <Input>
+                      <InputField
+                        value={name}
+                        onChangeText={setName}
+                        placeholder="Nama Anda"
+                        placeholderTextColor={colors.muted}
+                        accessibilityLabel="Nama Lengkap"
+                      />
+                    </Input>
+                  </VStack>
 
-                  <View style={styles.fieldGroup}>
-                    <Text style={[styles.label, { color: colors.textSecondary }]}>
+                  <VStack className="gap-1.5">
+                    <Text size="xs" bold className="text-muted-foreground">
                       Nomor WhatsApp / HP (Opsional)
                     </Text>
-                    <TextInput
-                      value={phone}
-                      onChangeText={setPhone}
-                      keyboardType="phone-pad"
-                      placeholder="0812..."
-                      placeholderTextColor={colors.muted}
-                      style={[
-                        styles.input,
-                        {
-                          backgroundColor: colors.backgroundContainer,
-                          borderColor: colors.border,
-                          color: colors.text,
-                        },
-                      ]}
-                    />
-                  </View>
+                    <Input>
+                      <InputField
+                        value={phone}
+                        onChangeText={setPhone}
+                        keyboardType="phone-pad"
+                        placeholder="0812..."
+                        placeholderTextColor={colors.muted}
+                        accessibilityLabel="Nomor WhatsApp atau HP"
+                      />
+                    </Input>
+                  </VStack>
                 </>
               )}
 
-              <View style={styles.fieldGroup}>
-                <Text style={[styles.label, { color: colors.textSecondary }]}>Email</Text>
-                <TextInput
-                  value={email}
-                  onChangeText={setEmail}
-                  autoCapitalize="none"
-                  keyboardType="email-address"
-                  placeholder="email@contoh.com"
-                  placeholderTextColor={colors.muted}
-                  style={[
-                    styles.input,
-                    {
-                      backgroundColor: colors.backgroundContainer,
-                      borderColor: colors.border,
-                      color: colors.text,
-                    },
-                  ]}
-                />
-              </View>
+              <VStack className="gap-1.5">
+                <Text size="xs" bold className="text-muted-foreground">
+                  Email
+                </Text>
+                <Input>
+                  <InputField
+                    value={email}
+                    onChangeText={setEmail}
+                    autoCapitalize="none"
+                    keyboardType="email-address"
+                    placeholder="email@contoh.com"
+                    placeholderTextColor={colors.muted}
+                    accessibilityLabel="Email"
+                  />
+                </Input>
+              </VStack>
 
-              <View style={styles.fieldGroup}>
-                <Text style={[styles.label, { color: colors.textSecondary }]}>Password</Text>
-                <TextInput
-                  value={password}
-                  onChangeText={setPassword}
-                  secureTextEntry
-                  placeholder="Minimal 8 karakter"
-                  placeholderTextColor={colors.muted}
-                  style={[
-                    styles.input,
-                    {
-                      backgroundColor: colors.backgroundContainer,
-                      borderColor: colors.border,
-                      color: colors.text,
-                    },
-                  ]}
-                />
-              </View>
+              <VStack className="gap-1.5">
+                <Text size="xs" bold className="text-muted-foreground">
+                  Password
+                </Text>
+                <Input>
+                  <InputField
+                    value={password}
+                    onChangeText={setPassword}
+                    secureTextEntry
+                    placeholder="Minimal 8 karakter"
+                    placeholderTextColor={colors.muted}
+                    accessibilityLabel="Password"
+                  />
+                </Input>
+              </VStack>
 
               {mode === 'register' && (
-                <View style={styles.fieldGroup}>
-                  <Text style={[styles.label, { color: colors.textSecondary }]}>
+                <VStack className="gap-1.5">
+                  <Text size="xs" bold className="text-muted-foreground">
                     Ulangi Password
                   </Text>
-                  <TextInput
-                    value={passwordConfirmation}
-                    onChangeText={setPasswordConfirmation}
-                    secureTextEntry
-                    placeholder="Ketik ulang password"
-                    placeholderTextColor={colors.muted}
-                    style={[
-                      styles.input,
-                      {
-                        backgroundColor: colors.backgroundContainer,
-                        borderColor: colors.border,
-                        color: colors.text,
-                      },
-                    ]}
-                  />
-                </View>
+                  <Input>
+                    <InputField
+                      value={passwordConfirmation}
+                      onChangeText={setPasswordConfirmation}
+                      secureTextEntry
+                      placeholder="Ketik ulang password"
+                      placeholderTextColor={colors.muted}
+                      accessibilityLabel="Ulangi Password"
+                    />
+                  </Input>
+                </VStack>
               )}
 
               {errorMessage && (
-                <View style={[styles.errorBox, { backgroundColor: colors.dangerMuted }]}>
+                <Alert variant="destructive">
                   <Ionicons name="alert-circle" size={16} color={colors.danger} />
-                  <Text style={[styles.errorText, { color: colors.danger }]}>{errorMessage}</Text>
-                </View>
+                  <AlertText className="text-xs">{errorMessage}</AlertText>
+                </Alert>
               )}
 
-              <Pressable
-                accessibilityRole="button"
+              <Button
                 disabled={submitting}
                 onPress={() => void handleSubmit()}
-                style={[styles.submitBtn, { backgroundColor: colors.primaryContainer }]}>
-                {submitting ? (
-                  <ActivityIndicator size="small" color={colors.onPrimary} />
-                ) : (
-                  <Text style={[styles.submitText, { color: colors.onPrimary }]}>
-                    {mode === 'login' ? 'Masuk Sekarang' : 'Buat Akun Food Hero'}
-                  </Text>
-                )}
-              </Pressable>
-            </View>
+                size="lg"
+                variant="default"
+                className="mt-1">
+                {submitting && <ButtonSpinner color={colors.onPrimary} />}
+                <ButtonText>
+                  {mode === 'login' ? 'Masuk Sekarang' : 'Buat Akun Food Hero'}
+                </ButtonText>
+              </Button>
+            </Card>
           )}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  flex: {
-    flex: 1,
-  },
-  container: {
-    flex: 1,
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    borderBottomWidth: 1,
-  },
-  backBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: Radius.pill,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  backPlaceholder: {
-    width: 44,
-  },
-  topTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  content: {
-    padding: Spacing.three,
-    gap: Spacing.three,
-  },
-  brandHero: {
-    alignItems: 'center',
-    gap: 6,
-    paddingTop: Spacing.one,
-  },
-  brandLogo: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
-  },
-  brandTitle: {
-    fontSize: 22,
-    fontWeight: '800',
-    letterSpacing: -0.4,
-  },
-  brandSubtitle: {
-    fontSize: 13,
-    textAlign: 'center',
-  },
-  card: {
-    padding: Spacing.four,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    gap: Spacing.three,
-  },
-  modeSwitch: {
-    flexDirection: 'row',
-    padding: 4,
-    borderRadius: Radius.pill,
-  },
-  modeBtn: {
-    flex: 1,
-    minHeight: 44,
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  modeLabel: {
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  fieldGroup: {
-    gap: 6,
-  },
-  label: {
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  input: {
-    minHeight: 46,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    paddingHorizontal: 14,
-    fontSize: 14,
-  },
-  errorBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    padding: 12,
-    borderRadius: Radius.md,
-  },
-  errorText: {
-    flex: 1,
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  submitBtn: {
-    minHeight: 48,
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 4,
-  },
-  submitText: {
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  profileName: {
-    fontSize: 20,
-    fontWeight: '800',
-  },
-  profileMeta: {
-    fontSize: 13,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    gap: Spacing.two,
-  },
-  statPill: {
-    flex: 1,
-    padding: 12,
-    borderRadius: Radius.md,
-    gap: 2,
-  },
-  statValue: {
-    fontSize: 16,
-    fontWeight: '800',
-  },
-  statLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  logoutBtn: {
-    minHeight: 48,
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoutText: {
-    fontSize: 14,
-    fontWeight: '700',
-  },
-});

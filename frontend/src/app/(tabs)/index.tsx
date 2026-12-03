@@ -4,19 +4,21 @@ import * as Location from 'expo-location';
 import { Link } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   useColorScheme,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OfflineBanner } from '@/components/offline-banner';
+import { Button, ButtonText } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input, InputField, InputSlot } from '@/components/ui/input';
+import { Spinner } from '@/components/ui/spinner';
 import { Colors, FontFamily, Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import {
@@ -371,34 +373,26 @@ export default function DiscoverScreen() {
         </View>
 
         {/* Search Input */}
-        <View
-          style={[
-            styles.searchBox,
-            {
-              backgroundColor: colors.backgroundElement,
-              borderColor: colors.border,
-            },
-          ]}>
+        <Input className="bg-card px-3.5 rounded-2xl">
           <Ionicons name="search" size={18} color={colors.muted} />
-          <TextInput
+          <InputField
             value={searchInput}
             onChangeText={setSearchInput}
             placeholder="Cari roti, croissant, kompos, atau nama outlet..."
             placeholderTextColor={colors.muted}
             returnKeyType="search"
             accessibilityLabel="Cari Surprise Box atau outlet"
-            style={[styles.searchInput, { color: colors.text }]}
           />
           {searchInput.length > 0 && (
-            <Pressable
+            <InputSlot
               onPress={() => setSearchInput('')}
               accessibilityRole="button"
               accessibilityLabel="Hapus pencarian"
-              style={styles.clearBtn}>
+              className="min-h-[44px] min-w-[44px]">
               <Ionicons name="close-circle" size={18} color={colors.muted} />
-            </Pressable>
+            </InputSlot>
           )}
-        </View>
+        </Input>
 
         {/* Radius & Halal Quick Pills */}
         <ScrollView
@@ -474,22 +468,14 @@ export default function DiscoverScreen() {
         </View>
 
         {loading ? (
-          <View
-            style={[
-              styles.stateCard,
-              { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-            ]}>
-            <ActivityIndicator size="small" color={colors.primaryContainer} />
+          <Card className="items-center p-6 gap-2.5">
+            <Spinner size="small" color={colors.primaryContainer} />
             <Text style={[styles.stateTitle, { color: colors.text }]}>
               Mencari Surprise Box terdekat...
             </Text>
-          </View>
+          </Card>
         ) : errorMessage ? (
-          <View
-            style={[
-              styles.stateCard,
-              { backgroundColor: colors.dangerMuted, borderColor: colors.border },
-            ]}>
+          <Card className="items-center bg-destructive-muted p-6 gap-3">
             <Ionicons name="alert-circle-outline" size={24} color={colors.danger} />
             <Text style={[styles.stateTitle, { color: colors.text }]}>
               Gagal Memuat Data Outlet
@@ -497,19 +483,12 @@ export default function DiscoverScreen() {
             <Text style={[styles.stateDescription, { color: colors.textSecondary }]}>
               {errorMessage}
             </Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => void loadBoxes()}
-              style={[styles.retryButton, { backgroundColor: colors.primaryContainer }]}>
-              <Text style={[styles.retryButtonText, { color: colors.onPrimary }]}>Coba Lagi</Text>
-            </Pressable>
-          </View>
+            <Button onPress={() => void loadBoxes()} variant="default" size="default">
+              <ButtonText size="sm">Coba Lagi</ButtonText>
+            </Button>
+          </Card>
         ) : boxes.length === 0 ? (
-          <View
-            style={[
-              styles.stateCard,
-              { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-            ]}>
+          <Card className="items-center p-6 gap-3">
             <Ionicons name="basket-outline" size={28} color={colors.muted} />
             <Text style={[styles.stateTitle, { color: colors.text }]}>
               Belum ada Surprise Box di sekitar sini
@@ -517,18 +496,12 @@ export default function DiscoverScreen() {
             <Text style={[styles.stateDescription, { color: colors.textSecondary }]}>
               Coba perluas radius ke 5 km atau atur ulang filter pencarian.
             </Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={resetFilters}
-              style={[
-                styles.secondaryButton,
-                { backgroundColor: colors.backgroundContainer, borderColor: colors.border },
-              ]}>
-              <Text style={[styles.secondaryButtonText, { color: colors.primary }]}>
+            <Button onPress={resetFilters} variant="outline" size="default">
+              <ButtonText size="sm" className="text-primary dark:text-primary-strong">
                 {hasActiveFilter ? 'Reset Filter & Pencarian' : 'Perluas Radius ke 5 km'}
-              </Text>
-            </Pressable>
-          </View>
+              </ButtonText>
+            </Button>
+          </Card>
         ) : (
           boxes.map((box) => {
             const merchant = box.merchant;

@@ -1,19 +1,17 @@
-import { Link, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import {
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useColorScheme,
-  View,
-} from 'react-native';
+import { RefreshControl, ScrollView, useColorScheme } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FeedbackSectionCard } from '@/components/feedback-section-card';
 import { OfflineBanner } from '@/components/offline-banner';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Button, ButtonText } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Heading } from '@/components/ui/heading';
+import { HStack } from '@/components/ui/hstack';
+import { Text } from '@/components/ui/text';
+import { VStack } from '@/components/ui/vstack';
+import { Colors } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import { formatRupiah } from '@/lib/format';
 
@@ -42,9 +40,9 @@ export default function ImpactScreen() {
   const moneySaved = user ? user.total_money_saved : 0;
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={{ padding: 16, gap: 16 }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -52,134 +50,59 @@ export default function ImpactScreen() {
             tintColor={colors.primaryContainer}
           />
         }>
-        <Text style={[styles.title, { color: colors.text }]}>Dampak Food Hero</Text>
-        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-          Setiap 1 Surprise Box yang diselamatkan setara dengan ±0,5 kg pangan layak konsumsi dan ±1,25 kg CO2e emisi tercegah.
-        </Text>
+        <VStack space="xs">
+          <Heading size="xl" className="text-foreground">
+            Dampak Food Hero
+          </Heading>
+          <Text size="sm" className="text-muted-foreground leading-5">
+            Setiap 1 Surprise Box yang diselamatkan setara dengan ±0,5 kg pangan layak konsumsi dan ±1,25 kg CO2e emisi tercegah.
+          </Text>
+        </VStack>
 
         <OfflineBanner onRetry={() => void refreshUser()} />
 
         {!loading && !user && (
-          <View
-            style={[
-              styles.authBanner,
-              { backgroundColor: colors.backgroundContainer, borderColor: colors.border },
-            ]}>
-            <Text style={[styles.authBannerText, { color: colors.text }]}>
+          <Card className="bg-muted border-border p-4 gap-3">
+            <Text size="sm" className="text-foreground font-medium leading-5">
               Masuk untuk melihat poin, penghematan, dan rekor penyelamatan CO2e akun Anda.
             </Text>
-            <Link href="/login" asChild>
-              <Pressable
-                accessibilityRole="button"
-                style={StyleSheet.flatten([styles.authButton, { backgroundColor: colors.primaryContainer }])}>
-                <Text style={[styles.authButtonText, { color: colors.onPrimary }]}>
-                  Masuk Akun Food Hero
-                </Text>
-              </Pressable>
-            </Link>
-          </View>
+            <Button onPress={() => router.push('/login')} variant="default">
+              <ButtonText size="sm">Masuk Akun Food Hero</ButtonText>
+            </Button>
+          </Card>
         )}
 
-        <View style={styles.grid}>
-          <View
-            style={[
-              styles.statCard,
-              { backgroundColor: colors.secondaryMuted, borderColor: colors.border },
-            ]}>
-            <Text style={[styles.statValue, { color: colors.onSecondaryMuted }]}>
+        <HStack space="sm">
+          <Card className="flex-1 bg-secondary-muted border-border p-4 gap-1.5">
+            <Heading size="xl" className="text-secondary-muted-foreground">
               {co2Saved.toFixed(2)} kg
-            </Text>
-            <Text style={[styles.statLabel, { color: colors.onSecondaryMuted }]}>
+            </Heading>
+            <Text size="xs" bold className="text-secondary-muted-foreground">
               Emisi CO2e Tercegah
             </Text>
-          </View>
+          </Card>
 
-          <View
-            style={[
-              styles.statCard,
-              { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-            ]}>
-            <Text style={[styles.statValue, { color: colors.primary }]}>{points}</Text>
-            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
+          <Card className="flex-1 p-4 gap-1.5">
+            <Heading size="xl" className="text-primary dark:text-primary-strong">
+              {points}
+            </Heading>
+            <Text size="xs" bold className="text-muted-foreground">
               Food Hero Points
             </Text>
-          </View>
-        </View>
+          </Card>
+        </HStack>
 
-        <View
-          style={[
-            styles.statCard,
-            { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-          ]}>
-          <Text style={[styles.statValue, { color: colors.accent }]}>
+        <Card className="p-4 gap-1.5">
+          <Heading size="xl" style={{ color: colors.accent }}>
             {formatRupiah(moneySaved)}
-          </Text>
-          <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
+          </Heading>
+          <Text size="xs" bold className="text-muted-foreground">
             Total Penghematan Belanja Pangan
           </Text>
-        </View>
+        </Card>
 
         <FeedbackSectionCard authenticated={Boolean(user)} />
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  content: {
-    padding: Spacing.three,
-    gap: Spacing.three,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: '800',
-  },
-  subtitle: {
-    fontSize: 14,
-    lineHeight: 20,
-  },
-  authBanner: {
-    padding: Spacing.three,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    gap: Spacing.two,
-  },
-  authBannerText: {
-    fontSize: 13,
-    lineHeight: 19,
-    fontWeight: '500',
-  },
-  authButton: {
-    minHeight: 44,
-    borderRadius: Radius.pill,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-  },
-  authButtonText: {
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  grid: {
-    flexDirection: 'row',
-    gap: Spacing.two,
-  },
-  statCard: {
-    flex: 1,
-    padding: Spacing.three,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    gap: 6,
-  },
-  statValue: {
-    fontSize: 22,
-    fontWeight: '800',
-  },
-  statLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
-});

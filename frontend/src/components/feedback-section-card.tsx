@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  useColorScheme,
-  View,
-} from 'react-native';
+import { useColorScheme } from 'react-native';
 
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Alert, AlertText } from '@/components/ui/alert';
+import { Badge, BadgeText } from '@/components/ui/badge';
+import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Heading } from '@/components/ui/heading';
+import { HStack } from '@/components/ui/hstack';
+import { Input, InputField } from '@/components/ui/input';
+import { Text } from '@/components/ui/text';
+import { VStack } from '@/components/ui/vstack';
+import { Colors } from '@/constants/theme';
 import {
   extractApiErrorMessage,
   fetchMyFeedbackReports,
@@ -98,231 +99,100 @@ export function FeedbackSectionCard({ authenticated }: FeedbackSectionCardProps)
   }
 
   return (
-    <View
-      style={[
-        styles.card,
-        { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-      ]}>
-      <Text style={[styles.title, { color: colors.text }]}>
-        Kirim Feedback &amp; Laporan ke Admin
-      </Text>
-      <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-        Laporkan kendala aplikasi, keluhan pengantaran, atau saran perbaikan layanan.
-      </Text>
+    <Card className="p-4 gap-3">
+      <VStack className="gap-1">
+        <Heading size="md" className="text-foreground">
+          Kirim Feedback &amp; Laporan ke Admin
+        </Heading>
+        <Text size="xs" className="text-muted-foreground leading-4">
+          Laporkan kendala aplikasi, keluhan pengantaran, atau saran perbaikan layanan.
+        </Text>
+      </VStack>
 
-      <View style={styles.chipRow}>
+      <HStack space="sm" className="flex-wrap">
         {CATEGORY_OPTIONS.map((item) => {
           const active = category === item.id;
           return (
-            <Pressable
+            <Button
               key={item.id}
-              accessibilityRole="button"
               onPress={() => setCategory(item.id)}
-              style={[
-                styles.chip,
-                {
-                  backgroundColor: active ? colors.primaryContainer : colors.backgroundContainer,
-                  borderColor: active ? colors.primaryContainer : colors.border,
-                },
-              ]}>
-              <Text
-                style={[
-                  styles.chipText,
-                  { color: active ? colors.onPrimary : colors.text },
-                ]}>
-                {item.label}
-              </Text>
-            </Pressable>
+              size="default"
+              variant={active ? 'default' : 'outline'}
+              className="px-3.5">
+              <ButtonText size="sm">{item.label}</ButtonText>
+            </Button>
           );
         })}
-      </View>
+      </HStack>
 
-      <TextInput
-        value={subject}
-        onChangeText={setSubject}
-        maxLength={140}
-        placeholder="Judul singkat kendala / masukan..."
-        placeholderTextColor={colors.muted}
-        style={[
-          styles.input,
-          {
-            backgroundColor: colors.backgroundContainer,
-            borderColor: colors.border,
-            color: colors.text,
-          },
-        ]}
-      />
+      <Input>
+        <InputField
+          value={subject}
+          onChangeText={setSubject}
+          maxLength={140}
+          placeholder="Judul singkat kendala / masukan..."
+          placeholderTextColor={colors.muted}
+          accessibilityLabel="Judul singkat feedback"
+        />
+      </Input>
 
-      <TextInput
-        value={message}
-        onChangeText={setMessage}
-        maxLength={2000}
-        multiline
-        numberOfLines={3}
-        placeholder="Tulis detail laporan Anda untuk Admin..."
-        placeholderTextColor={colors.muted}
-        style={[
-          styles.textArea,
-          {
-            backgroundColor: colors.backgroundContainer,
-            borderColor: colors.border,
-            color: colors.text,
-          },
-        ]}
-      />
+      <Input className="min-h-[88px] items-start py-2">
+        <InputField
+          value={message}
+          onChangeText={setMessage}
+          maxLength={2000}
+          multiline
+          numberOfLines={3}
+          textAlignVertical="top"
+          placeholder="Tulis detail laporan Anda untuk Admin..."
+          placeholderTextColor={colors.muted}
+          accessibilityLabel="Detail laporan feedback"
+          className="h-auto min-h-[72px]"
+        />
+      </Input>
 
       {errorMsg && (
-        <Text style={[styles.statusNotice, { color: colors.danger }]}>{errorMsg}</Text>
+        <Alert variant="destructive">
+          <AlertText className="text-xs">{errorMsg}</AlertText>
+        </Alert>
       )}
       {feedbackMsg && (
-        <Text style={[styles.statusNotice, { color: colors.secondary }]}>{feedbackMsg}</Text>
+        <Alert variant="success">
+          <AlertText className="text-xs">{feedbackMsg}</AlertText>
+        </Alert>
       )}
 
-      <Pressable
-        accessibilityRole="button"
-        disabled={submitting}
-        onPress={() => void handleSubmit()}
-        style={[
-          styles.submitBtn,
-          { backgroundColor: colors.primaryContainer, opacity: submitting ? 0.6 : 1 },
-        ]}>
-        {submitting ? (
-          <ActivityIndicator size="small" color={colors.onPrimary} />
-        ) : (
-          <Text style={[styles.submitText, { color: colors.onPrimary }]}>
-            Kirim ke Admin SisaRasa
-          </Text>
-        )}
-      </Pressable>
+      <Button disabled={submitting} onPress={() => void handleSubmit()} variant="default">
+        {submitting && <ButtonSpinner color={colors.onPrimary} />}
+        <ButtonText size="sm">
+          {submitting ? 'Mengirim...' : 'Kirim ke Admin SisaRasa'}
+        </ButtonText>
+      </Button>
 
       {reports.length > 0 && (
-        <View style={[styles.historyBox, { borderTopColor: colors.border }]}>
-          <Text style={[styles.historyHeading, { color: colors.text }]}>
+        <VStack space="sm" className="border-t border-border pt-3 mt-1">
+          <Text size="sm" bold className="text-foreground">
             Riwayat Laporan Anda ({reports.length})
           </Text>
           {reports.slice(0, 3).map((report) => (
-            <View
-              key={report.id}
-              style={[
-                styles.historyItem,
-                { backgroundColor: colors.backgroundContainer, borderColor: colors.border },
-              ]}>
-              <View style={styles.historyHeader}>
-                <Text style={[styles.historySubject, { color: colors.text }]} numberOfLines={1}>
+            <Card key={report.id} size="sm" className="bg-muted border-border p-3 gap-1.5">
+              <HStack space="sm" className="justify-between items-center">
+                <Text size="xs" bold className="flex-1 text-foreground" numberOfLines={1}>
                   {report.subject}
                 </Text>
-                <Text style={[styles.historyStatus, { color: colors.primary }]}>
-                  {STATUS_LABELS[report.status] ?? report.status}
-                </Text>
-              </View>
+                <Badge variant="muted">
+                  <BadgeText>{STATUS_LABELS[report.status] ?? report.status}</BadgeText>
+                </Badge>
+              </HStack>
               {report.admin_note && (
-                <Text style={[styles.adminNote, { color: colors.secondary }]}>
+                <Text size="xs" className="text-secondary-muted-foreground font-semibold">
                   Balasan Admin: {report.admin_note}
                 </Text>
               )}
-            </View>
+            </Card>
           ))}
-        </View>
+        </VStack>
       )}
-    </View>
+    </Card>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    padding: Spacing.three,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    gap: Spacing.two,
-  },
-  title: {
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  subtitle: {
-    fontSize: 12,
-    lineHeight: 17,
-  },
-  chipRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  chip: {
-    minHeight: 44,
-    paddingHorizontal: 14,
-    borderRadius: Radius.pill,
-    borderWidth: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  chipText: {
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  input: {
-    minHeight: 44,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    fontSize: 13,
-  },
-  textArea: {
-    minHeight: 84,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    padding: 12,
-    textAlignVertical: 'top',
-    fontSize: 13,
-  },
-  statusNotice: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  submitBtn: {
-    minHeight: 46,
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-  },
-  submitText: {
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  historyBox: {
-    borderTopWidth: 1,
-    paddingTop: Spacing.two,
-    marginTop: 4,
-    gap: 8,
-  },
-  historyHeading: {
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  historyItem: {
-    padding: 10,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    gap: 4,
-  },
-  historyHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 8,
-  },
-  historySubject: {
-    flex: 1,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  historyStatus: {
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  adminNote: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
-});

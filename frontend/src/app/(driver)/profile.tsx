@@ -1,10 +1,18 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { ScrollView, useColorScheme } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FeedbackSectionCard } from '@/components/feedback-section-card';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Badge, BadgeText } from '@/components/ui/badge';
+import { Box } from '@/components/ui/box';
+import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Heading } from '@/components/ui/heading';
+import { HStack } from '@/components/ui/hstack';
+import { Text } from '@/components/ui/text';
+import { VStack } from '@/components/ui/vstack';
+import { Colors } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import { formatDateTimeId, formatRupiah } from '@/lib/format';
 import { fetchDriverActiveOrders } from '@/services/api';
@@ -40,83 +48,82 @@ export default function DriverProfileScreen() {
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={[styles.title, { color: colors.text }]}>Akun Kurir SisaRasa</Text>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+      <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
+        <Heading size="xl" className="text-foreground">
+          Akun Kurir SisaRasa
+        </Heading>
 
-        <View
-          style={[
-            styles.card,
-            { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-          ]}>
-          <Text style={[styles.name, { color: colors.text }]}>{user?.name ?? 'Kurir'}</Text>
-          <Text style={[styles.meta, { color: colors.textSecondary }]}>
-            {user?.email ?? ''} · {user?.phone ?? '-'}
-          </Text>
+        <Card className="p-4 gap-3">
+          <VStack className="gap-1">
+            <Heading size="lg" className="text-foreground">
+              {user?.name ?? 'Kurir'}
+            </Heading>
+            <Text size="xs" className="text-muted-foreground">
+              {user?.email ?? ''} · {user?.phone ?? '-'}
+            </Text>
+          </VStack>
 
-          <View style={styles.statsRow}>
-            <View style={[styles.statBox, { backgroundColor: colors.secondaryMuted }]}>
-              <Text style={[styles.statValue, { color: colors.onSecondaryMuted }]}>
+          <HStack space="sm">
+            <Box className="flex-1 rounded-xl bg-secondary-muted p-3 gap-0.5">
+              <Text size="md" bold className="text-secondary-muted-foreground">
                 {completed.length}
               </Text>
-              <Text style={[styles.statLabel, { color: colors.onSecondaryMuted }]}>
+              <Text size="xs" bold className="text-secondary-muted-foreground">
                 Antaran Selesai
               </Text>
-            </View>
-            <View style={[styles.statBox, { backgroundColor: colors.backgroundContainer }]}>
-              <Text style={[styles.statValue, { color: colors.primary }]}>
+            </Box>
+            <Box className="flex-1 rounded-xl bg-muted p-3 gap-0.5">
+              <Text size="md" bold className="text-primary dark:text-primary-strong">
                 {formatRupiah(totalFeeEarned)}
               </Text>
-              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Total Ongkir</Text>
-            </View>
-          </View>
+              <Text size="xs" bold className="text-muted-foreground">
+                Total Ongkir
+              </Text>
+            </Box>
+          </HStack>
 
-          <Pressable
-            accessibilityRole="button"
+          <Button
             disabled={signingOut}
             onPress={() => void handleSignOut()}
-            style={[styles.logoutBtn, { backgroundColor: colors.dangerMuted }]}>
-            <Text style={[styles.logoutText, { color: colors.danger }]}>
-              {signingOut ? 'Keluar...' : 'Keluar Akun Kurir'}
-            </Text>
-          </Pressable>
-        </View>
+            size="lg"
+            variant="destructive">
+            {signingOut && <ButtonSpinner color={colors.onPrimary} />}
+            <ButtonText>{signingOut ? 'Keluar...' : 'Keluar Akun Kurir'}</ButtonText>
+          </Button>
+        </Card>
 
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>
+        <Heading size="md" className="text-foreground">
           Riwayat Pengantaran Selesai
-        </Text>
+        </Heading>
+
         {completed.length === 0 ? (
-          <View
-            style={[
-              styles.card,
-              { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-            ]}>
-            <Text style={[styles.meta, { color: colors.textSecondary }]}>
+          <Card className="p-4">
+            <Text size="xs" className="text-muted-foreground">
               Belum ada pengantaran yang diselesaikan hari ini.
             </Text>
-          </View>
+          </Card>
         ) : (
-          completed.map((item) => (
-            <View
-              key={item.id}
-              style={[
-                styles.card,
-                { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-              ]}>
-              <View style={styles.rowBetween}>
-                <Text style={[styles.itemTitle, { color: colors.text }]}>{item.qr_token}</Text>
-                <Text style={[styles.fee, { color: colors.secondary }]}>
-                  +{formatRupiah(item.delivery_fee)}
+          <VStack space="sm">
+            {completed.map((item) => (
+              <Card key={item.id} className="p-4 gap-1.5">
+                <HStack className="items-center justify-between">
+                  <Text size="sm" bold className="text-foreground">
+                    {item.qr_token}
+                  </Text>
+                  <Badge variant="success">
+                    <BadgeText>+{formatRupiah(item.delivery_fee)}</BadgeText>
+                  </Badge>
+                </HStack>
+                <Text size="xs" className="text-muted-foreground">
+                  {item.box?.merchant?.store_name} → {item.delivery_address}
                 </Text>
-              </View>
-              <Text style={[styles.meta, { color: colors.textSecondary }]}>
-                {item.box?.merchant?.store_name} → {item.delivery_address}
-              </Text>
-              <Text style={[styles.meta, { color: colors.muted }]}>
-                Selesai: {formatDateTimeId(item.picked_up_at)}
-              </Text>
-            </View>
-          ))
+                <Text size="xs" className="text-muted-foreground opacity-80">
+                  Selesai: {formatDateTimeId(item.picked_up_at)}
+                </Text>
+              </Card>
+            ))}
+          </VStack>
         )}
 
         <FeedbackSectionCard authenticated={Boolean(user)} />
@@ -124,33 +131,3 @@ export default function DriverProfileScreen() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1 },
-  content: { padding: Spacing.three, gap: Spacing.three },
-  title: { fontSize: 22, fontWeight: '800' },
-  sectionTitle: { fontSize: 16, fontWeight: '700' },
-  card: {
-    padding: Spacing.three,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    gap: Spacing.two,
-  },
-  name: { fontSize: 19, fontWeight: '800' },
-  meta: { fontSize: 13 },
-  statsRow: { flexDirection: 'row', gap: Spacing.two, marginTop: 4 },
-  statBox: { flex: 1, padding: 12, borderRadius: Radius.md, gap: 2 },
-  statValue: { fontSize: 17, fontWeight: '800' },
-  statLabel: { fontSize: 12, fontWeight: '600' },
-  logoutBtn: {
-    minHeight: 46,
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 4,
-  },
-  logoutText: { fontSize: 14, fontWeight: '700' },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  itemTitle: { fontSize: 14, fontWeight: '700' },
-  fee: { fontSize: 14, fontWeight: '800' },
-});
