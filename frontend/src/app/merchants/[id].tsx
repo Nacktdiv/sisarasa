@@ -18,7 +18,6 @@ import { OfflineBanner } from '@/components/offline-banner';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import {
-  formatPickupWindow,
   formatRupiah,
   getDiscountPercent,
   getEdibilityMeta,
@@ -120,7 +119,7 @@ export default function MerchantDetailScreen() {
     }
     try {
       await Share.share({
-        message: `Cek Surprise Box dari ${merchant.store_name} di SisaRasa! Ambil pukul ${formatPickupWindow(merchant.pickup_start_time, merchant.pickup_end_time)}.`,
+        message: `Cek Surprise Box dari ${merchant.store_name} di SisaRasa! Selamatkan makanan berkualitas dengan harga hemat.`,
       });
     } catch {
       // Share cancelled by user.
@@ -269,13 +268,6 @@ export default function MerchantDetailScreen() {
               </Text>
             )}
 
-            <View style={[styles.metaStrip, { backgroundColor: colors.backgroundContainer }]}>
-              <Ionicons name="time-outline" size={16} color={colors.primary} />
-              <Text style={[styles.metaStripText, { color: colors.text }]}>
-                Pick-up: {formatPickupWindow(merchant.pickup_start_time, merchant.pickup_end_time)}
-              </Text>
-            </View>
-
             {merchant.halal_cert_number && (
               <Text style={[styles.certText, { color: colors.muted }]}>
                 No. Sertifikat Halal: {merchant.halal_cert_number}
@@ -350,9 +342,11 @@ export default function MerchantDetailScreen() {
                   style={[
                     styles.boxCard,
                     {
-                      backgroundColor: colors.backgroundElement,
+                      backgroundColor: cannotOrder
+                        ? colors.backgroundContainer
+                        : colors.backgroundElement,
                       borderColor: colors.border,
-                      opacity: soldOut ? 0.72 : 1,
+                      opacity: cannotOrder ? 0.6 : 1,
                     },
                   ]}>
                   <View style={styles.asymmetricRow}>
@@ -387,7 +381,9 @@ export default function MerchantDetailScreen() {
                         )}
                       </View>
 
-                      <Text style={[styles.boxTitle, { color: colors.text }]}>{box.title}</Text>
+                      <Text style={[styles.boxTitle, { color: cannotOrder ? colors.muted : colors.text }]}>
+                        {box.title}
+                      </Text>
                       {box.description && (
                         <Text
                           style={[styles.boxDesc, { color: colors.textSecondary }]}
@@ -418,7 +414,11 @@ export default function MerchantDetailScreen() {
                       )}
 
                       <View style={styles.priceStackRow}>
-                        <Text style={[styles.discountPrice, { color: colors.primaryContainer }]}>
+                        <Text
+                          style={[
+                            styles.discountPrice,
+                            { color: cannotOrder ? colors.muted : colors.primaryContainer },
+                          ]}>
                           {formatRupiah(box.discount_price)}
                         </Text>
                         <Text style={[styles.originalPrice, { color: colors.muted }]}>
@@ -444,14 +444,14 @@ export default function MerchantDetailScreen() {
                         {sampleUri ? (
                           <Image
                             source={{ uri: sampleUri }}
-                            style={styles.menuThumbImg}
+                            style={[styles.menuThumbImg, cannotOrder && { opacity: 0.45 }]}
                             contentFit="cover"
                             accessibilityLabel={`Foto sampel ${box.title}`}
                           />
                         ) : (
                           <Image
                             source={require('../../../assets/images/brand-logo.png')}
-                            style={styles.menuThumbFallback}
+                            style={[styles.menuThumbFallback, cannotOrder && { opacity: 0.45 }]}
                             contentFit="contain"
                           />
                         )}

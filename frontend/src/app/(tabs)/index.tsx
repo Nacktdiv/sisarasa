@@ -20,7 +20,6 @@ import { OfflineBanner } from '@/components/offline-banner';
 import { Colors, FontFamily, Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import {
-  formatPickupWindow,
   formatRupiah,
   getDiscountPercent,
   getEdibilityMeta,
@@ -540,6 +539,9 @@ export default function DiscoverScreen() {
             const halalColors = getHalalBadgeColors(merchant.halal_status, colors);
             const edibilityMeta = getEdibilityMeta(box.edibility_status, box.quality_score, colors);
             const sampleUri = resolveApiMediaUrl(box.sample_photo_url);
+            const isScheduleClosed = box.is_order_open_now === false;
+            const isSoldOut = box.stock_available <= 0;
+            const isDisabledCard = isScheduleClosed || isSoldOut;
 
             return (
               <Link
@@ -560,8 +562,11 @@ export default function DiscoverScreen() {
                   style={StyleSheet.flatten([
                     styles.card,
                     {
-                      backgroundColor: colors.backgroundElement,
+                      backgroundColor: isDisabledCard
+                        ? colors.backgroundContainer
+                        : colors.backgroundElement,
                       borderColor: colors.border,
+                      opacity: isDisabledCard ? 0.62 : 1,
                     },
                   ])}>
                   <View style={styles.cardMainRow}>
@@ -573,27 +578,44 @@ export default function DiscoverScreen() {
                       {sampleUri ? (
                         <Image
                           source={{ uri: sampleUri }}
-                          style={styles.thumbImage}
+                          style={[styles.thumbImage, isDisabledCard && { opacity: 0.45 }]}
                           contentFit="cover"
                           accessibilityLabel={`Sampel ${box.title}`}
                         />
                       ) : (
                         <Image
                           source={require('../../../assets/images/brand-logo.png')}
-                          style={styles.thumbPlaceholderLogo}
+                          style={[styles.thumbPlaceholderLogo, isDisabledCard && { opacity: 0.45 }]}
                           contentFit="contain"
                         />
                       )}
-                      <View style={[styles.discountTag, { backgroundColor: colors.accentMuted }]}>
-                        <Text style={[styles.discountTagText, { color: colors.accent }]}>
-                          -{discountPercent}%
-                        </Text>
-                      </View>
+                      {isDisabledCard ? (
+                        <View
+                          style={[
+                            styles.discountTag,
+                            { backgroundColor: 'rgba(34, 26, 21, 0.78)' },
+                          ]}>
+                          <Text style={[styles.discountTagText, { color: '#FFFFFF' }]}>
+                            {isSoldOut ? 'HABIS' : 'TUTUP'}
+                          </Text>
+                        </View>
+                      ) : (
+                        <View style={[styles.discountTag, { backgroundColor: colors.accentMuted }]}>
+                          <Text style={[styles.discountTagText, { color: colors.accent }]}>
+                            -{discountPercent}%
+                          </Text>
+                        </View>
+                      )}
                     </View>
 
                     <View style={styles.cardInfoCol}>
                       <View style={styles.titleStarRow}>
-                        <Text style={[styles.storeTitle, { color: colors.text }]} numberOfLines={1}>
+                        <Text
+                          style={[
+                            styles.storeTitle,
+                            { color: isDisabledCard ? colors.muted : colors.text },
+                          ]}
+                          numberOfLines={1}>
                           {merchant.store_name}
                         </Text>
                         <View style={styles.starWrap}>
@@ -646,13 +668,11 @@ export default function DiscoverScreen() {
                       </View>
 
                       <Text style={[styles.windowHint, { color: colors.muted }]}>
-                        {box.order_schedule_label
-                          ? `Terima Pesan: ${box.order_schedule_label}`
-                          : formatPickupWindow(merchant.pickup_start_time, merchant.pickup_end_time)}
+                        Jadwal Pesan: {box.order_schedule_label ?? 'Setiap Hari · Bebas Jam Pesan'}
                       </Text>
                       {box.is_order_open_now === false && (
                         <Text style={[styles.windowHint, { color: colors.danger, fontWeight: '700' }]}>
-                          Di luar jadwal penerimaan pesanan saat ini
+                          Melewati jam penerimaan pesanan — sementara dinonaktifkan
                         </Text>
                       )}
                     </View>
@@ -661,7 +681,11 @@ export default function DiscoverScreen() {
                   <View style={[styles.cardFooter, { borderTopColor: colors.border }]}>
                     <View style={styles.priceGroup}>
                       <Text style={[styles.mulaiLabel, { color: colors.textSecondary }]}>Mulai</Text>
-                      <Text style={[styles.discountPrice, { color: colors.primaryContainer }]}>
+                      <Text
+                        style={[
+                          styles.discountPrice,
+                          { color: isDisabledCard ? colors.muted : colors.primaryContainer },
+                        ]}>
                         {formatRupiah(box.discount_price)}
                       </Text>
                       <Text style={[styles.originalPrice, { color: colors.muted }]}>

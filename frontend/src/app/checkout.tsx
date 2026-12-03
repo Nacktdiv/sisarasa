@@ -21,7 +21,7 @@ import { OfflineBanner } from '@/components/offline-banner';
 import { openSnapCheckoutUrl } from '@/components/payment-help-card';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
-import { formatPickupWindow, formatRupiah, getDiscountPercent, getEdibilityMeta } from '@/lib/format';
+import { formatRupiah, getDiscountPercent, getEdibilityMeta } from '@/lib/format';
 import {
   assistOrderPayment,
   createOrder,
@@ -331,7 +331,7 @@ export default function CheckoutScreen() {
               <View style={[styles.timePill, { backgroundColor: colors.backgroundContainer }]}>
                 <Ionicons name="time-outline" size={15} color={colors.textSecondary} />
                 <Text style={[styles.timeText, { color: colors.text }]}>
-                  Jadwal: {formatPickupWindow(merchant.pickup_start_time, merchant.pickup_end_time)}
+                  Jadwal Pesan: {box.order_schedule_label ?? 'Setiap Hari · Bebas Jam Pesan'}
                 </Text>
               </View>
             </View>

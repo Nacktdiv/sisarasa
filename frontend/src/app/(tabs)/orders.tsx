@@ -23,7 +23,6 @@ import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import {
   formatDateTimeId,
-  formatPickupWindow,
   formatRupiah,
   getClaimStatusMeta,
   getFoodConditionMeta,
@@ -518,7 +517,7 @@ export default function OrdersScreen() {
                 {merchant && (
                   <View style={styles.footerActions}>
                     <Text style={[styles.pickupWindowText, { color: colors.textSecondary }]}>
-                      Ambil: {formatPickupWindow(merchant.pickup_start_time, merchant.pickup_end_time)}
+                      {order.box?.order_schedule_label ?? merchant.address ?? merchant.store_name}
                     </Text>
                     <Pressable
                       accessibilityRole="button"
