@@ -66,6 +66,12 @@ final class OrderCheckoutService
                 ]);
             }
 
+            if (! $box->isAcceptingOrdersAt()) {
+                throw ValidationException::withMessages([
+                    'box_id' => ["Produk '{$box->title}' belum menerima pesanan saat ini ({$box->orderScheduleLabel()})."],
+                ]);
+            }
+
             $deliveryFee = 0.0;
             $deliveryAddress = null;
             $deliveryLat = null;

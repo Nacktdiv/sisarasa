@@ -26,6 +26,7 @@ class SurpriseBoxController extends Controller
             'radius' => ['nullable', 'numeric', 'min:0.5', 'max:25'],
             'halal_status' => ['nullable', 'in:verified_mui,self_declare,non_halal'],
             'edibility_status' => ['nullable', 'in:edible,inedible_compost_feed'],
+            'open_now' => ['nullable', 'boolean'],
             'q' => ['nullable', 'string', 'max:80'],
         ]);
 
@@ -88,7 +89,14 @@ class SurpriseBoxController extends Controller
                 return $box;
             })
             ->filter(fn (SurpriseBox $box) => (float) $box->merchant->getAttribute('distance_km') <= $radiusKm)
-            ->sortBy(fn (SurpriseBox $box) => (float) $box->merchant->getAttribute('distance_km'))
+            ->when(
+                $request->boolean('open_now'),
+                fn ($collection) => $collection->filter(fn (SurpriseBox $box) => $box->isAcceptingOrdersAt()),
+            )
+            ->sortBy(
+                fn (SurpriseBox $box) => ($box->isAcceptingOrdersAt() ? 0.0 : 100000.0)
+                    + (float) $box->merchant->getAttribute('distance_km'),
+            )
             ->values();
 
         return response()->json([
