@@ -20,8 +20,26 @@ export default defineConfig({
         tailwindcss(),
     ],
     resolve: {
+        extensions: [
+            '.web.tsx',
+            '.web.ts',
+            '.web.jsx',
+            '.web.js',
+            '.mjs',
+            '.js',
+            '.mts',
+            '.ts',
+            '.jsx',
+            '.tsx',
+            '.json',
+        ],
         alias: {
             '@': path.resolve(import.meta.dirname, 'resources/js'),
+            'react-native': 'react-native-web',
+            'react-native-safe-area-context': path.resolve(
+                import.meta.dirname,
+                'resources/js/lib/safe-area-shim.tsx',
+            ),
         },
     },
     server: {

@@ -40,6 +40,21 @@
     --color-error: #ba1a1a;
     --color-error-container: #ffdad6;
     --color-on-error-container: #93000a;
+
+    /* Semantic aliases for gluestack-ui v5 web components (mapped to Warm Artisan) */
+    --color-background: #fff8f5;
+    --color-foreground: #221a15;
+    --color-card: #ffffff;
+    --color-card-foreground: #221a15;
+    --color-primary-foreground: #ffffff;
+    --color-secondary-foreground: #ffffff;
+    --color-muted-foreground: #56423d;
+    --color-accent: #ffdcc1;
+    --color-accent-foreground: #6c3a00;
+    --color-destructive: #ba1a1a;
+    --color-destructive-foreground: #ffffff;
+    --color-border: #dcc0ba;
+    --color-ring: #7f2c15;
 }
 
 @layer base {

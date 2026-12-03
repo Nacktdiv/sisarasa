@@ -1,6 +1,7 @@
 import { createInertiaApp } from '@inertiajs/react';
 import type { ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
+import { GluestackUIProvider } from '@/Components/ui';
 
 const appName = import.meta.env.VITE_APP_NAME || 'SisaRasa';
 
@@ -21,7 +22,11 @@ createInertiaApp({
         return page;
     },
     setup({ el, App, props }) {
-        createRoot(el).render(<App {...props} />);
+        createRoot(el).render(
+            <GluestackUIProvider>
+                <App {...props} />
+            </GluestackUIProvider>,
+        );
     },
     progress: {
         color: '#9E432A',
