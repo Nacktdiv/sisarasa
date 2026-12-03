@@ -1,10 +1,9 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import {
     AlertCircle,
     BarChart3,
     CheckCircle2,
     LayoutDashboard,
-    Leaf,
     LogOut,
     Menu,
     MessageSquare,
@@ -13,7 +12,14 @@ import {
     X,
 } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Alert, AlertText, Badge, BadgeText, Button, buttonStyle } from '@/Components/ui';
+import { Alert, AlertText, Button } from '@/Components/ui';
+import {
+    Tabs,
+    TabsList,
+    TabsTrigger,
+    TabsTriggerIcon,
+    TabsTriggerText,
+} from '@/Components/ui/tabs';
 import type { SharedPortalProps } from '@/types/portal';
 
 interface PortalLayoutProps {
@@ -23,56 +29,11 @@ interface PortalLayoutProps {
     merchantActive?: boolean;
 }
 
-const NAV_ITEMS = [
-    {
-        href: '/',
-        label: 'Ringkasan Toko',
-        group: 'mitra',
-        icon: LayoutDashboard,
-    },
-    {
-        href: '/stok',
-        label: 'Kelola Stok Surplus',
-        group: 'mitra',
-        icon: Package,
-    },
-    {
-        href: '/pesanan',
-        label: 'Pesanan & Verifikasi',
-        group: 'mitra',
-        icon: ShieldCheck,
-    },
-    {
-        href: '/laporan-mitra',
-        label: 'Bantuan & Laporan',
-        group: 'mitra',
-        icon: MessageSquare,
-    },
-    {
-        href: '/kemitraan',
-        label: 'Verifikasi Pendaftaran',
-        group: 'admin',
-        icon: ShieldCheck,
-    },
-    {
-        href: '/analitik',
-        label: 'Pantau Interaksi',
-        group: 'admin',
-        icon: BarChart3,
-    },
-    {
-        href: '/laporan',
-        label: 'Feedback & Laporan',
-        group: 'admin',
-        icon: MessageSquare,
-    },
-] as const;
-
 export default function PortalLayout({
     title,
     sectionLabel = 'Portal Mitra & Admin',
     children,
-    merchantActive,
+    merchantActive: _merchantActive,
 }: PortalLayoutProps) {
     const { url, props } = usePage<SharedPortalProps>();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -104,9 +65,9 @@ export default function PortalLayout({
     const currentPath = url.split('?')[0] || '/';
 
     const renderNavContent = (onNavigate?: () => void) => (
-        <div className="flex h-full flex-col justify-between bg-surface-container-low">
+        <div className="flex h-full flex-col justify-between bg-surface-container-low p-5">
             <div>
-                <div className="flex h-16 items-center gap-3 border-b border-outline-variant/60 px-5">
+                <div className="flex h-16 items-center gap-3">
                     <img
                         src="/images/sisarasa-logo.png"
                         alt="Logo SisaRasa"
@@ -120,116 +81,91 @@ export default function PortalLayout({
                     </div>
                 </div>
 
-                {!isAdmin && typeof merchantActive === 'boolean' && (
-                    <div className="px-4 pt-4">
-                        <div className="flex items-center justify-between rounded-xl border border-outline-variant/60 bg-surface-container px-3 py-2.5">
-                            <div className="flex items-center gap-2">
-                                <span
-                                    className={`h-2.5 w-2.5 rounded-full ${
-                                        merchantActive ? 'bg-secondary' : 'bg-outline'
-                                    }`}
-                                    aria-hidden="true"
-                                />
-                                <span className="text-xs font-semibold text-on-surface">
-                                    {merchantActive ? 'Outlet Buka' : 'Outlet Nonaktif'}
-                                </span>
-                            </div>
-                            <Badge variant={merchantActive ? 'success' : 'muted'}>
-                                <BadgeText>{merchantActive ? 'Aktif' : 'Tutup'}</BadgeText>
-                            </Badge>
-                        </div>
-                    </div>
-                )}
-
                 {!isAdmin && (
-                    <div className="px-4 pt-5">
-                        <p className="px-2 pb-2 text-xs font-semibold text-muted">Operasional Mitra</p>
-                        <nav aria-label="Navigasi Portal Mitra" className="space-y-1">
-                            {NAV_ITEMS.filter((item) => item.group === 'mitra').map((item) => {
-                                const Icon = item.icon;
-                                const active = currentPath === item.href;
-                                return (
-                                    <Link
-                                        key={item.href}
-                                        href={item.href}
-                                        onClick={onNavigate}
-                                        aria-current={active ? 'page' : undefined}
-                                        className={`flex min-h-[44px] items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
-                                            active
-                                                ? 'bg-primary-container text-on-primary'
-                                                : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
-                                        }`}
-                                    >
-                                        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                        <span>{item.label}</span>
-                                    </Link>
-                                );
-                            })}
-                        </nav>
-                    </div>
+                    <nav aria-label="Navigasi Portal Mitra" className="mt-4">
+                        <Tabs
+                            value={currentPath}
+                            orientation="vertical"
+                            activationMode="manual"
+                            variant="underlined"
+                            onValueChange={(nextPath) => {
+                                onNavigate?.();
+                                router.visit(nextPath);
+                            }}
+                        >
+                            <TabsList
+                                aria-label="Navigasi Portal Mitra"
+                                className="border-l border-outline-variant/60 pl-1"
+                            >
+                                <TabsTrigger value="/">
+                                    <TabsTriggerIcon as={LayoutDashboard} />
+                                    <TabsTriggerText>Ringkasan Toko</TabsTriggerText>
+                                </TabsTrigger>
+                                <TabsTrigger value="/stok">
+                                    <TabsTriggerIcon as={Package} />
+                                    <TabsTriggerText>Kelola Stok Surplus</TabsTriggerText>
+                                </TabsTrigger>
+                                <TabsTrigger value="/pesanan">
+                                    <TabsTriggerIcon as={ShieldCheck} />
+                                    <TabsTriggerText>Pesanan &amp; Verifikasi</TabsTriggerText>
+                                </TabsTrigger>
+                                <TabsTrigger value="/laporan-mitra">
+                                    <TabsTriggerIcon as={MessageSquare} />
+                                    <TabsTriggerText>Bantuan &amp; Laporan</TabsTriggerText>
+                                </TabsTrigger>
+                            </TabsList>
+                        </Tabs>
+                    </nav>
                 )}
 
                 {isAdmin && (
-                    <div className="px-4 pt-5">
-                        <p className="px-2 pb-2 text-xs font-semibold text-muted">Pengawasan Admin</p>
-                        <nav aria-label="Navigasi Super Admin" className="space-y-1">
-                            {NAV_ITEMS.filter((item) => item.group === 'admin').map((item) => {
-                                const Icon = item.icon;
-                                const active = currentPath === item.href;
-                                return (
-                                    <Link
-                                        key={item.href}
-                                        href={item.href}
-                                        onClick={onNavigate}
-                                        aria-current={active ? 'page' : undefined}
-                                        className={`flex min-h-[44px] items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
-                                            active
-                                                ? 'bg-primary-container text-on-primary'
-                                                : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
-                                        }`}
-                                    >
-                                        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                        <span>{item.label}</span>
-                                    </Link>
-                                );
-                            })}
-                        </nav>
-                    </div>
-                )}
-            </div>
-
-            <div className="space-y-3 border-t border-outline-variant/60 p-4">
-                {currentUser && (
-                    <div className="rounded-xl border border-outline-variant/70 bg-surface-container-lowest p-3">
-                        <p className="truncate text-xs font-bold text-on-surface">
-                            {currentUser.name}
-                        </p>
-                        <p className="mt-0.5 text-[11px] font-medium text-on-surface-variant">
-                            {currentUser.role === 'admin' ? 'Super Admin' : 'Mitra UMKM'}
-                        </p>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => {
+                    <nav aria-label="Navigasi Super Admin" className="mt-4">
+                        <Tabs
+                            value={currentPath}
+                            orientation="vertical"
+                            activationMode="manual"
+                            variant="underlined"
+                            onValueChange={(nextPath) => {
                                 onNavigate?.();
-                                router.post('/logout');
+                                router.visit(nextPath);
                             }}
-                            className="mt-2.5 w-full rounded-xl bg-surface-container-low text-xs hover:bg-surface-container-high"
                         >
-                            <LogOut className="h-4 w-4 text-primary" aria-hidden="true" />
-                            <span>Keluar Portal</span>
-                        </Button>
-                    </div>
+                            <TabsList
+                                aria-label="Navigasi Super Admin"
+                                className="border-l border-outline-variant/60 pl-1"
+                            >
+                                <TabsTrigger value="/kemitraan">
+                                    <TabsTriggerIcon as={ShieldCheck} />
+                                    <TabsTriggerText>Verifikasi Pendaftaran</TabsTriggerText>
+                                </TabsTrigger>
+                                <TabsTrigger value="/analitik">
+                                    <TabsTriggerIcon as={BarChart3} />
+                                    <TabsTriggerText>Pantau Interaksi</TabsTriggerText>
+                                </TabsTrigger>
+                                <TabsTrigger value="/laporan">
+                                    <TabsTriggerIcon as={MessageSquare} />
+                                    <TabsTriggerText>Feedback &amp; Laporan</TabsTriggerText>
+                                </TabsTrigger>
+                            </TabsList>
+                        </Tabs>
+                    </nav>
                 )}
-
-                <div className="flex items-center justify-between rounded-xl bg-secondary-container px-3 py-2.5 text-on-secondary-container">
-                    <div className="flex items-center gap-2">
-                        <Leaf className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span className="text-xs font-semibold">Kota Kediri</span>
-                    </div>
-                    <span className="text-xs font-bold">{props.appEnv}</span>
-                </div>
             </div>
+
+            {currentUser && (
+                <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                        onNavigate?.();
+                        router.post('/logout');
+                    }}
+                    className="mt-2.5 w-full rounded-xl bg-surface-container-low text-xs hover:bg-surface-container-high"
+                >
+                    <LogOut className="h-4 w-4 text-primary" aria-hidden="true" />
+                    <span>Keluar Portal</span>
+                </Button>
+            )}
         </div>
     );
 
@@ -291,31 +227,6 @@ export default function PortalLayout({
                                     </span>
                                     <span className="truncate font-bold text-on-surface">{title}</span>
                                 </div>
-                            </div>
-
-                            <div className="flex items-center gap-2.5">
-                                <Link
-                                    href="/pesanan"
-                                    className={buttonStyle({
-                                        variant: 'outline',
-                                        size: 'sm',
-                                        class: 'hidden min-h-[38px] px-3.5 sm:inline-flex',
-                                    })}
-                                >
-                                    <ShieldCheck className="h-3.5 w-3.5 text-secondary" aria-hidden="true" />
-                                    <span>Verifikasi Pesanan</span>
-                                </Link>
-                                <Link
-                                    href="/stok"
-                                    className={buttonStyle({
-                                        variant: 'default',
-                                        size: 'sm',
-                                        class: 'min-h-[38px] px-4',
-                                    })}
-                                >
-                                    <Package className="h-4 w-4" aria-hidden="true" />
-                                    <span>Atur Stok</span>
-                                </Link>
                             </div>
                         </div>
                     </header>

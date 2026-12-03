@@ -13,13 +13,30 @@ import DeliveryMap, { type ActiveDeliveryMapItem } from '@/Components/DeliveryMa
 import {
     Badge,
     BadgeText,
+    Box,
     Button,
     ButtonSpinner,
     ButtonText,
     Card,
+    Divider,
+    FormControl,
+    FormControlError,
+    FormControlErrorText,
+    FormControlLabel,
+    FormControlLabelText,
     Heading,
+    HStack,
     Input,
     InputField,
+    Switch,
+    Table,
+    TableBody,
+    TableData,
+    TableHead,
+    TableHeader,
+    TableRow,
+    Text,
+    VStack,
 } from '@/Components/ui';
 import PortalLayout from '@/Layouts/PortalLayout';
 import {
@@ -87,11 +104,11 @@ export default function Dashboard({
             sectionLabel="SisaRasa Portal"
             merchantActive={merchant?.is_active}
         >
-            {/* Outlet Operational Header */}
+            {/* Outlet Header */}
             <Card as="section" variant="subtle">
-                <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
-                    <div className="space-y-2">
-                        <div className="flex flex-wrap items-center gap-2">
+                <Box className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+                    <VStack space="sm">
+                        <HStack space="sm" className="flex-wrap">
                             {merchant ? (
                                 <>
                                     <Badge variant={merchant.is_active ? 'success' : 'muted'}>
@@ -118,387 +135,406 @@ export default function Dashboard({
                                     <BadgeText>Belum Ada Outlet Terdaftar</BadgeText>
                                 </Badge>
                             )}
-                        </div>
+                        </HStack>
 
                         <Heading as="h1" size="2xl">
                             {merchant ? merchant.store_name : 'Dashboard Operasional SisaRasa'}
                         </Heading>
-                        <p className="text-sm text-on-surface-variant">
+                        <Text size="sm" muted>
                             {merchant?.address
-                                ? `${merchant.address}. Kelola ketersediaan Surprise Box dan verifikasi pengambilan mandiri pembeli.`
-                                : 'Pantau outlet mitra UMKM, stok harian Surprise Box, dan verifikasi QR Code pembeli.'}
-                        </p>
-                    </div>
+                                ? `${merchant.address}. Kelola stok Surprise Box dan verifikasi pengambilan.`
+                                : 'Pantau outlet mitra UMKM, stok harian, dan verifikasi QR Code pembeli.'}
+                        </Text>
+                    </VStack>
 
                     {merchant && (
-                        <div className="flex flex-wrap items-center gap-3">
-                            <div className="flex items-center gap-3 rounded-xl border border-outline-variant bg-surface-container px-4 py-2.5">
-                                <div>
-                                    <p className="text-xs font-semibold text-on-surface">
-                                        Status Penerimaan
-                                    </p>
-                                    <p className="text-xs font-medium text-secondary">
-                                        {togglingMerchant
-                                            ? 'Menyimpan...'
-                                            : merchant.is_active
-                                              ? 'Menerima Pesanan'
-                                              : 'Tutup Sementara'}
-                                    </p>
-                                </div>
-                                <button
-                                    type="button"
-                                    role="switch"
-                                    aria-checked={merchant.is_active}
-                                    aria-label="Ubah status penerimaan pesanan outlet"
-                                    disabled={togglingMerchant}
-                                    onClick={handleToggleMerchant}
-                                    className={`relative flex h-7 w-12 shrink-0 items-center rounded-full p-1 transition-colors disabled:opacity-60 ${
-                                        merchant.is_active ? 'bg-secondary' : 'bg-outline'
-                                    }`}
-                                >
-                                    <span
-                                        className={`h-5 w-5 rounded-full bg-surface-container-lowest shadow-xs transition-transform ${
-                                            merchant.is_active ? 'translate-x-5' : 'translate-x-0'
-                                        }`}
-                                    />
-                                </button>
-                            </div>
-                        </div>
+                        <HStack
+                            space="md"
+                            className="rounded-xl border border-outline-variant bg-surface-container px-4 py-2.5"
+                        >
+                            <VStack>
+                                <Text size="xs" bold>
+                                    Status Penerimaan
+                                </Text>
+                                <Text size="xs" className="font-medium text-secondary">
+                                    {togglingMerchant
+                                        ? 'Menyimpan...'
+                                        : merchant.is_active
+                                          ? 'Menerima Pesanan'
+                                          : 'Tutup Sementara'}
+                                </Text>
+                            </VStack>
+                            <Switch
+                                value={merchant.is_active}
+                                isDisabled={togglingMerchant}
+                                onValueChange={handleToggleMerchant}
+                                aria-label="Ubah status penerimaan pesanan outlet"
+                            />
+                        </HStack>
                     )}
-                </div>
+                </Box>
             </Card>
 
-            {/* Real Database Metric Strip */}
-            <section aria-label="Ringkasan metrik operasional" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {/* Metric Strip */}
+            <section
+                aria-label="Ringkasan metrik operasional"
+                className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+            >
                 <Card className="p-5 sm:p-5">
-                    <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-muted">Mitra UMKM Aktif</span>
+                    <HStack className="justify-between">
+                        <Text size="xs" bold className="text-muted">
+                            Mitra UMKM Aktif
+                        </Text>
                         <Store className="h-4 w-4 text-primary" aria-hidden="true" />
-                    </div>
-                    <p className="mt-3 text-2xl font-bold text-on-surface">{stats.merchantsCount}</p>
-                    <p className="mt-1 text-xs text-on-surface-variant">
+                    </HStack>
+                    <Heading size="2xl" className="mt-3">
+                        {stats.merchantsCount}
+                    </Heading>
+                    <Text size="xs" muted className="mt-1">
                         Terhubung di platform SisaRasa
-                    </p>
+                    </Text>
                 </Card>
 
                 <Card className="p-5 sm:p-5">
-                    <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-muted">Stok Surprise Box</span>
+                    <HStack className="justify-between">
+                        <Text size="xs" bold className="text-muted">
+                            Stok Surprise Box
+                        </Text>
                         <Package className="h-4 w-4 text-primary-container" aria-hidden="true" />
-                    </div>
-                    <p className="mt-3 text-2xl font-bold text-on-surface">
+                    </HStack>
+                    <Heading size="2xl" className="mt-3">
                         {stats.totalStockAvailable} paket
-                    </p>
-                    <p className="mt-1 text-xs text-on-surface-variant">
+                    </Heading>
+                    <Text size="xs" muted className="mt-1">
                         Dari {stats.activeBoxesCount} varian paket aktif
-                    </p>
+                    </Text>
                 </Card>
 
                 <Card className="p-5 sm:p-5">
-                    <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-muted">Transaksi Rescue</span>
+                    <HStack className="justify-between">
+                        <Text size="xs" bold className="text-muted">
+                            Transaksi Rescue
+                        </Text>
                         <QrCode className="h-4 w-4 text-tertiary" aria-hidden="true" />
-                    </div>
-                    <p className="mt-3 text-2xl font-bold text-on-surface">{stats.ordersCount}</p>
-                    <p className="mt-1 text-xs text-on-surface-variant">
+                    </HStack>
+                    <Heading size="2xl" className="mt-3">
+                        {stats.ordersCount}
+                    </Heading>
+                    <Text size="xs" muted className="mt-1">
                         {stats.pendingPickupCount} pesanan siap diambil di kasir
-                    </p>
+                    </Text>
                 </Card>
 
                 <Card className="p-5 sm:p-5">
-                    <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-muted">Emisi CO2e Tercegah</span>
+                    <HStack className="justify-between">
+                        <Text size="xs" bold className="text-muted">
+                            Emisi CO2e Tercegah
+                        </Text>
                         <Leaf className="h-4 w-4 text-secondary" aria-hidden="true" />
-                    </div>
-                    <p className="mt-3 text-2xl font-bold text-on-surface">
+                    </HStack>
+                    <Heading size="2xl" className="mt-3">
                         {stats.totalCo2SavedKg.toFixed(2)} kg
-                    </p>
-                    <p className="mt-1 text-xs text-on-surface-variant">
+                    </Heading>
+                    <Text size="xs" muted className="mt-1">
                         Total omzet lunas {formatRupiah(stats.totalRevenue)}
-                    </p>
+                    </Text>
                 </Card>
             </section>
 
-            {/* Primary Asymmetric Operational Workspace */}
-            <section className="grid gap-6 lg:grid-cols-12">
-                {/* Cashier QR / Token Self-Pickup Verification */}
-                <div className="space-y-6 lg:col-span-7">
-                    <Card>
-                        <div className="flex flex-wrap items-start justify-between gap-3">
-                            <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-container text-primary">
+            {/* Operational Workspace */}
+            <Box className="grid gap-6 lg:grid-cols-12">
+                <VStack space="2xl" className="lg:col-span-7">
+                    {/* QR Verify */}
+                    <Card as="section">
+                        <VStack space="lg">
+                            <HStack space="md">
+                                <Box className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-container text-primary">
                                     <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-                                </div>
-                                <div>
+                                </Box>
+                                <VStack>
                                     <Heading as="h2" size="lg">
                                         Verifikasi Pengambilan di Kasir
                                     </Heading>
-                                    <p className="text-xs text-on-surface-variant">
+                                    <Text size="xs" muted>
                                         Masukkan kode QR atau token pesanan dari aplikasi pembeli Food Hero
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
+                                    </Text>
+                                </VStack>
+                            </HStack>
 
-                        <form onSubmit={handleVerifySubmit} className="mt-5 space-y-3" noValidate>
-                            <label htmlFor="qr_token_input" className="block text-xs font-semibold text-on-surface-variant">
-                                Kode Token QR Pesanan
-                            </label>
-                            <div className="flex flex-col gap-3 sm:flex-row">
-                                <Input className="flex-1">
-                                    <QrCode className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
-                                    <InputField
-                                        id="qr_token_input"
-                                        type="text"
-                                        embedded
-                                        value={verifyForm.data.qr_token}
-                                        onChange={(event) =>
-                                            verifyForm.setData('qr_token', event.target.value)
-                                        }
-                                        placeholder="Contoh: SSR-ORDER-0001"
-                                        aria-invalid={Boolean(verifyForm.errors.qr_token)}
-                                        aria-describedby={
-                                            verifyForm.errors.qr_token ? 'qr_token_error' : undefined
-                                        }
-                                        className="font-semibold placeholder:font-normal"
-                                    />
-                                </Input>
-                                <Button
-                                    type="submit"
-                                    disabled={verifyForm.processing}
-                                    className="rounded-xl"
-                                >
-                                    {verifyForm.processing ? (
-                                        <ButtonSpinner />
-                                    ) : (
-                                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                            <form onSubmit={handleVerifySubmit} noValidate>
+                                <FormControl isInvalid={Boolean(verifyForm.errors.qr_token)}>
+                                    <FormControlLabel htmlFor="qr_token_input">
+                                        <FormControlLabelText>Kode Token QR Pesanan</FormControlLabelText>
+                                    </FormControlLabel>
+                                    <Box className="flex flex-col gap-3 sm:flex-row">
+                                        <Input className="flex-1">
+                                            <QrCode
+                                                className="h-4 w-4 shrink-0 text-muted"
+                                                aria-hidden="true"
+                                            />
+                                            <InputField
+                                                id="qr_token_input"
+                                                type="text"
+                                                embedded
+                                                value={verifyForm.data.qr_token}
+                                                onChange={(event) =>
+                                                    verifyForm.setData('qr_token', event.target.value)
+                                                }
+                                                placeholder="Contoh: SSR-ORDER-0001"
+                                                aria-invalid={Boolean(verifyForm.errors.qr_token)}
+                                                aria-describedby={
+                                                    verifyForm.errors.qr_token
+                                                        ? 'qr_token_error'
+                                                        : undefined
+                                                }
+                                                className="font-semibold placeholder:font-normal"
+                                            />
+                                        </Input>
+                                        <Button
+                                            type="submit"
+                                            disabled={verifyForm.processing}
+                                            className="rounded-xl"
+                                        >
+                                            {verifyForm.processing ? (
+                                                <ButtonSpinner />
+                                            ) : (
+                                                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                                            )}
+                                            <ButtonText>
+                                                {verifyForm.processing
+                                                    ? 'Memverifikasi...'
+                                                    : 'Verifikasi & Serahkan'}
+                                            </ButtonText>
+                                        </Button>
+                                    </Box>
+
+                                    {verifyForm.errors.qr_token && (
+                                        <FormControlError id="qr_token_error">
+                                            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                            <FormControlErrorText>
+                                                {verifyForm.errors.qr_token}
+                                            </FormControlErrorText>
+                                        </FormControlError>
                                     )}
-                                    <ButtonText>
-                                        {verifyForm.processing
-                                            ? 'Memverifikasi...'
-                                            : 'Verifikasi & Serahkan'}
-                                    </ButtonText>
-                                </Button>
-                            </div>
-
-                            {verifyForm.errors.qr_token && (
-                                <p
-                                    id="qr_token_error"
-                                    role="alert"
-                                    className="flex items-center gap-1.5 text-xs font-semibold text-error"
-                                >
-                                    <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                    <span>{verifyForm.errors.qr_token}</span>
-                                </p>
-                            )}
-                        </form>
+                                </FormControl>
+                            </form>
+                        </VStack>
                     </Card>
 
-                    {/* Recent Orders Table */}
-                    <div className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 sm:p-6">
-                        <div className="flex items-center justify-between gap-3">
-                            <div>
-                                <h2 className="text-base font-bold text-on-surface">
-                                    Antrean Pesanan Terbaru
-                                </h2>
-                                <p className="text-xs text-on-surface-variant">
-                                    Riwayat transaksi yang tercatat di database
-                                </p>
-                            </div>
-                            <Link
-                                href="/analitik"
-                                className="text-xs font-bold text-primary hover:underline"
-                            >
-                                Lihat Analitik
-                            </Link>
-                        </div>
+                    {/* Recent Orders */}
+                    <Card as="section">
+                        <VStack space="lg">
+                            <HStack className="justify-between">
+                                <VStack>
+                                    <Heading as="h2" size="md">
+                                        Antrean Pesanan Terbaru
+                                    </Heading>
+                                    <Text size="xs" muted>
+                                        Riwayat transaksi tercatat di database
+                                    </Text>
+                                </VStack>
+                                <Link
+                                    href="/analitik"
+                                    className="text-xs font-bold text-primary hover:underline"
+                                >
+                                    Lihat Analitik
+                                </Link>
+                            </HStack>
 
-                        {recentOrders.length === 0 ? (
-                            <div className="mt-4 rounded-xl border border-dashed border-outline-variant bg-surface-container-low p-6 text-center">
-                                <p className="text-sm font-semibold text-on-surface">
-                                    Belum ada transaksi pesanan masuk
-                                </p>
-                                <p className="mt-1 text-xs text-on-surface-variant">
-                                    Pesanan yang dibuat pembeli melalui aplikasi mobile akan tampil di sini beserta token QR-nya.
-                                </p>
-                            </div>
-                        ) : (
-                            <div className="mt-4 overflow-x-auto">
-                                <table className="w-full text-left text-sm">
-                                    <thead>
-                                        <tr className="border-b border-outline-variant text-xs font-semibold text-muted">
-                                            <th className="pb-2.5 pr-3">Token QR</th>
-                                            <th className="pb-2.5 pr-3">Pembeli &amp; Paket</th>
-                                            <th className="pb-2.5 pr-3">Total</th>
-                                            <th className="pb-2.5">Status</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-outline-variant/60">
-                                        {recentOrders.map((order) => {
-                                            const badge = getOrderStatusBadge(order.order_status);
-                                            return (
-                                                <tr key={order.id}>
-                                                    <td className="py-3 pr-3 font-mono text-xs font-semibold text-on-surface">
-                                                        {order.qr_token}
-                                                    </td>
-                                                    <td className="py-3 pr-3">
-                                                        <p className="font-semibold text-on-surface">
-                                                            {order.box_title}
-                                                        </p>
-                                                        <p className="text-xs text-on-surface-variant">
-                                                            {order.buyer_name}
-                                                        </p>
-                                                    </td>
-                                                    <td className="py-3 pr-3 font-semibold text-on-surface">
-                                                        {formatRupiah(order.total_paid)}
-                                                    </td>
-                                                    <td className="py-3">
-                                                        <span
-                                                            className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge.className}`}
-                                                        >
-                                                            {badge.label}
-                                                        </span>
-                                                    </td>
-                                                </tr>
-                                            );
-                                        })}
-                                    </tbody>
-                                </table>
-                            </div>
-                        )}
-                    </div>
-                </div>
+                            {recentOrders.length === 0 ? (
+                                <Box className="rounded-xl border border-dashed border-outline-variant bg-surface-container-low p-6 text-center">
+                                    <Text size="sm" bold>
+                                        Belum ada transaksi pesanan masuk
+                                    </Text>
+                                    <Text size="xs" muted className="mt-1">
+                                        Pesanan pembeli di aplikasi mobile akan tampil beserta token QR.
+                                    </Text>
+                                </Box>
+                            ) : (
+                                <Box className="overflow-x-auto">
+                                    <Table>
+                                        <TableHeader>
+                                            <TableRow className="bg-transparent">
+                                                <TableHead className="pl-0">Token QR</TableHead>
+                                                <TableHead>Pembeli &amp; Paket</TableHead>
+                                                <TableHead>Total</TableHead>
+                                                <TableHead className="pr-0">Status</TableHead>
+                                            </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                            {recentOrders.map((order) => {
+                                                const badge = getOrderStatusBadge(order.order_status);
+                                                return (
+                                                    <TableRow key={order.id}>
+                                                        <TableData className="pl-0 font-mono text-xs font-semibold">
+                                                            {order.qr_token}
+                                                        </TableData>
+                                                        <TableData>
+                                                            <Text size="sm" bold>
+                                                                {order.box_title}
+                                                            </Text>
+                                                            <Text size="xs" muted>
+                                                                {order.buyer_name}
+                                                            </Text>
+                                                        </TableData>
+                                                        <TableData className="font-semibold">
+                                                            {formatRupiah(order.total_paid)}
+                                                        </TableData>
+                                                        <TableData className="pr-0">
+                                                            <span
+                                                                className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge.className}`}
+                                                            >
+                                                                {badge.label}
+                                                            </span>
+                                                        </TableData>
+                                                    </TableRow>
+                                                );
+                                            })}
+                                        </TableBody>
+                                    </Table>
+                                </Box>
+                            )}
+                        </VStack>
+                    </Card>
+                </VStack>
 
-                {/* Live Surplus Inventory Breakdown */}
-                <div className="lg:col-span-5">
-                    <div className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 sm:p-6">
-                        <div className="flex items-center justify-between gap-2">
-                            <div>
-                                <h2 className="text-base font-bold text-on-surface">
-                                    Stok Surplus Outlet
-                                </h2>
-                                <p className="text-xs text-on-surface-variant">
-                                    Paket Surprise Box milik outlet aktif
-                                </p>
-                            </div>
-                            <Link
-                                href="/stok"
-                                className="text-xs font-bold text-primary hover:underline"
-                            >
-                                Kelola Stok
-                            </Link>
-                        </div>
-
-                        {!merchant || merchant.boxes.length === 0 ? (
-                            <div className="mt-4 rounded-xl border border-dashed border-outline-variant bg-surface-container-low p-6 text-center">
-                                <p className="text-sm font-semibold text-on-surface">
-                                    Belum ada Surprise Box terdaftar
-                                </p>
-                                <p className="mt-1 text-xs text-on-surface-variant">
-                                    Tambahkan paket roti atau makanan surplus melalui halaman Kelola Stok Surplus.
-                                </p>
+                {/* Live Surplus Inventory */}
+                <Box className="lg:col-span-5">
+                    <Card as="section">
+                        <VStack space="lg">
+                            <HStack className="justify-between">
+                                <VStack>
+                                    <Heading as="h2" size="md">
+                                        Stok Surplus Outlet
+                                    </Heading>
+                                    <Text size="xs" muted>
+                                        Paket Surprise Box aktif
+                                    </Text>
+                                </VStack>
                                 <Link
                                     href="/stok"
-                                    className="mt-4 inline-flex min-h-[40px] items-center rounded-full bg-primary-container px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary"
+                                    className="text-xs font-bold text-primary hover:underline"
                                 >
-                                    Tambah Paket Surplus
+                                    Kelola Stok
                                 </Link>
-                            </div>
-                        ) : (
-                            <ul className="mt-4 space-y-3">
-                                {merchant.boxes.map((box) => {
-                                    const discountPercent = Math.round(
-                                        ((box.original_price - box.discount_price) /
-                                            Math.max(1, box.original_price)) *
-                                            100,
-                                    );
-                                    const isLowStock = box.stock_available > 0 && box.stock_available <= 2;
+                            </HStack>
 
-                                    return (
-                                        <li
-                                            key={box.id}
-                                            className="rounded-xl border border-outline-variant/80 bg-surface-container-low p-4"
-                                        >
-                                            <div className="flex items-start justify-between gap-2">
-                                                <p className="text-sm font-bold text-on-surface">
-                                                    {box.title}
-                                                </p>
-                                                <span
-                                                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                                                        box.stock_available === 0
-                                                            ? 'bg-error-container text-on-error-container'
-                                                            : isLowStock
-                                                              ? 'bg-tertiary-fixed text-on-tertiary-fixed-variant'
-                                                              : 'bg-secondary-container text-on-secondary-container'
-                                                    }`}
-                                                >
-                                                    Tersisa {box.stock_available}
-                                                </span>
-                                            </div>
-                                            <div className="mt-2 flex items-center justify-between text-xs">
-                                                <div className="flex items-center gap-2">
-                                                    <span className="font-bold text-primary">
-                                                        {formatRupiah(box.discount_price)}
-                                                    </span>
-                                                    <span className="text-muted line-through">
-                                                        {formatRupiah(box.original_price)}
-                                                    </span>
-                                                </div>
-                                                <span className="font-semibold text-on-surface-variant">
-                                                    Hemat {discountPercent}%
-                                                </span>
-                                            </div>
-                                        </li>
-                                    );
-                                })}
-                            </ul>
-                        )}
-                    </div>
-                </div>
-            </section>
+                            {!merchant || merchant.boxes.length === 0 ? (
+                                <Box className="rounded-xl border border-dashed border-outline-variant bg-surface-container-low p-6 text-center">
+                                    <Text size="sm" bold>
+                                        Belum ada Surprise Box terdaftar
+                                    </Text>
+                                    <Text size="xs" muted className="mt-1">
+                                        Tambahkan paket surplus di menu Kelola Stok Surplus.
+                                    </Text>
+                                    <Link
+                                        href="/stok"
+                                        className="mt-4 inline-flex min-h-[40px] items-center rounded-full bg-primary-container px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary"
+                                    >
+                                        Tambah Paket Surplus
+                                    </Link>
+                                </Box>
+                            ) : (
+                                <VStack space="md">
+                                    {merchant.boxes.map((box, idx) => {
+                                        const discountPercent = Math.round(
+                                            ((box.original_price - box.discount_price) /
+                                                Math.max(1, box.original_price)) *
+                                                100,
+                                        );
+                                        const isLowStock =
+                                            box.stock_available > 0 && box.stock_available <= 2;
 
-            {/* Active Delivery Monitor (Leaflet.js 3D Map) */}
-            <section className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 sm:p-6">
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h2 className="text-base font-bold text-on-surface">
-                            Monitor Pengantaran Delivery Live (Leaflet.js 3D)
-                        </h2>
-                        <p className="text-xs text-on-surface-variant">
-                            Pantau posisi outlet, kurir 3D, dan titik penerima secara langsung
-                        </p>
-                    </div>
-                    <span className="rounded-full bg-surface-container px-3 py-1 text-xs font-bold text-on-surface">
-                        {activeDeliveries.length} Pengantaran Aktif
-                    </span>
-                </div>
-                <DeliveryMap
-                    deliveries={
-                        activeDeliveries.length > 0
-                            ? activeDeliveries
-                            : merchant &&
-                                typeof merchant.latitude === 'number' &&
-                                typeof merchant.longitude === 'number'
-                              ? [
-                                    {
-                                        id: 0,
-                                        qr_token: 'STANDBY',
-                                        store_name: merchant.store_name,
-                                        merchant_lat: merchant.latitude,
-                                        merchant_lng: merchant.longitude,
-                                        buyer_lat: null,
-                                        buyer_lng: null,
-                                        driver_lat: null,
-                                        driver_lng: null,
-                                        delivery_status: null,
-                                        food_condition_note: null,
-                                    },
-                                ]
-                              : []
-                    }
-                    heightClass="h-72"
-                />
-            </section>
+                                        return (
+                                            <VStack key={box.id} space="sm">
+                                                {idx > 0 && <Divider />}
+                                                <HStack className="items-start justify-between gap-2 pt-1">
+                                                    <Text size="sm" bold>
+                                                        {box.title}
+                                                    </Text>
+                                                    <Badge
+                                                        variant={
+                                                            box.stock_available === 0
+                                                                ? 'destructive'
+                                                                : isLowStock
+                                                                  ? 'warning'
+                                                                  : 'success'
+                                                        }
+                                                    >
+                                                        <BadgeText>Tersisa {box.stock_available}</BadgeText>
+                                                    </Badge>
+                                                </HStack>
+                                                <HStack className="justify-between text-xs">
+                                                    <HStack space="sm">
+                                                        <Text size="xs" bold className="text-primary">
+                                                            {formatRupiah(box.discount_price)}
+                                                        </Text>
+                                                        <Text
+                                                            size="xs"
+                                                            muted
+                                                            className="line-through"
+                                                        >
+                                                            {formatRupiah(box.original_price)}
+                                                        </Text>
+                                                    </HStack>
+                                                    <Text size="xs" muted className="font-semibold">
+                                                        Hemat {discountPercent}%
+                                                    </Text>
+                                                </HStack>
+                                            </VStack>
+                                        );
+                                    })}
+                                </VStack>
+                            )}
+                        </VStack>
+                    </Card>
+                </Box>
+            </Box>
+
+            {/* Active Delivery Monitor */}
+            <Card as="section">
+                <VStack space="lg">
+                    <HStack className="flex-wrap justify-between gap-2">
+                        <VStack>
+                            <Heading as="h2" size="md">
+                                Monitor Pengantaran Live (Leaflet 3D)
+                            </Heading>
+                            <Text size="xs" muted>
+                                Posisi outlet, kurir 3D, dan titik penerima secara langsung
+                            </Text>
+                        </VStack>
+                        <Badge variant="muted" className="px-3 py-1 font-bold">
+                            <BadgeText>{activeDeliveries.length} Pengantaran Aktif</BadgeText>
+                        </Badge>
+                    </HStack>
+                    <DeliveryMap
+                        deliveries={
+                            activeDeliveries.length > 0
+                                ? activeDeliveries
+                                : merchant &&
+                                    typeof merchant.latitude === 'number' &&
+                                    typeof merchant.longitude === 'number'
+                                  ? [
+                                        {
+                                            id: 0,
+                                            qr_token: 'STANDBY',
+                                            store_name: merchant.store_name,
+                                            merchant_lat: merchant.latitude,
+                                            merchant_lng: merchant.longitude,
+                                            buyer_lat: null,
+                                            buyer_lng: null,
+                                            driver_lat: null,
+                                            driver_lng: null,
+                                            delivery_status: null,
+                                            food_condition_note: null,
+                                        },
+                                    ]
+                                  : []
+                        }
+                        heightClass="h-72"
+                    />
+                </VStack>
+            </Card>
         </PortalLayout>
     );
 }

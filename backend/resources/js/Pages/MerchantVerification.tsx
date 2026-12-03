@@ -7,16 +7,41 @@ import {
     Store,
     X,
 } from 'lucide-react';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import {
     Badge,
     BadgeText,
+    Box,
     Button,
+    ButtonSpinner,
     ButtonText,
     Card,
+    FormControl,
+    FormControlError,
+    FormControlErrorText,
+    FormControlLabel,
+    FormControlLabelText,
     Heading,
+    HStack,
     Input,
     InputField,
+    Modal,
+    ModalBackdrop,
+    ModalBody,
+    ModalCloseButton,
+    ModalContent,
+    ModalFooter,
+    ModalHeader,
+    Select,
+    Switch,
+    Table,
+    TableBody,
+    TableData,
+    TableHead,
+    TableHeader,
+    TableRow,
+    Text,
+    VStack,
 } from '@/Components/ui';
 import PortalLayout from '@/Layouts/PortalLayout';
 import { getHalalBadge } from '@/lib/format';
@@ -46,19 +71,6 @@ export default function MerchantVerification({
         halal_cert_document: null,
         is_active: true,
     });
-
-    useEffect(() => {
-        if (!editingMerchant) {
-            return;
-        }
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                setEditingMerchant(null);
-            }
-        };
-        window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
-    }, [editingMerchant]);
 
     const openEditModal = (merchant: MerchantRow) => {
         editForm.setData({
@@ -116,94 +128,105 @@ export default function MerchantVerification({
 
     return (
         <PortalLayout title="Verifikasi Mitra & Halal" sectionLabel="Super Admin">
-            {/* Header & Real Verification Summary */}
-            <Card as="section" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-                <div className="space-y-1.5">
-                    <Badge variant="success">
-                        <span className="h-2 w-2 rounded-full bg-secondary" aria-hidden="true" />
-                        <BadgeText>VERIFIKASI HALAL &amp; KEMITRAAN</BadgeText>
-                    </Badge>
+            {/* Header */}
+            <Card
+                as="section"
+                className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
+            >
+                <VStack space="xs">
                     <Heading as="h1" size="2xl">
                         Verifikasi Kemitraan &amp; Status Halal
                     </Heading>
-                    <p className="text-sm text-on-surface-variant">
+                    <Text size="sm" muted>
                         Kelola status aktif outlet UMKM dan verifikasi nomor sertifikat halal MUI/BPJPH.
-                    </p>
-                </div>
+                    </Text>
+                </VStack>
 
-                <div className="flex flex-wrap gap-3">
-                    <div className="rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2.5">
-                        <p className="text-xs font-medium text-muted">Outlet Aktif</p>
-                        <p className="text-lg font-bold text-on-surface">
+                <HStack space="md" className="flex-wrap">
+                    <Box className="rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2.5">
+                        <Text size="xs" className="font-medium text-muted">
+                            Outlet Aktif
+                        </Text>
+                        <Heading size="lg">
                             {activeCount} / {merchants.length}
-                        </p>
-                    </div>
-                    <div className="rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2.5">
-                        <p className="text-xs font-medium text-muted">Verified Halal</p>
-                        <p className="text-lg font-bold text-secondary">{verifiedCount}</p>
-                    </div>
-                </div>
+                        </Heading>
+                    </Box>
+                    <Box className="rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2.5">
+                        <Text size="xs" className="font-medium text-muted">
+                            Verified Halal
+                        </Text>
+                        <Heading size="lg" className="text-secondary">
+                            {verifiedCount}
+                        </Heading>
+                    </Box>
+                </HStack>
             </Card>
 
             {registeredAccounts && (
-                <section className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                            <h2 className="text-base font-bold text-on-surface">
-                                Pantauan Pendaftaran Akun Platform
-                            </h2>
-                            <p className="text-xs text-on-surface-variant">
-                                Ringkasan registrasi Pembeli, Driver pengantar, dan Mitra UMKM terdaftar.
-                            </p>
-                        </div>
-                        <div className="flex flex-wrap gap-2 text-xs font-bold">
-                            <span className="rounded-full bg-surface-container px-3 py-1 text-on-surface">
-                                Pembeli: {registeredAccounts.buyers_count}
-                            </span>
-                            <span className="rounded-full bg-surface-container px-3 py-1 text-on-surface">
-                                Driver: {registeredAccounts.drivers_count}
-                            </span>
-                            <span className="rounded-full bg-secondary-container px-3 py-1 text-on-secondary-container">
-                                Mitra: {registeredAccounts.merchants_count}
-                            </span>
-                        </div>
-                    </div>
+                <Card as="section" className="p-5">
+                    <VStack space="md">
+                        <HStack className="flex-wrap justify-between gap-3">
+                            <VStack>
+                                <Heading as="h2" size="md">
+                                    Pantauan Pendaftaran Akun Platform
+                                </Heading>
+                                <Text size="xs" muted>
+                                    Ringkasan registrasi Pembeli, Driver, dan Mitra UMKM terdaftar.
+                                </Text>
+                            </VStack>
+                            <HStack space="sm" className="flex-wrap">
+                                <Badge variant="muted">
+                                    <BadgeText>Pembeli: {registeredAccounts.buyers_count}</BadgeText>
+                                </Badge>
+                                <Badge variant="muted">
+                                    <BadgeText>Driver: {registeredAccounts.drivers_count}</BadgeText>
+                                </Badge>
+                                <Badge variant="success">
+                                    <BadgeText>Mitra: {registeredAccounts.merchants_count}</BadgeText>
+                                </Badge>
+                            </HStack>
+                        </HStack>
 
-                    {registeredAccounts.accounts.length > 0 && (
-                        <div className="mt-4 overflow-x-auto">
-                            <table className="w-full text-left text-xs">
-                                <thead>
-                                    <tr className="border-b border-outline-variant bg-surface-container-low text-muted">
-                                        <th className="px-3 py-2 font-semibold">Nama</th>
-                                        <th className="px-3 py-2 font-semibold">Peran</th>
-                                        <th className="px-3 py-2 font-semibold">Email / Telepon</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-outline-variant/60">
-                                    {registeredAccounts.accounts.slice(0, 8).map((account) => (
-                                        <tr key={account.id}>
-                                            <td className="px-3 py-2 font-semibold text-on-surface">
-                                                {account.name}
-                                            </td>
-                                            <td className="px-3 py-2">
-                                                <span className="rounded-full bg-surface-container-high px-2 py-0.5 font-semibold text-on-surface-variant">
-                                                    {account.role}
-                                                </span>
-                                            </td>
-                                            <td className="px-3 py-2 text-on-surface-variant">
-                                                {account.email ?? account.phone ?? '-'}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
-                </section>
+                        {registeredAccounts.accounts.length > 0 && (
+                            <Box className="overflow-x-auto">
+                                <Table className="text-xs">
+                                    <TableHeader>
+                                        <TableRow>
+                                            <TableHead>Nama</TableHead>
+                                            <TableHead>Peran</TableHead>
+                                            <TableHead>Email / Telepon</TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {registeredAccounts.accounts.slice(0, 8).map((account) => (
+                                            <TableRow key={account.id}>
+                                                <TableData className="text-xs font-semibold">
+                                                    {account.name}
+                                                </TableData>
+                                                <TableData className="text-xs">
+                                                    <Badge variant="muted">
+                                                        <BadgeText>{account.role}</BadgeText>
+                                                    </Badge>
+                                                </TableData>
+                                                <TableData className="text-xs text-on-surface-variant">
+                                                    {account.email ?? account.phone ?? '-'}
+                                                </TableData>
+                                            </TableRow>
+                                        ))}
+                                    </TableBody>
+                                </Table>
+                            </Box>
+                        )}
+                    </VStack>
+                </Card>
             )}
 
             {/* Filter Controls */}
-            <Card as="section" size="sm" className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <Card
+                as="section"
+                size="sm"
+                className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center"
+            >
                 <Input className="flex-1">
                     <Search className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
                     <InputField
@@ -216,7 +239,7 @@ export default function MerchantVerification({
                     />
                 </Input>
 
-                <div className="flex flex-wrap gap-2" role="group" aria-label="Filter status halal">
+                <HStack space="sm" className="flex-wrap" role="group" aria-label="Filter status halal">
                     {(
                         [
                             { id: 'all', label: 'Semua' },
@@ -239,74 +262,77 @@ export default function MerchantVerification({
                             </Button>
                         );
                     })}
-                </div>
+                </HStack>
             </Card>
 
             {/* Merchants Table */}
             {merchants.length === 0 ? (
-                <section className="rounded-2xl border border-dashed border-outline-variant bg-surface-container-lowest p-8 text-center">
+                <Card as="section" className="border-dashed p-8 text-center">
                     <Store className="mx-auto h-8 w-8 text-muted" aria-hidden="true" />
-                    <h2 className="mt-3 text-base font-bold text-on-surface">
+                    <Heading as="h2" size="md" className="mt-3">
                         Belum ada mitra UMKM terdaftar
-                    </h2>
-                    <p className="mt-1 text-sm text-on-surface-variant">
-                        Mitra yang mendaftar atau dibuat melalui seeder akan tampil di tabel ini untuk diverifikasi.
-                    </p>
-                </section>
+                    </Heading>
+                    <Text size="sm" muted className="mt-1">
+                        Mitra yang mendaftar akan tampil di tabel ini untuk diverifikasi.
+                    </Text>
+                </Card>
             ) : filteredMerchants.length === 0 ? (
-                <section className="rounded-2xl border border-dashed border-outline-variant bg-surface-container-lowest p-8 text-center">
-                    <h2 className="text-base font-bold text-on-surface">
+                <Card as="section" className="border-dashed p-8 text-center">
+                    <Heading as="h2" size="md">
                         Tidak ada mitra yang sesuai filter
-                    </h2>
-                    <button
+                    </Heading>
+                    <Button
                         type="button"
+                        size="sm"
+                        variant="outline"
                         onClick={() => {
                             setSearchQuery('');
                             setHalalFilter('all');
                         }}
-                        className="mt-3 inline-flex min-h-[40px] items-center rounded-full border border-outline-variant bg-surface-container-low px-4 py-2 text-xs font-semibold text-on-surface hover:bg-surface-container-high"
+                        className="mt-3"
                     >
-                        Reset Filter
-                    </button>
-                </section>
+                        <ButtonText>Reset Filter</ButtonText>
+                    </Button>
+                </Card>
             ) : (
-                <section className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
-                            <thead>
-                                <tr className="border-b border-outline-variant bg-surface-container-low text-xs font-semibold text-muted">
-                                    <th className="px-5 py-3.5">Outlet &amp; Alamat</th>
-                                    <th className="px-4 py-3.5">Status Halal &amp; Sertifikat</th>
-                                    <th className="px-4 py-3.5">Total Paket</th>
-                                    <th className="px-4 py-3.5">Status Outlet</th>
-                                    <th className="px-5 py-3.5 text-right">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-outline-variant/60">
+                <Card as="section" size="none" className="overflow-hidden">
+                    <Box className="overflow-x-auto">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead className="px-5 py-3.5">Outlet &amp; Alamat</TableHead>
+                                    <TableHead className="px-4 py-3.5">Status Halal &amp; Sertifikat</TableHead>
+                                    <TableHead className="px-4 py-3.5">Total Paket</TableHead>
+                                    <TableHead className="px-4 py-3.5">Status Outlet</TableHead>
+                                    <TableHead className="px-5 py-3.5 text-right">Aksi</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
                                 {filteredMerchants.map((merchant) => {
                                     const badge = getHalalBadge(merchant.halal_status);
                                     return (
-                                        <tr key={merchant.id} className="hover:bg-surface-container-low/50">
-                                            <td className="px-5 py-4">
-                                                <p className="font-bold text-on-surface">
+                                        <TableRow key={merchant.id}>
+                                            <TableData className="px-5 py-4">
+                                                <Text size="sm" bold>
                                                     {merchant.store_name}
-                                                </p>
-                                                <p className="text-xs text-on-surface-variant">
+                                                </Text>
+                                                <Text size="xs" muted>
                                                     {merchant.address ?? 'Alamat belum diisi'}
-                                                </p>
-                                                <p className="mt-0.5 text-xs text-muted">
-                                                    Pemilik: {merchant.owner_name} ({merchant.surprise_boxes_count} paket)
-                                                </p>
-                                            </td>
-                                            <td className="px-4 py-4">
+                                                </Text>
+                                                <Text size="xs" className="mt-0.5 text-muted">
+                                                    Pemilik: {merchant.owner_name} ({merchant.surprise_boxes_count}{' '}
+                                                    paket)
+                                                </Text>
+                                            </TableData>
+                                            <TableData className="px-4 py-4">
                                                 <span
                                                     className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge.className}`}
                                                 >
                                                     {badge.label}
                                                 </span>
-                                                <p className="mt-1 font-mono text-xs text-on-surface-variant">
+                                                <Text size="xs" muted className="mt-1 font-mono">
                                                     {merchant.halal_cert_number || 'Tanpa nomor sertifikat'}
-                                                </p>
+                                                </Text>
                                                 {merchant.halal_cert_document_url &&
                                                     (merchant.halal_cert_document_url.startsWith('/') ||
                                                         merchant.halal_cert_document_url.startsWith('https://')) && (
@@ -320,193 +346,181 @@ export default function MerchantVerification({
                                                             <span>Lihat Dokumen</span>
                                                         </a>
                                                     )}
-                                            </td>
-                                            <td className="px-4 py-4 text-xs font-semibold text-on-surface">
+                                            </TableData>
+                                            <TableData className="px-4 py-4 text-xs font-semibold">
                                                 {merchant.surprise_boxes_count} Paket
-                                            </td>
-                                            <td className="px-4 py-4">
-                                                <span
-                                                    className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                                                        merchant.is_active
-                                                            ? 'bg-secondary-container text-on-secondary-container'
-                                                            : 'bg-surface-container-high text-on-surface-variant'
-                                                    }`}
-                                                >
-                                                    {merchant.is_active ? 'Aktif' : 'Nonaktif'}
-                                                </span>
-                                            </td>
-                                            <td className="px-5 py-4 text-right">
-                                                <button
+                                            </TableData>
+                                            <TableData className="px-4 py-4">
+                                                <Badge variant={merchant.is_active ? 'success' : 'muted'}>
+                                                    <BadgeText>
+                                                        {merchant.is_active ? 'Aktif' : 'Nonaktif'}
+                                                    </BadgeText>
+                                                </Badge>
+                                            </TableData>
+                                            <TableData className="px-5 py-4 text-right">
+                                                <Button
                                                     type="button"
+                                                    size="sm"
+                                                    variant="outline"
                                                     onClick={() => openEditModal(merchant)}
-                                                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-outline-variant bg-surface-container-low px-3.5 py-2 text-xs font-semibold text-on-surface hover:bg-surface-container-high"
+                                                    className="rounded-xl"
                                                 >
-                                                    <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
-                                                    <span>Perbarui</span>
-                                                </button>
-                                            </td>
-                                        </tr>
+                                                    <ShieldCheck
+                                                        className="h-4 w-4 text-primary"
+                                                        aria-hidden="true"
+                                                    />
+                                                    <ButtonText>Perbarui</ButtonText>
+                                                </Button>
+                                            </TableData>
+                                        </TableRow>
                                     );
                                 })}
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
+                            </TableBody>
+                        </Table>
+                    </Box>
+                </Card>
             )}
 
             {/* Edit Halal & Active Modal */}
-            {editingMerchant && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/40 p-4"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-labelledby="edit-merchant-title"
-                >
-                    <div
-                        className="fixed inset-0"
-                        onClick={() => setEditingMerchant(null)}
-                        aria-hidden="true"
-                    />
-                    <div className="relative z-10 w-full max-w-md rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-xl">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <h2
-                                    id="edit-merchant-title"
-                                    className="text-lg font-bold text-on-surface"
+            <Modal
+                isOpen={Boolean(editingMerchant)}
+                onClose={() => setEditingMerchant(null)}
+                size="sm"
+            >
+                <ModalBackdrop />
+                <ModalContent aria-labelledby="edit-merchant-title">
+                    <ModalHeader>
+                        <VStack>
+                            <Heading as="h2" id="edit-merchant-title" size="md">
+                                Verifikasi Mitra UMKM
+                            </Heading>
+                            <Text size="xs" muted>
+                                {editingMerchant?.store_name}
+                            </Text>
+                        </VStack>
+                        <ModalCloseButton aria-label="Tutup dialog verifikasi">
+                            <X className="h-5 w-5" aria-hidden="true" />
+                        </ModalCloseButton>
+                    </ModalHeader>
+
+                    <form onSubmit={handleSubmitUpdate}>
+                        <ModalBody>
+                            <VStack space="lg">
+                                <FormControl>
+                                    <FormControlLabel htmlFor="halal-status-select">
+                                        <FormControlLabelText>Status Sertifikasi Halal</FormControlLabelText>
+                                    </FormControlLabel>
+                                    <Select
+                                        id="halal-status-select"
+                                        value={editForm.data.halal_status}
+                                        onChange={(event) =>
+                                            editForm.setData(
+                                                'halal_status',
+                                                event.target.value as HalalStatus,
+                                            )
+                                        }
+                                    >
+                                        <option value="verified_mui">Verified Halal (MUI/BPJPH)</option>
+                                        <option value="self_declare">Muslim-Friendly (Self-Declare)</option>
+                                        <option value="non_halal">Non-Halal</option>
+                                    </Select>
+                                </FormControl>
+
+                                <FormControl isInvalid={Boolean(editForm.errors.halal_cert_number)}>
+                                    <FormControlLabel htmlFor="halal-cert-input">
+                                        <FormControlLabelText>
+                                            Nomor Sertifikat Halal MUI/BPJPH
+                                        </FormControlLabelText>
+                                    </FormControlLabel>
+                                    <InputField
+                                        id="halal-cert-input"
+                                        type="text"
+                                        value={editForm.data.halal_cert_number}
+                                        onChange={(event) =>
+                                            editForm.setData('halal_cert_number', event.target.value)
+                                        }
+                                        placeholder="Contoh: ID35110000123450126"
+                                        className="font-mono placeholder:font-sans"
+                                    />
+                                    {editForm.errors.halal_cert_number && (
+                                        <FormControlError>
+                                            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                            <FormControlErrorText>
+                                                {editForm.errors.halal_cert_number}
+                                            </FormControlErrorText>
+                                        </FormControlError>
+                                    )}
+                                </FormControl>
+
+                                <FormControl isInvalid={Boolean(editForm.errors.halal_cert_document)}>
+                                    <FormControlLabel htmlFor="halal-cert-doc">
+                                        <FormControlLabelText>
+                                            Dokumen Sertifikat (PDF/JPG/PNG, opsional)
+                                        </FormControlLabelText>
+                                    </FormControlLabel>
+                                    <input
+                                        id="halal-cert-doc"
+                                        type="file"
+                                        accept=".pdf,.jpg,.jpeg,.png"
+                                        onChange={(event) =>
+                                            editForm.setData(
+                                                'halal_cert_document',
+                                                event.target.files?.[0] ?? null,
+                                            )
+                                        }
+                                        className="block w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-xs text-on-surface file:mr-3 file:rounded-lg file:border-0 file:bg-primary-container file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-on-primary"
+                                    />
+                                    {editForm.errors.halal_cert_document && (
+                                        <FormControlError>
+                                            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                            <FormControlErrorText>
+                                                {editForm.errors.halal_cert_document}
+                                            </FormControlErrorText>
+                                        </FormControlError>
+                                    )}
+                                </FormControl>
+
+                                <HStack
+                                    space="md"
+                                    className="justify-between rounded-xl border border-outline-variant bg-surface-container-low px-3.5 py-2.5"
                                 >
-                                    Verifikasi Mitra UMKM
-                                </h2>
-                                <p className="text-xs text-on-surface-variant">
-                                    {editingMerchant.store_name}
-                                </p>
-                            </div>
-                            <button
+                                    <Text size="sm" bold>
+                                        Izinkan outlet tampil &amp; berjualan
+                                    </Text>
+                                    <Switch
+                                        value={editForm.data.is_active}
+                                        onValueChange={(checked) =>
+                                            editForm.setData('is_active', checked)
+                                        }
+                                        aria-label="Izinkan outlet tampil dan berjualan"
+                                    />
+                                </HStack>
+                            </VStack>
+                        </ModalBody>
+
+                        <ModalFooter>
+                            <Button
                                 type="button"
+                                variant="outline"
                                 onClick={() => setEditingMerchant(null)}
-                                aria-label="Tutup dialog verifikasi"
-                                className="flex h-10 w-10 items-center justify-center rounded-xl text-on-surface-variant hover:bg-surface-container-high"
+                                className="rounded-xl"
                             >
-                                <X className="h-5 w-5" aria-hidden="true" />
-                            </button>
-                        </div>
-
-                        <form onSubmit={handleSubmitUpdate} className="mt-4 space-y-4">
-                            <div>
-                                <label
-                                    htmlFor="halal-status-select"
-                                    className="block text-xs font-semibold text-on-surface-variant"
-                                >
-                                    Status Sertifikasi Halal
-                                </label>
-                                <select
-                                    id="halal-status-select"
-                                    value={editForm.data.halal_status}
-                                    onChange={(event) =>
-                                        editForm.setData(
-                                            'halal_status',
-                                            event.target.value as HalalStatus,
-                                        )
-                                    }
-                                    className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface"
-                                >
-                                    <option value="verified_mui">Verified Halal (MUI/BPJPH)</option>
-                                    <option value="self_declare">Muslim-Friendly (Self-Declare)</option>
-                                    <option value="non_halal">Non-Halal</option>
-                                </select>
-                            </div>
-
-                            <div>
-                                <label
-                                    htmlFor="halal-cert-input"
-                                    className="block text-xs font-semibold text-on-surface-variant"
-                                >
-                                    Nomor Sertifikat Halal MUI/BPJPH
-                                </label>
-                                <input
-                                    id="halal-cert-input"
-                                    type="text"
-                                    value={editForm.data.halal_cert_number}
-                                    onChange={(event) =>
-                                        editForm.setData('halal_cert_number', event.target.value)
-                                    }
-                                    placeholder="Contoh: ID35110000123450126"
-                                    className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 font-mono text-sm text-on-surface placeholder:font-sans placeholder:text-muted"
-                                />
-                                {editForm.errors.halal_cert_number && (
-                                    <p
-                                        role="alert"
-                                        className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-error"
-                                    >
-                                        <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                        {editForm.errors.halal_cert_number}
-                                    </p>
-                                )}
-                            </div>
-
-                            <div>
-                                <label
-                                    htmlFor="halal-cert-doc"
-                                    className="block text-xs font-semibold text-on-surface-variant"
-                                >
-                                    Dokumen Sertifikat Halal (PDF/JPG/PNG, opsional)
-                                </label>
-                                <input
-                                    id="halal-cert-doc"
-                                    type="file"
-                                    accept=".pdf,.jpg,.jpeg,.png"
-                                    onChange={(event) =>
-                                        editForm.setData(
-                                            'halal_cert_document',
-                                            event.target.files?.[0] ?? null,
-                                        )
-                                    }
-                                    className="mt-1 block w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-xs text-on-surface file:mr-3 file:rounded-lg file:border-0 file:bg-primary-container file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-on-primary"
-                                />
-                                {editForm.errors.halal_cert_document && (
-                                    <p
-                                        role="alert"
-                                        className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-error"
-                                    >
-                                        <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                        {editForm.errors.halal_cert_document}
-                                    </p>
-                                )}
-                            </div>
-
-                            <label className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl border border-outline-variant bg-surface-container-low px-3.5 py-2.5">
-                                <input
-                                    type="checkbox"
-                                    checked={editForm.data.is_active}
-                                    onChange={(event) =>
-                                        editForm.setData('is_active', event.target.checked)
-                                    }
-                                    className="h-4 w-4 accent-primary"
-                                />
-                                <span className="text-sm font-semibold text-on-surface">
-                                    Izinkan outlet tampil &amp; berjualan di aplikasi
-                                </span>
-                            </label>
-
-                            <div className="flex justify-end gap-2 pt-2">
-                                <button
-                                    type="button"
-                                    onClick={() => setEditingMerchant(null)}
-                                    className="min-h-[44px] rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2 text-sm font-semibold text-on-surface hover:bg-surface-container-high"
-                                >
-                                    Batal
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={editForm.processing}
-                                    className="min-h-[44px] rounded-xl bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary hover:bg-primary disabled:opacity-60"
-                                >
+                                <ButtonText>Batal</ButtonText>
+                            </Button>
+                            <Button
+                                type="submit"
+                                disabled={editForm.processing}
+                                className="rounded-xl"
+                            >
+                                {editForm.processing && <ButtonSpinner />}
+                                <ButtonText>
                                     {editForm.processing ? 'Menyimpan...' : 'Simpan Verifikasi'}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
+                                </ButtonText>
+                            </Button>
+                        </ModalFooter>
+                    </form>
+                </ModalContent>
+            </Modal>
         </PortalLayout>
     );
 }

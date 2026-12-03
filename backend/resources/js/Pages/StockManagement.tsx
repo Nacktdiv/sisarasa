@@ -14,7 +14,39 @@ import {
     X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
-import { Button, ButtonText, Card, Heading, Input, InputField } from '@/Components/ui';
+import {
+    Badge,
+    BadgeText,
+    Box,
+    Button,
+    ButtonSpinner,
+    ButtonText,
+    Card,
+    Divider,
+    FormControl,
+    FormControlError,
+    FormControlErrorText,
+    FormControlLabel,
+    FormControlLabelText,
+    Heading,
+    HStack,
+    Input,
+    InputField,
+    Modal,
+    ModalBackdrop,
+    ModalBody,
+    ModalCloseButton,
+    ModalContent,
+    ModalFooter,
+    ModalHeader,
+    Progress,
+    ProgressFilledTrack,
+    Select,
+    Switch,
+    Text,
+    Textarea,
+    VStack,
+} from '@/Components/ui';
 import PortalLayout from '@/Layouts/PortalLayout';
 import { formatRupiah, getDiscountPercent } from '@/lib/format';
 import type { SampleAnalysisResult, StockBoxRow } from '@/types/portal';
@@ -75,115 +107,117 @@ function OrderScheduleFields({
     };
 
     return (
-        <div className="space-y-3 rounded-xl border border-outline-variant bg-surface-container-low p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                    <p className="text-xs font-bold text-on-surface">
-                        Jadwal Penerimaan Pesanan Produk (Opsional)
-                    </p>
-                    <p className="text-[11px] text-on-surface-variant">
-                        Kosongkan jika produk boleh dipesan kapan saja selama stok aktif.
-                    </p>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                    <button
-                        type="button"
-                        onClick={() => onDaysChange([])}
-                        className="min-h-[34px] rounded-full border border-outline-variant bg-surface-container-lowest px-2.5 text-[11px] font-semibold text-on-surface hover:bg-surface-container-high"
-                    >
-                        Setiap Hari
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => onDaysChange([1, 2, 3, 4, 5])}
-                        className="min-h-[34px] rounded-full border border-outline-variant bg-surface-container-lowest px-2.5 text-[11px] font-semibold text-on-surface hover:bg-surface-container-high"
-                    >
-                        Sen–Jum
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => onDaysChange([6, 7])}
-                        className="min-h-[34px] rounded-full border border-outline-variant bg-surface-container-lowest px-2.5 text-[11px] font-semibold text-on-surface hover:bg-surface-container-high"
-                    >
-                        Sab–Min
-                    </button>
-                    {(startTime || endTime) && (
-                        <button
+        <Card variant="subtle" size="sm">
+            <VStack space="md">
+                <Box className="flex flex-wrap items-center justify-between gap-2">
+                    <VStack>
+                        <Text size="xs" bold>
+                            Jadwal Penerimaan Pesanan (Opsional)
+                        </Text>
+                        <Text size="xs" muted>
+                            Kosongkan jika produk boleh dipesan kapan saja.
+                        </Text>
+                    </VStack>
+                    <HStack space="xs" className="flex-wrap">
+                        <Button
                             type="button"
-                            onClick={() => {
-                                onStartTimeChange('');
-                                onEndTimeChange('');
-                            }}
-                            className="min-h-[34px] rounded-full border border-outline-variant bg-surface-container-lowest px-2.5 text-[11px] font-semibold text-primary hover:bg-surface-container-high"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => onDaysChange([])}
+                            className="min-h-[32px] px-2.5 text-[11px]"
                         >
-                            Bebas Jam
-                        </button>
-                    )}
-                </div>
-            </div>
-
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Pilih hari terima pesanan">
-                {entries.map(([key, label]) => {
-                    const dayNum = Number(key);
-                    const selected = days.includes(dayNum);
-                    return (
-                        <button
-                            key={key}
+                            <ButtonText>Setiap Hari</ButtonText>
+                        </Button>
+                        <Button
                             type="button"
-                            aria-pressed={selected}
-                            onClick={() => toggleDay(dayNum)}
-                            className={`min-h-[40px] min-w-[44px] rounded-xl border px-2.5 text-xs font-semibold transition-colors ${
-                                selected
-                                    ? 'border-primary-container bg-primary-container text-on-primary'
-                                    : 'border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-high'
-                            }`}
+                            size="sm"
+                            variant="outline"
+                            onClick={() => onDaysChange([1, 2, 3, 4, 5])}
+                            className="min-h-[32px] px-2.5 text-[11px]"
                         >
-                            {label}
-                        </button>
-                    );
-                })}
-            </div>
+                            <ButtonText>Sen–Jum</ButtonText>
+                        </Button>
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => onDaysChange([6, 7])}
+                            className="min-h-[32px] px-2.5 text-[11px]"
+                        >
+                            <ButtonText>Sab–Min</ButtonText>
+                        </Button>
+                        {(startTime || endTime) && (
+                            <Button
+                                type="button"
+                                size="sm"
+                                variant="link"
+                                onClick={() => {
+                                    onStartTimeChange('');
+                                    onEndTimeChange('');
+                                }}
+                                className="min-h-[32px] px-2 text-[11px]"
+                            >
+                                <ButtonText>Bebas Jam</ButtonText>
+                            </Button>
+                        )}
+                    </HStack>
+                </Box>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                    <label
-                        htmlFor={`${idPrefix}-order-start`}
-                        className="block text-xs font-semibold text-on-surface-variant"
-                    >
-                        Jam Mulai Terima Pesanan
-                    </label>
-                    <input
-                        id={`${idPrefix}-order-start`}
-                        type="time"
-                        value={startTime}
-                        onChange={(event) => onStartTimeChange(event.target.value)}
-                        className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm text-on-surface"
-                    />
-                </div>
-                <div>
-                    <label
-                        htmlFor={`${idPrefix}-order-end`}
-                        className="block text-xs font-semibold text-on-surface-variant"
-                    >
-                        Jam Tutup Terima Pesanan
-                    </label>
-                    <input
-                        id={`${idPrefix}-order-end`}
-                        type="time"
-                        value={endTime}
-                        onChange={(event) => onEndTimeChange(event.target.value)}
-                        className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm text-on-surface"
-                    />
-                </div>
-            </div>
+                <HStack space="xs" className="flex-wrap" role="group" aria-label="Pilih hari terima pesanan">
+                    {entries.map(([key, label]) => {
+                        const dayNum = Number(key);
+                        const selected = days.includes(dayNum);
+                        return (
+                            <Button
+                                key={key}
+                                type="button"
+                                size="sm"
+                                variant={selected ? 'default' : 'outline'}
+                                aria-pressed={selected}
+                                onClick={() => toggleDay(dayNum)}
+                                className="min-h-[38px] min-w-[44px] rounded-xl px-2.5"
+                            >
+                                <ButtonText>{label}</ButtonText>
+                            </Button>
+                        );
+                    })}
+                </HStack>
 
-            {error && (
-                <p role="alert" className="flex items-center gap-1.5 text-xs font-semibold text-error">
-                    <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{error}</span>
-                </p>
-            )}
-        </div>
+                <Box className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <FormControl>
+                        <FormControlLabel htmlFor={`${idPrefix}-order-start`}>
+                            <FormControlLabelText>Jam Mulai Terima</FormControlLabelText>
+                        </FormControlLabel>
+                        <InputField
+                            id={`${idPrefix}-order-start`}
+                            type="time"
+                            value={startTime}
+                            onChange={(event) => onStartTimeChange(event.target.value)}
+                            className="bg-surface-container-lowest"
+                        />
+                    </FormControl>
+                    <FormControl>
+                        <FormControlLabel htmlFor={`${idPrefix}-order-end`}>
+                            <FormControlLabelText>Jam Tutup Terima</FormControlLabelText>
+                        </FormControlLabel>
+                        <InputField
+                            id={`${idPrefix}-order-end`}
+                            type="time"
+                            value={endTime}
+                            onChange={(event) => onEndTimeChange(event.target.value)}
+                            className="bg-surface-container-lowest"
+                        />
+                    </FormControl>
+                </Box>
+
+                {error && (
+                    <p role="alert" className="flex items-center gap-1.5 text-xs font-semibold text-error">
+                        <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>{error}</span>
+                    </p>
+                )}
+            </VStack>
+        </Card>
     );
 }
 
@@ -254,20 +288,6 @@ export default function StockManagement({
             }
         };
     }, [samplePreview]);
-
-    useEffect(() => {
-        if (!modalOpen && !editingBox) {
-            return;
-        }
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                setModalOpen(false);
-                setEditingBox(null);
-            }
-        };
-        window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
-    }, [modalOpen, editingBox]);
 
     const filteredBoxes = useMemo(() => {
         const needle = searchQuery.trim().toLowerCase();
@@ -485,23 +505,29 @@ export default function StockManagement({
     return (
         <PortalLayout title="Kelola Stok Surplus" sectionLabel="Operasional Mitra">
             {/* Header & Summary */}
-            <Card as="section" variant="subtle" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                <div className="space-y-1">
+            <Card
+                as="section"
+                variant="subtle"
+                className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
+            >
+                <VStack space="xs">
                     <Heading as="h1" size="2xl">
                         Kelola Stok Surplus Harian
                     </Heading>
-                    <p className="text-sm text-on-surface-variant">
-                        Atur kuota Surprise Box aktif, harga diskon 50% hingga 70%, dan status ketersediaan outlet.
-                    </p>
-                </div>
+                    <Text size="sm" muted>
+                        Atur kuota Surprise Box aktif, harga wajar AI, dan jadwal penerimaan.
+                    </Text>
+                </VStack>
 
-                <div className="flex flex-wrap items-center gap-3">
-                    <div className="rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-2 text-right">
-                        <p className="text-xs font-medium text-muted">Total Stok Aktif</p>
-                        <p className="text-lg font-bold text-primary">
+                <HStack space="md" className="flex-wrap">
+                    <Box className="rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-2 text-right">
+                        <Text size="xs" className="font-medium text-muted">
+                            Total Stok Aktif
+                        </Text>
+                        <Heading size="md" className="text-primary">
                             {totalActiveStock} box (~{(totalActiveStock * 1.25).toFixed(2)} kg CO2e)
-                        </p>
-                    </div>
+                        </Heading>
+                    </Box>
                     <Button
                         type="button"
                         disabled={merchants.length === 0}
@@ -510,11 +536,15 @@ export default function StockManagement({
                         <Plus className="h-4 w-4" aria-hidden="true" />
                         <ButtonText>Tambah Paket Surplus</ButtonText>
                     </Button>
-                </div>
+                </HStack>
             </Card>
 
             {/* Filter & Search Bar */}
-            <Card as="section" size="sm" className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <Card
+                as="section"
+                size="sm"
+                className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center"
+            >
                 <Input className="flex-1">
                     <Search className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
                     <InputField
@@ -527,7 +557,12 @@ export default function StockManagement({
                     />
                 </Input>
 
-                <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter status paket">
+                <HStack
+                    space="sm"
+                    className="flex-wrap"
+                    role="group"
+                    aria-label="Filter status paket"
+                >
                     {(
                         [
                             { id: 'all', label: 'Semua' },
@@ -549,28 +584,28 @@ export default function StockManagement({
                             </Button>
                         );
                     })}
-                </div>
+                </HStack>
             </Card>
 
-            {/* Stock Cards / List */}
+            {/* Stock Cards */}
             {boxes.length === 0 ? (
                 <Card as="section" className="border-dashed p-8 text-center">
                     <Package className="mx-auto h-8 w-8 text-muted" aria-hidden="true" />
                     <Heading as="h2" size="md" className="mt-3">
                         Belum ada Surprise Box di database
                     </Heading>
-                    <p className="mt-1 text-sm text-on-surface-variant">
-                        Klik Tambah Paket Surplus untuk mulai menawarkan roti atau pangan sisa layak konsumsi.
-                    </p>
+                    <Text size="sm" muted className="mt-1">
+                        Klik Tambah Paket Surplus untuk mulai menawarkan pangan surplus.
+                    </Text>
                 </Card>
             ) : filteredBoxes.length === 0 ? (
                 <Card as="section" className="border-dashed p-8 text-center">
                     <Heading as="h2" size="md">
                         Tidak ada paket yang cocok dengan filter
                     </Heading>
-                    <p className="mt-1 text-sm text-on-surface-variant">
+                    <Text size="sm" muted className="mt-1">
                         Ubah kata kunci pencarian atau pilih filter status Semua.
-                    </p>
+                    </Text>
                     <Button
                         type="button"
                         size="sm"
@@ -596,17 +631,17 @@ export default function StockManagement({
                         const isDimmed = !box.is_active || isScheduleClosed;
 
                         return (
-                            <article
+                            <Card
+                                as="article"
                                 key={box.id}
-                                className={`flex flex-col justify-between rounded-2xl border p-5 transition-opacity ${
-                                    isDimmed
-                                        ? 'border-outline-variant/60 bg-surface-container opacity-65'
-                                        : 'border-outline-variant bg-surface-container-lowest'
+                                variant={isDimmed ? 'subtle' : 'default'}
+                                className={`flex flex-col justify-between p-5 transition-opacity ${
+                                    isDimmed ? 'opacity-65' : ''
                                 }`}
                             >
-                                <div>
-                                    <div className="flex items-start justify-between gap-3">
-                                        <div className="flex items-start gap-3">
+                                <VStack space="sm">
+                                    <HStack className="items-start justify-between gap-3">
+                                        <HStack space="md" className="items-start">
                                             {box.sample_photo_url && (
                                                 <img
                                                     src={box.sample_photo_url}
@@ -616,755 +651,840 @@ export default function StockManagement({
                                                     }`}
                                                 />
                                             )}
-                                            <div>
-                                                <p className="text-xs font-semibold text-secondary">
+                                            <VStack>
+                                                <Text size="xs" bold className="text-secondary">
                                                     {box.merchant_name}
-                                                </p>
-                                                <h2 className="mt-0.5 text-lg font-bold text-on-surface">
+                                                </Text>
+                                                <Heading as="h2" size="md">
                                                     {box.title}
-                                                </h2>
-                                            </div>
-                                        </div>
-                                        <span
-                                            className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${
-                                                box.is_active
-                                                    ? 'bg-secondary-container text-on-secondary-container'
-                                                    : 'bg-surface-container-high text-on-surface-variant'
-                                            }`}
+                                                </Heading>
+                                            </VStack>
+                                        </HStack>
+                                        <Badge
+                                            variant={box.is_active ? 'success' : 'muted'}
+                                            className="shrink-0"
                                         >
-                                            {box.is_active ? 'Aktif' : 'Nonaktif'}
-                                        </span>
-                                    </div>
+                                            <BadgeText>
+                                                {box.is_active ? 'Aktif' : 'Nonaktif'}
+                                            </BadgeText>
+                                        </Badge>
+                                    </HStack>
 
-                                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                                        <span
-                                            className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                                    <HStack space="sm" className="flex-wrap">
+                                        <Badge
+                                            variant={
                                                 box.edibility_status === 'inedible_compost_feed'
-                                                    ? 'bg-tertiary-fixed text-on-tertiary-fixed-variant'
-                                                    : 'bg-secondary-container text-on-secondary-container'
-                                            }`}
+                                                    ? 'warning'
+                                                    : 'success'
+                                            }
                                         >
-                                            {box.edibility_status === 'inedible_compost_feed'
-                                                ? 'Pakan Ternak / Kompos'
-                                                : 'Layak Makan'}
-                                            {box.quality_score !== null ? ` · ${box.quality_score}%` : ''}
-                                        </span>
+                                            <BadgeText>
+                                                {box.edibility_status === 'inedible_compost_feed'
+                                                    ? 'Pakan Ternak / Kompos'
+                                                    : 'Layak Makan'}
+                                                {box.quality_score !== null
+                                                    ? ` · ${box.quality_score}%`
+                                                    : ''}
+                                            </BadgeText>
+                                        </Badge>
                                         {box.ai_price_min !== null && box.ai_price_max !== null && (
-                                            <span className="text-xs font-medium text-muted">
+                                            <Text size="xs" className="font-medium text-muted">
                                                 Rentang AI: {formatRupiah(box.ai_price_min)} –{' '}
                                                 {formatRupiah(box.ai_price_max)}
-                                            </span>
+                                            </Text>
                                         )}
-                                    </div>
+                                    </HStack>
 
                                     {box.description && (
-                                        <p className="mt-2 text-sm text-on-surface-variant">
+                                        <Text size="sm" muted>
                                             {box.description}
-                                        </p>
+                                        </Text>
                                     )}
 
                                     {(box.produced_at || box.storage_condition_label) && (
-                                        <p className="mt-1.5 text-xs text-muted">
+                                        <Text size="xs" className="text-muted">
                                             {box.produced_at
-                                                ? `Dibuat: ${new Date(box.produced_at).toLocaleString('id-ID', {
-                                                      day: '2-digit',
-                                                      month: 'short',
-                                                      hour: '2-digit',
-                                                      minute: '2-digit',
-                                                  })}`
+                                                ? `Dibuat: ${new Date(box.produced_at).toLocaleString(
+                                                      'id-ID',
+                                                      {
+                                                          day: '2-digit',
+                                                          month: 'short',
+                                                          hour: '2-digit',
+                                                          minute: '2-digit',
+                                                      },
+                                                  )}`
                                                 : ''}
-                                            {box.produced_at && box.storage_condition_label ? ' · ' : ''}
+                                            {box.produced_at && box.storage_condition_label
+                                                ? ' · '
+                                                : ''}
                                             {box.storage_condition_label ?? ''}
-                                        </p>
+                                        </Text>
                                     )}
 
-                                    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-                                        <span className="inline-flex items-center gap-1 rounded-full bg-surface-container-low px-2.5 py-0.5 font-semibold text-on-surface-variant">
-                                            <Clock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                                            Jadwal Pesan: {box.order_schedule_label ?? 'Setiap Hari · Bebas Jam Pesan'}
-                                        </span>
-                                        <span
-                                            className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                                    <HStack space="sm" className="flex-wrap text-xs">
+                                        <Badge variant="muted">
+                                            <Clock
+                                                className="h-3.5 w-3.5 text-primary"
+                                                aria-hidden="true"
+                                            />
+                                            <BadgeText>
+                                                {box.order_schedule_label ?? 'Setiap Hari'}
+                                            </BadgeText>
+                                        </Badge>
+                                        <Badge
+                                            variant={
                                                 box.is_order_open_now !== false
-                                                    ? 'bg-secondary-container text-on-secondary-container'
-                                                    : 'bg-error-container text-on-error-container'
-                                            }`}
+                                                    ? 'success'
+                                                    : 'destructive'
+                                            }
                                         >
-                                            {box.is_order_open_now !== false ? 'Terima Pesanan' : 'Di Luar Jadwal'}
-                                        </span>
-                                    </div>
+                                            <BadgeText>
+                                                {box.is_order_open_now !== false
+                                                    ? 'Terima Pesanan'
+                                                    : 'Di Luar Jadwal'}
+                                            </BadgeText>
+                                        </Badge>
+                                    </HStack>
 
-                                    <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2 rounded-xl bg-surface-container-low px-4 py-3">
-                                        <div className="flex items-baseline gap-2">
-                                            <span className="text-lg font-bold text-primary">
+                                    <HStack className="flex-wrap justify-between gap-2 pt-2">
+                                        <HStack space="sm" className="items-baseline">
+                                            <Heading size="lg" className="text-primary">
                                                 {formatRupiah(box.discount_price)}
-                                            </span>
-                                            <span className="text-xs text-muted line-through">
+                                            </Heading>
+                                            <Text size="xs" className="text-muted line-through">
                                                 {formatRupiah(box.original_price)}
-                                            </span>
-                                        </div>
-                                        <span className="rounded-full bg-tertiary-fixed px-2.5 py-0.5 text-xs font-bold text-on-tertiary-fixed-variant">
-                                            Diskon {discountPercent}%
-                                        </span>
-                                    </div>
-                                </div>
+                                            </Text>
+                                        </HStack>
+                                        <Badge variant="warning">
+                                            <BadgeText>Diskon {discountPercent}%</BadgeText>
+                                        </Badge>
+                                    </HStack>
+                                </VStack>
 
-                                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant/60 pt-4">
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-xs font-semibold text-muted">Stok:</span>
-                                        <button
-                                            type="button"
-                                            disabled={isBusy || box.stock_available <= 0}
-                                            onClick={() => handleAdjustStock(box.id, -1)}
-                                            aria-label={`Kurangi stok ${box.title}`}
-                                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container-high disabled:opacity-40"
-                                        >
-                                            <Minus className="h-4 w-4" aria-hidden="true" />
-                                        </button>
-                                        <span className="min-w-[2.5rem] text-center text-base font-bold text-on-surface">
-                                            {box.stock_available}
-                                        </span>
-                                        <button
-                                            type="button"
-                                            disabled={isBusy}
-                                            onClick={() => handleAdjustStock(box.id, 1)}
-                                            aria-label={`Tambah stok ${box.title}`}
-                                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container-high disabled:opacity-40"
-                                        >
-                                            <Plus className="h-4 w-4" aria-hidden="true" />
-                                        </button>
-                                    </div>
+                                <VStack space="md" className="pt-4">
+                                    <Divider />
+                                    <Box className="flex flex-wrap items-center justify-between gap-3">
+                                        <HStack space="sm">
+                                            <Text size="xs" bold className="text-muted">
+                                                Stok:
+                                            </Text>
+                                            <Button
+                                                type="button"
+                                                size="icon"
+                                                variant="outline"
+                                                disabled={isBusy || box.stock_available <= 0}
+                                                onClick={() => handleAdjustStock(box.id, -1)}
+                                                aria-label={`Kurangi stok ${box.title}`}
+                                                className="min-h-[38px] min-w-[38px] rounded-xl"
+                                            >
+                                                <Minus className="h-4 w-4" aria-hidden="true" />
+                                            </Button>
+                                            <Text size="md" bold className="min-w-[2rem] text-center">
+                                                {box.stock_available}
+                                            </Text>
+                                            <Button
+                                                type="button"
+                                                size="icon"
+                                                variant="outline"
+                                                disabled={isBusy}
+                                                onClick={() => handleAdjustStock(box.id, 1)}
+                                                aria-label={`Tambah stok ${box.title}`}
+                                                className="min-h-[38px] min-w-[38px] rounded-xl"
+                                            >
+                                                <Plus className="h-4 w-4" aria-hidden="true" />
+                                            </Button>
+                                        </HStack>
 
-                                    <div className="flex items-center gap-2">
-                                        <button
-                                            type="button"
-                                            disabled={isBusy}
-                                            onClick={() => openEditModal(box)}
-                                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-outline-variant bg-surface-container-low px-3 py-1.5 text-xs font-semibold text-primary hover:bg-surface-container-high disabled:opacity-50"
-                                        >
-                                            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                                            <span>Jadwal &amp; Edit</span>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            disabled={isBusy}
-                                            onClick={() => handleToggleActive(box.id)}
-                                            className="min-h-[40px] rounded-xl border border-outline-variant bg-surface-container-low px-3 py-1.5 text-xs font-semibold text-on-surface hover:bg-surface-container-high disabled:opacity-50"
-                                        >
-                                            {box.is_active ? 'Nonaktifkan' : 'Aktifkan'}
-                                        </button>
-                                        <button
-                                            type="button"
-                                            disabled={isBusy}
-                                            onClick={() => handleDeleteBox(box)}
-                                            aria-label={`Hapus paket ${box.title}`}
-                                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-error/30 bg-error-container text-on-error-container hover:opacity-90 disabled:opacity-50"
-                                        >
-                                            <Trash2 className="h-4 w-4" aria-hidden="true" />
-                                        </button>
-                                    </div>
-                                </div>
-                            </article>
+                                        <HStack space="sm">
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="outline"
+                                                disabled={isBusy}
+                                                onClick={() => openEditModal(box)}
+                                                className="min-h-[38px] rounded-xl text-primary"
+                                            >
+                                                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                                                <ButtonText>Jadwal &amp; Edit</ButtonText>
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="outline"
+                                                disabled={isBusy}
+                                                onClick={() => handleToggleActive(box.id)}
+                                                className="min-h-[38px] rounded-xl"
+                                            >
+                                                <ButtonText>
+                                                    {box.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+                                                </ButtonText>
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                size="icon"
+                                                variant="destructive"
+                                                disabled={isBusy}
+                                                onClick={() => handleDeleteBox(box)}
+                                                aria-label={`Hapus paket ${box.title}`}
+                                                className="min-h-[38px] min-w-[38px] rounded-xl"
+                                            >
+                                                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                                            </Button>
+                                        </HStack>
+                                    </Box>
+                                </VStack>
+                            </Card>
                         );
                     })}
                 </section>
             )}
 
             {/* Create Surprise Box Modal */}
-            {modalOpen && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/40 p-4"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-labelledby="create-box-title"
-                >
-                    <div
-                        className="fixed inset-0"
-                        onClick={() => setModalOpen(false)}
-                        aria-hidden="true"
-                    />
-                    <div className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-xl">
-                        <div className="flex items-center justify-between">
-                            <h2 id="create-box-title" className="text-lg font-bold text-on-surface">
-                                Tambah Paket Surprise Box
-                            </h2>
-                            <button
-                                type="button"
-                                onClick={() => setModalOpen(false)}
-                                aria-label="Tutup modal"
-                                className="flex h-10 w-10 items-center justify-center rounded-xl text-on-surface-variant hover:bg-surface-container-high"
-                            >
-                                <X className="h-5 w-5" aria-hidden="true" />
-                            </button>
-                        </div>
+            <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} size="md">
+                <ModalBackdrop />
+                <ModalContent aria-labelledby="create-box-title">
+                    <ModalHeader>
+                        <Heading as="h2" id="create-box-title" size="md">
+                            Tambah Paket Surprise Box
+                        </Heading>
+                        <ModalCloseButton aria-label="Tutup modal">
+                            <X className="h-5 w-5" aria-hidden="true" />
+                        </ModalCloseButton>
+                    </ModalHeader>
 
-                        <form onSubmit={handleCreateSubmit} className="mt-4 space-y-4">
-                            <div>
-                                <label
-                                    htmlFor="box-merchant"
-                                    className="block text-xs font-semibold text-on-surface-variant"
-                                >
-                                    Outlet Mitra
-                                </label>
-                                <select
-                                    id="box-merchant"
-                                    value={createForm.data.merchant_id}
-                                    onChange={(event) =>
-                                        createForm.setData('merchant_id', event.target.value)
-                                    }
-                                    className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface"
-                                >
-                                    {merchants.map((m) => (
-                                        <option key={m.id} value={m.id}>
-                                            {m.store_name}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-
-                            <div>
-                                <label
-                                    htmlFor="box-title"
-                                    className="block text-xs font-semibold text-on-surface-variant"
-                                >
-                                    Nama Paket
-                                </label>
-                                <input
-                                    id="box-title"
-                                    type="text"
-                                    required
-                                    value={createForm.data.title}
-                                    onChange={(event) =>
-                                        createForm.setData('title', event.target.value)
-                                    }
-                                    placeholder="Contoh: Surprise Box Pastry Sore"
-                                    className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface placeholder:text-muted"
-                                />
-                                {createForm.errors.title && (
-                                    <p role="alert" className="mt-1 flex items-center gap-1 text-xs font-semibold text-error">
-                                        <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                                        {createForm.errors.title}
-                                    </p>
-                                )}
-                            </div>
-
-                            <div>
-                                <label
-                                    htmlFor="box-description"
-                                    className="block text-xs font-semibold text-on-surface-variant"
-                                >
-                                    Deskripsi Isi (Opsional)
-                                </label>
-                                <textarea
-                                    id="box-description"
-                                    rows={2}
-                                    value={createForm.data.description}
-                                    onChange={(event) =>
-                                        createForm.setData('description', event.target.value)
-                                    }
-                                    placeholder="Contoh: Campuran 4 roti manis & croissant produksi hari ini"
-                                    className="mt-1 w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface placeholder:text-muted"
-                                />
-                            </div>
-
-                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                <div>
-                                    <label
-                                        htmlFor="box-original-price"
-                                        className="block text-xs font-semibold text-on-surface-variant"
-                                    >
-                                        Harga Normal (Rp)
-                                    </label>
-                                    <input
-                                        id="box-original-price"
-                                        type="number"
-                                        min={1000}
-                                        step={500}
-                                        required
-                                        value={createForm.data.original_price}
-                                        onChange={(event) => {
-                                            createForm.setData('original_price', event.target.value);
-                                            setAnalysisResult(null);
-                                        }}
-                                        className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface"
-                                    />
-                                </div>
-                                <div>
-                                    <label
-                                        htmlFor="box-stock"
-                                        className="block text-xs font-semibold text-on-surface-variant"
-                                    >
-                                        Kuota Stok
-                                    </label>
-                                    <input
-                                        id="box-stock"
-                                        type="number"
-                                        min={0}
-                                        max={500}
-                                        required
-                                        value={createForm.data.stock_available}
+                    <form onSubmit={handleCreateSubmit} className="flex min-h-0 flex-1 flex-col">
+                        <ModalBody>
+                            <VStack space="lg">
+                                <FormControl>
+                                    <FormControlLabel htmlFor="box-merchant">
+                                        <FormControlLabelText>Outlet Mitra</FormControlLabelText>
+                                    </FormControlLabel>
+                                    <Select
+                                        id="box-merchant"
+                                        value={createForm.data.merchant_id}
                                         onChange={(event) =>
-                                            createForm.setData('stock_available', event.target.value)
+                                            createForm.setData('merchant_id', event.target.value)
                                         }
-                                        className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface"
-                                    />
-                                </div>
-                            </div>
-
-                            {/* Freshness & Storage Context (Required before AI Check) */}
-                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                <div>
-                                    <label
-                                        htmlFor="box-produced-at"
-                                        className="block text-xs font-semibold text-on-surface-variant"
                                     >
-                                        Tanggal &amp; Jam Pembuatan (Wajib)
-                                    </label>
-                                    <input
-                                        id="box-produced-at"
-                                        type="datetime-local"
-                                        required
-                                        value={createForm.data.produced_at}
-                                        onChange={(event) => {
-                                            createForm.setData('produced_at', event.target.value);
-                                            setAnalysisResult(null);
-                                        }}
-                                        className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface"
-                                    />
-                                </div>
-                                <div>
-                                    <label
-                                        htmlFor="box-storage-condition"
-                                        className="block text-xs font-semibold text-on-surface-variant"
-                                    >
-                                        Kondisi Tempat Penyimpanan (Wajib)
-                                    </label>
-                                    <select
-                                        id="box-storage-condition"
-                                        required
-                                        value={createForm.data.storage_condition}
-                                        onChange={(event) => {
-                                            createForm.setData('storage_condition', event.target.value);
-                                            setAnalysisResult(null);
-                                        }}
-                                        className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface"
-                                    >
-                                        {(storageOptions.length > 0
-                                            ? storageOptions
-                                            : [
-                                                  ['chiller_fridge', 'Kulkas / Chiller (0–4°C)'],
-                                                  ['freezer', 'Freezer (<0°C)'],
-                                                  ['warm_display', 'Penghangat / Warmer (>60°C)'],
-                                                  ['closed_room_temp', 'Wadah Tertutup (Suhu Ruang)'],
-                                                  ['open_display_room_temp', 'Etalase / Meja Terbuka (Suhu Ruang)'],
-                                              ]
-                                        ).map(([value, label]) => (
-                                            <option key={value} value={value}>
-                                                {label}
+                                        {merchants.map((m) => (
+                                            <option key={m.id} value={m.id}>
+                                                {m.store_name}
                                             </option>
                                         ))}
-                                    </select>
-                                </div>
-                            </div>
+                                    </Select>
+                                </FormControl>
 
-                            <div>
-                                <label
-                                    htmlFor="box-storage-detail"
-                                    className="block text-xs font-semibold text-on-surface-variant"
-                                >
-                                    Detail Lokasi Simpan (Opsional)
-                                </label>
-                                <input
-                                    id="box-storage-detail"
-                                    type="text"
-                                    value={createForm.data.storage_detail}
-                                    onChange={(event) => {
-                                        createForm.setData('storage_detail', event.target.value);
-                                        setAnalysisResult(null);
-                                    }}
-                                    placeholder="Contoh: Disimpan di etalase kaca berpendingin sejak jam 10 pagi"
-                                    className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface placeholder:text-muted"
-                                />
-                            </div>
+                                <FormControl isRequired isInvalid={Boolean(createForm.errors.title)}>
+                                    <FormControlLabel htmlFor="box-title">
+                                        <FormControlLabelText>Nama Paket</FormControlLabelText>
+                                    </FormControlLabel>
+                                    <InputField
+                                        id="box-title"
+                                        type="text"
+                                        required
+                                        value={createForm.data.title}
+                                        onChange={(event) =>
+                                            createForm.setData('title', event.target.value)
+                                        }
+                                        placeholder="Contoh: Surprise Box Pastry Sore"
+                                    />
+                                    {createForm.errors.title && (
+                                        <FormControlError>
+                                            <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                                            <FormControlErrorText>
+                                                {createForm.errors.title}
+                                            </FormControlErrorText>
+                                        </FormControlError>
+                                    )}
+                                </FormControl>
 
-                            {/* Daily Sample Photo & AI Quality Verification */}
-                            <div className="space-y-3 rounded-xl border border-outline-variant bg-surface-container-low p-4">
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <div>
-                                        <p className="text-xs font-bold text-on-surface">
-                                            1. Foto Sampel Makanan Harian (Wajib)
-                                        </p>
-                                        <p className="text-[11px] text-on-surface-variant">
-                                            Gemma 4 26B mengecek kelayakan makan dan rentang harga wajar.
-                                        </p>
-                                    </div>
-                                    <label
-                                        htmlFor="box-sample-photo"
-                                        className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-3.5 py-1.5 text-xs font-semibold text-primary hover:bg-surface-container-high"
-                                    >
-                                        <Camera className="h-4 w-4" aria-hidden="true" />
-                                        <span>{sampleFile ? 'Ganti Foto' : 'Ambil / Pilih Foto'}</span>
-                                        <input
-                                            id="box-sample-photo"
-                                            type="file"
-                                            accept="image/*"
-                                            capture="environment"
-                                            onChange={handleSampleFileChange}
-                                            className="sr-only"
+                                <FormControl>
+                                    <FormControlLabel htmlFor="box-description">
+                                        <FormControlLabelText>
+                                            Deskripsi Isi (Opsional)
+                                        </FormControlLabelText>
+                                    </FormControlLabel>
+                                    <Textarea
+                                        id="box-description"
+                                        rows={2}
+                                        value={createForm.data.description}
+                                        onChange={(event) =>
+                                            createForm.setData('description', event.target.value)
+                                        }
+                                        placeholder="Contoh: Campuran 4 roti manis & croissant produksi hari ini"
+                                        className="min-h-[68px]"
+                                    />
+                                </FormControl>
+
+                                <Box className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                    <FormControl isRequired>
+                                        <FormControlLabel htmlFor="box-original-price">
+                                            <FormControlLabelText>Harga Normal (Rp)</FormControlLabelText>
+                                        </FormControlLabel>
+                                        <InputField
+                                            id="box-original-price"
+                                            type="number"
+                                            min={1000}
+                                            step={500}
+                                            required
+                                            value={createForm.data.original_price}
+                                            onChange={(event) => {
+                                                createForm.setData(
+                                                    'original_price',
+                                                    event.target.value,
+                                                );
+                                                setAnalysisResult(null);
+                                            }}
                                         />
-                                    </label>
-                                </div>
-
-                                {samplePreview && (
-                                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                                        <img
-                                            src={samplePreview}
-                                            alt="Pratinjau foto sampel makanan"
-                                            className="h-24 w-24 shrink-0 rounded-xl border border-outline-variant object-cover"
+                                    </FormControl>
+                                    <FormControl isRequired>
+                                        <FormControlLabel htmlFor="box-stock">
+                                            <FormControlLabelText>Kuota Stok</FormControlLabelText>
+                                        </FormControlLabel>
+                                        <InputField
+                                            id="box-stock"
+                                            type="number"
+                                            min={0}
+                                            max={500}
+                                            required
+                                            value={createForm.data.stock_available}
+                                            onChange={(event) =>
+                                                createForm.setData(
+                                                    'stock_available',
+                                                    event.target.value,
+                                                )
+                                            }
                                         />
-                                        <div className="flex-1 space-y-2">
-                                            <button
-                                                type="button"
-                                                disabled={analyzingSample}
-                                                onClick={() => void handleAnalyzeSample()}
-                                                className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-full bg-secondary px-4 py-2 text-xs font-semibold text-on-secondary transition-opacity hover:opacity-90 disabled:opacity-60"
+                                    </FormControl>
+                                </Box>
+
+                                {/* Freshness & Storage */}
+                                <Box className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                    <FormControl isRequired>
+                                        <FormControlLabel htmlFor="box-produced-at">
+                                            <FormControlLabelText>
+                                                Tanggal &amp; Jam Pembuatan
+                                            </FormControlLabelText>
+                                        </FormControlLabel>
+                                        <InputField
+                                            id="box-produced-at"
+                                            type="datetime-local"
+                                            required
+                                            value={createForm.data.produced_at}
+                                            onChange={(event) => {
+                                                createForm.setData('produced_at', event.target.value);
+                                                setAnalysisResult(null);
+                                            }}
+                                        />
+                                    </FormControl>
+                                    <FormControl isRequired>
+                                        <FormControlLabel htmlFor="box-storage-condition">
+                                            <FormControlLabelText>
+                                                Kondisi Tempat Simpan
+                                            </FormControlLabelText>
+                                        </FormControlLabel>
+                                        <Select
+                                            id="box-storage-condition"
+                                            required
+                                            value={createForm.data.storage_condition}
+                                            onChange={(event) => {
+                                                createForm.setData(
+                                                    'storage_condition',
+                                                    event.target.value,
+                                                );
+                                                setAnalysisResult(null);
+                                            }}
+                                        >
+                                            {(storageOptions.length > 0
+                                                ? storageOptions
+                                                : [
+                                                      ['chiller_fridge', 'Kulkas / Chiller (0–4°C)'],
+                                                      ['freezer', 'Freezer (<0°C)'],
+                                                      [
+                                                          'warm_display',
+                                                          'Penghangat / Warmer (>60°C)',
+                                                      ],
+                                                      [
+                                                          'closed_room_temp',
+                                                          'Wadah Tertutup (Suhu Ruang)',
+                                                      ],
+                                                      [
+                                                          'open_display_room_temp',
+                                                          'Etalase / Meja Terbuka (Suhu Ruang)',
+                                                      ],
+                                                  ]
+                                            ).map(([value, label]) => (
+                                                <option key={value} value={value}>
+                                                    {label}
+                                                </option>
+                                            ))}
+                                        </Select>
+                                    </FormControl>
+                                </Box>
+
+                                <FormControl>
+                                    <FormControlLabel htmlFor="box-storage-detail">
+                                        <FormControlLabelText>
+                                            Detail Lokasi Simpan (Opsional)
+                                        </FormControlLabelText>
+                                    </FormControlLabel>
+                                    <InputField
+                                        id="box-storage-detail"
+                                        type="text"
+                                        value={createForm.data.storage_detail}
+                                        onChange={(event) => {
+                                            createForm.setData('storage_detail', event.target.value);
+                                            setAnalysisResult(null);
+                                        }}
+                                        placeholder="Contoh: Etalase kaca berpendingin sejak jam 10 pagi"
+                                    />
+                                </FormControl>
+
+                                {/* Daily Sample Photo & AI Quality Verification */}
+                                <Card variant="subtle" size="sm">
+                                    <VStack space="md">
+                                        <HStack className="flex-wrap justify-between gap-2">
+                                            <VStack>
+                                                <Text size="xs" bold>
+                                                    1. Foto Sampel Makanan Harian (Wajib)
+                                                </Text>
+                                                <Text size="xs" muted>
+                                                    Gemma AI mengecek kelayakan &amp; rentang harga wajar.
+                                                </Text>
+                                            </VStack>
+                                            <label
+                                                htmlFor="box-sample-photo"
+                                                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-3.5 py-1.5 text-xs font-semibold text-primary hover:bg-surface-container-high"
                                             >
-                                                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                                                <Camera className="h-4 w-4" aria-hidden="true" />
                                                 <span>
-                                                    {analyzingSample
-                                                        ? 'Menganalisis via Gemma 4...'
-                                                        : 'Analisis Kualitas & Harga AI'}
+                                                    {sampleFile ? 'Ganti Foto' : 'Ambil / Pilih Foto'}
                                                 </span>
-                                            </button>
-                                            {analysisResult && (
-                                                <p className="flex items-center gap-1 text-xs font-semibold text-secondary">
-                                                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                                                    <span>Analisis selesai — atur harga lewat slider di bawah.</span>
-                                                </p>
-                                            )}
-                                        </div>
-                                    </div>
-                                )}
+                                                <input
+                                                    id="box-sample-photo"
+                                                    type="file"
+                                                    accept="image/*"
+                                                    capture="environment"
+                                                    onChange={handleSampleFileChange}
+                                                    className="sr-only"
+                                                />
+                                            </label>
+                                        </HStack>
 
-                                {sampleError && (
-                                    <p role="alert" className="flex items-center gap-1.5 text-xs font-semibold text-error">
-                                        <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                        <span>{sampleError}</span>
-                                    </p>
-                                )}
+                                        {samplePreview && (
+                                            <Box className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                                                <img
+                                                    src={samplePreview}
+                                                    alt="Pratinjau foto sampel makanan"
+                                                    className="h-24 w-24 shrink-0 rounded-xl border border-outline-variant object-cover"
+                                                />
+                                                <VStack space="sm" className="flex-1">
+                                                    <Button
+                                                        type="button"
+                                                        variant="secondary"
+                                                        size="sm"
+                                                        disabled={analyzingSample}
+                                                        onClick={() => void handleAnalyzeSample()}
+                                                        className="w-full"
+                                                    >
+                                                        {analyzingSample ? (
+                                                            <ButtonSpinner />
+                                                        ) : (
+                                                            <Sparkles
+                                                                className="h-4 w-4"
+                                                                aria-hidden="true"
+                                                            />
+                                                        )}
+                                                        <ButtonText>
+                                                            {analyzingSample
+                                                                ? 'Menganalisis via Gemma 4...'
+                                                                : 'Analisis Kualitas & Harga AI'}
+                                                        </ButtonText>
+                                                    </Button>
+                                                    {analysisResult && (
+                                                        <HStack space="xs" className="text-secondary">
+                                                            <CheckCircle2
+                                                                className="h-4 w-4 shrink-0"
+                                                                aria-hidden="true"
+                                                            />
+                                                            <Text size="xs" bold className="text-secondary">
+                                                                Analisis selesai — atur harga lewat slider.
+                                                            </Text>
+                                                        </HStack>
+                                                    )}
+                                                </VStack>
+                                            </Box>
+                                        )}
 
-                                {analysisResult && (
-                                    <div className="space-y-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-3.5">
-                                        <div className="flex flex-wrap items-center justify-between gap-2">
-                                            <span className="text-xs font-bold text-on-surface">
-                                                Skor Kelayakan AI: {analysisResult.quality_score}%
-                                            </span>
-                                            <span
-                                                className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                                                    analysisResult.edibility_status ===
-                                                    'inedible_compost_feed'
-                                                        ? 'bg-tertiary-fixed text-on-tertiary-fixed-variant'
-                                                        : 'bg-secondary-container text-on-secondary-container'
-                                                }`}
+                                        {sampleError && (
+                                            <p
+                                                role="alert"
+                                                className="flex items-center gap-1.5 text-xs font-semibold text-error"
                                             >
-                                                {analysisResult.edibility_status ===
-                                                'inedible_compost_feed'
-                                                    ? 'Tidak Layak Makan (Pakan Ternak / Kompos)'
-                                                    : 'Layak Makan'}
-                                            </span>
-                                        </div>
-
-                                        <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-container">
-                                            <div
-                                                className={`h-full rounded-full transition-all ${
-                                                    analysisResult.edibility_status ===
-                                                    'inedible_compost_feed'
-                                                        ? 'bg-tertiary'
-                                                        : 'bg-secondary'
-                                                }`}
-                                                style={{ width: `${analysisResult.quality_score}%` }}
-                                            />
-                                        </div>
-
-                                        {analysisResult.ai_analysis?.summary && (
-                                            <p className="text-xs leading-relaxed text-on-surface-variant">
-                                                {analysisResult.ai_analysis.summary}
+                                                <AlertCircle
+                                                    className="h-4 w-4 shrink-0"
+                                                    aria-hidden="true"
+                                                />
+                                                <span>{sampleError}</span>
                                             </p>
                                         )}
 
-                                        <div className="space-y-1.5 border-t border-outline-variant/60 pt-3">
-                                            <div className="flex items-center justify-between">
-                                                <label
-                                                    htmlFor="box-price-slider"
-                                                    className="text-xs font-bold text-on-surface"
-                                                >
-                                                    2. Slider Harga Jual Wajar
-                                                </label>
-                                                <span className="text-sm font-extrabold text-primary">
-                                                    {formatRupiah(Number(createForm.data.discount_price || 0))} (Hemat{' '}
-                                                    {getDiscountPercent(
-                                                        Number(createForm.data.original_price || 1),
-                                                        Number(createForm.data.discount_price || 0),
+                                        {analysisResult && (
+                                            <Card size="sm">
+                                                <VStack space="md">
+                                                    <HStack className="flex-wrap justify-between gap-2">
+                                                        <Text size="xs" bold>
+                                                            Skor Kelayakan AI: {analysisResult.quality_score}%
+                                                        </Text>
+                                                        <Badge
+                                                            variant={
+                                                                analysisResult.edibility_status ===
+                                                                'inedible_compost_feed'
+                                                                    ? 'warning'
+                                                                    : 'success'
+                                                            }
+                                                        >
+                                                            <BadgeText>
+                                                                {analysisResult.edibility_status ===
+                                                                'inedible_compost_feed'
+                                                                    ? 'Pakan Ternak / Kompos'
+                                                                    : 'Layak Makan'}
+                                                            </BadgeText>
+                                                        </Badge>
+                                                    </HStack>
+
+                                                    <Progress
+                                                        value={analysisResult.quality_score}
+                                                        size="md"
+                                                        aria-label="Skor kelayakan AI"
+                                                    >
+                                                        <ProgressFilledTrack
+                                                            tone={
+                                                                analysisResult.edibility_status ===
+                                                                'inedible_compost_feed'
+                                                                    ? 'tertiary'
+                                                                    : 'secondary'
+                                                            }
+                                                        />
+                                                    </Progress>
+
+                                                    {analysisResult.ai_analysis?.summary && (
+                                                        <Text size="xs" muted className="leading-relaxed">
+                                                            {analysisResult.ai_analysis.summary}
+                                                        </Text>
                                                     )}
-                                                    %)
-                                                </span>
-                                            </div>
-                                            <input
-                                                id="box-price-slider"
-                                                type="range"
-                                                min={analysisResult.suggested_price_min}
-                                                max={analysisResult.suggested_price_max}
-                                                step={500}
-                                                value={createForm.data.discount_price}
-                                                onChange={(event) =>
-                                                    createForm.setData('discount_price', event.target.value)
-                                                }
-                                                className="h-2 w-full cursor-pointer accent-primary"
-                                            />
-                                            <div className="flex justify-between text-[11px] font-semibold text-muted">
-                                                <span>Min: {formatRupiah(analysisResult.suggested_price_min)}</span>
-                                                <span>Max: {formatRupiah(analysisResult.suggested_price_max)}</span>
-                                            </div>
-                                        </div>
-                                    </div>
+
+                                                    <Divider />
+
+                                                    <VStack space="xs">
+                                                        <HStack className="justify-between">
+                                                            <label
+                                                                htmlFor="box-price-slider"
+                                                                className="text-xs font-bold text-on-surface"
+                                                            >
+                                                                2. Slider Harga Jual Wajar
+                                                            </label>
+                                                            <Text
+                                                                as="span"
+                                                                size="sm"
+                                                                bold
+                                                                className="text-primary"
+                                                            >
+                                                                {formatRupiah(
+                                                                    Number(
+                                                                        createForm.data
+                                                                            .discount_price || 0,
+                                                                    ),
+                                                                )}{' '}
+                                                                (Hemat{' '}
+                                                                {getDiscountPercent(
+                                                                    Number(
+                                                                        createForm.data
+                                                                            .original_price || 1,
+                                                                    ),
+                                                                    Number(
+                                                                        createForm.data
+                                                                            .discount_price || 0,
+                                                                    ),
+                                                                )}
+                                                                %)
+                                                            </Text>
+                                                        </HStack>
+                                                        <input
+                                                            id="box-price-slider"
+                                                            type="range"
+                                                            min={analysisResult.suggested_price_min}
+                                                            max={analysisResult.suggested_price_max}
+                                                            step={500}
+                                                            value={createForm.data.discount_price}
+                                                            onChange={(event) =>
+                                                                createForm.setData(
+                                                                    'discount_price',
+                                                                    event.target.value,
+                                                                )
+                                                            }
+                                                            className="h-2 w-full cursor-pointer accent-primary"
+                                                        />
+                                                        <HStack className="justify-between text-[11px] font-semibold text-muted">
+                                                            <span>
+                                                                Min:{' '}
+                                                                {formatRupiah(
+                                                                    analysisResult.suggested_price_min,
+                                                                )}
+                                                            </span>
+                                                            <span>
+                                                                Max:{' '}
+                                                                {formatRupiah(
+                                                                    analysisResult.suggested_price_max,
+                                                                )}
+                                                            </span>
+                                                        </HStack>
+                                                    </VStack>
+                                                </VStack>
+                                            </Card>
+                                        )}
+                                    </VStack>
+                                </Card>
+
+                                <OrderScheduleFields
+                                    idPrefix="create"
+                                    dayOptions={orderDayOptions}
+                                    days={createForm.data.order_days}
+                                    startTime={createForm.data.order_start_time}
+                                    endTime={createForm.data.order_end_time}
+                                    onDaysChange={(days) => createForm.setData('order_days', days)}
+                                    onStartTimeChange={(v) =>
+                                        createForm.setData('order_start_time', v)
+                                    }
+                                    onEndTimeChange={(v) => createForm.setData('order_end_time', v)}
+                                    error={
+                                        createForm.errors.order_start_time ||
+                                        createForm.errors.order_end_time
+                                    }
+                                />
+
+                                {(createForm.errors.discount_price ||
+                                    createForm.errors.original_price ||
+                                    createForm.errors.stock_available ||
+                                    createForm.errors.merchant_id) && (
+                                    <VStack space="xs" role="alert" className="text-error">
+                                        {[
+                                            createForm.errors.merchant_id,
+                                            createForm.errors.original_price,
+                                            createForm.errors.discount_price,
+                                            createForm.errors.stock_available,
+                                        ]
+                                            .filter(Boolean)
+                                            .map((err, idx) => (
+                                                <HStack key={idx} space="xs">
+                                                    <AlertCircle
+                                                        className="h-4 w-4 shrink-0"
+                                                        aria-hidden="true"
+                                                    />
+                                                    <Text size="xs" bold className="text-error">
+                                                        {err}
+                                                    </Text>
+                                                </HStack>
+                                            ))}
+                                    </VStack>
                                 )}
-                            </div>
+                            </VStack>
+                        </ModalBody>
 
-                            <OrderScheduleFields
-                                idPrefix="create"
-                                dayOptions={orderDayOptions}
-                                days={createForm.data.order_days}
-                                startTime={createForm.data.order_start_time}
-                                endTime={createForm.data.order_end_time}
-                                onDaysChange={(days) => createForm.setData('order_days', days)}
-                                onStartTimeChange={(v) => createForm.setData('order_start_time', v)}
-                                onEndTimeChange={(v) => createForm.setData('order_end_time', v)}
-                                error={createForm.errors.order_start_time || createForm.errors.order_end_time}
-                            />
-
-                            {(createForm.errors.discount_price ||
-                                createForm.errors.original_price ||
-                                createForm.errors.stock_available ||
-                                createForm.errors.merchant_id) && (
-                                <div role="alert" className="space-y-1 text-xs font-semibold text-error">
-                                    {[
-                                        createForm.errors.merchant_id,
-                                        createForm.errors.original_price,
-                                        createForm.errors.discount_price,
-                                        createForm.errors.stock_available,
-                                    ]
-                                        .filter(Boolean)
-                                        .map((err, idx) => (
-                                            <p key={idx} className="flex items-center gap-1.5">
-                                                <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                                <span>{err}</span>
-                                            </p>
-                                        ))}
-                                </div>
-                            )}
-
-                            <div className="flex justify-end gap-2 pt-2">
-                                <button
-                                    type="button"
-                                    onClick={() => setModalOpen(false)}
-                                    className="min-h-[44px] rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2 text-sm font-semibold text-on-surface hover:bg-surface-container-high"
-                                >
-                                    Batal
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={createForm.processing || !analysisResult}
-                                    className="min-h-[44px] rounded-xl bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary hover:bg-primary disabled:opacity-50"
-                                >
-                                    {createForm.processing ? 'Mengunggah...' : 'Upload & Terbitkan Paket'}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
-
-            {/* Edit Surprise Box & Per-Product Order Schedule Modal */}
-            {editingBox && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/40 p-4"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-labelledby="edit-box-title"
-                >
-                    <div
-                        className="fixed inset-0"
-                        onClick={() => setEditingBox(null)}
-                        aria-hidden="true"
-                    />
-                    <div className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-xl">
-                        <div className="flex items-center justify-between">
-                            <h2 id="edit-box-title" className="text-lg font-bold text-on-surface">
-                                Edit Paket &amp; Jadwal Pesanan
-                            </h2>
-                            <button
+                        <ModalFooter>
+                            <Button
                                 type="button"
-                                onClick={() => setEditingBox(null)}
-                                aria-label="Tutup modal edit"
-                                className="flex h-10 w-10 items-center justify-center rounded-xl text-on-surface-variant hover:bg-surface-container-high"
+                                variant="outline"
+                                onClick={() => setModalOpen(false)}
+                                className="rounded-xl"
                             >
-                                <X className="h-5 w-5" aria-hidden="true" />
-                            </button>
-                        </div>
+                                <ButtonText>Batal</ButtonText>
+                            </Button>
+                            <Button
+                                type="submit"
+                                disabled={createForm.processing || !analysisResult}
+                                className="rounded-xl"
+                            >
+                                {createForm.processing && <ButtonSpinner />}
+                                <ButtonText>
+                                    {createForm.processing
+                                        ? 'Mengunggah...'
+                                        : 'Upload & Terbitkan Paket'}
+                                </ButtonText>
+                            </Button>
+                        </ModalFooter>
+                    </form>
+                </ModalContent>
+            </Modal>
 
-                        <form onSubmit={handleEditSubmit} className="mt-4 space-y-4">
-                            <div>
-                                <label
-                                    htmlFor="edit-box-title-input"
-                                    className="block text-xs font-semibold text-on-surface-variant"
-                                >
-                                    Nama Paket
-                                </label>
-                                <input
-                                    id="edit-box-title-input"
-                                    type="text"
-                                    required
-                                    value={editForm.data.title}
-                                    onChange={(event) => editForm.setData('title', event.target.value)}
-                                    className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface"
-                                />
-                            </div>
+            {/* Edit Surprise Box Modal */}
+            <Modal isOpen={Boolean(editingBox)} onClose={() => setEditingBox(null)} size="md">
+                <ModalBackdrop />
+                <ModalContent aria-labelledby="edit-box-title">
+                    <ModalHeader>
+                        <Heading as="h2" id="edit-box-title" size="md">
+                            Edit Paket &amp; Jadwal Pesanan
+                        </Heading>
+                        <ModalCloseButton aria-label="Tutup modal edit">
+                            <X className="h-5 w-5" aria-hidden="true" />
+                        </ModalCloseButton>
+                    </ModalHeader>
 
-                            <div>
-                                <label
-                                    htmlFor="edit-box-description"
-                                    className="block text-xs font-semibold text-on-surface-variant"
-                                >
-                                    Deskripsi (Opsional)
-                                </label>
-                                <textarea
-                                    id="edit-box-description"
-                                    rows={2}
-                                    value={editForm.data.description}
-                                    onChange={(event) =>
-                                        editForm.setData('description', event.target.value)
+                    <form onSubmit={handleEditSubmit} className="flex min-h-0 flex-1 flex-col">
+                        <ModalBody>
+                            <VStack space="lg">
+                                <FormControl isRequired>
+                                    <FormControlLabel htmlFor="edit-box-title-input">
+                                        <FormControlLabelText>Nama Paket</FormControlLabelText>
+                                    </FormControlLabel>
+                                    <InputField
+                                        id="edit-box-title-input"
+                                        type="text"
+                                        required
+                                        value={editForm.data.title}
+                                        onChange={(event) =>
+                                            editForm.setData('title', event.target.value)
+                                        }
+                                    />
+                                </FormControl>
+
+                                <FormControl>
+                                    <FormControlLabel htmlFor="edit-box-description">
+                                        <FormControlLabelText>
+                                            Deskripsi (Opsional)
+                                        </FormControlLabelText>
+                                    </FormControlLabel>
+                                    <Textarea
+                                        id="edit-box-description"
+                                        rows={2}
+                                        value={editForm.data.description}
+                                        onChange={(event) =>
+                                            editForm.setData('description', event.target.value)
+                                        }
+                                        className="min-h-[68px]"
+                                    />
+                                </FormControl>
+
+                                <Box className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                                    <FormControl isRequired>
+                                        <FormControlLabel htmlFor="edit-box-original-price">
+                                            <FormControlLabelText>Harga Normal</FormControlLabelText>
+                                        </FormControlLabel>
+                                        <InputField
+                                            id="edit-box-original-price"
+                                            type="number"
+                                            min={1000}
+                                            required
+                                            value={editForm.data.original_price}
+                                            onChange={(event) =>
+                                                editForm.setData('original_price', event.target.value)
+                                            }
+                                        />
+                                    </FormControl>
+                                    <FormControl isRequired>
+                                        <FormControlLabel htmlFor="edit-box-discount-price">
+                                            <FormControlLabelText>Harga Jual</FormControlLabelText>
+                                        </FormControlLabel>
+                                        <InputField
+                                            id="edit-box-discount-price"
+                                            type="number"
+                                            min={500}
+                                            required
+                                            value={editForm.data.discount_price}
+                                            onChange={(event) =>
+                                                editForm.setData('discount_price', event.target.value)
+                                            }
+                                        />
+                                    </FormControl>
+                                    <FormControl isRequired>
+                                        <FormControlLabel htmlFor="edit-box-stock">
+                                            <FormControlLabelText>Stok</FormControlLabelText>
+                                        </FormControlLabel>
+                                        <InputField
+                                            id="edit-box-stock"
+                                            type="number"
+                                            min={0}
+                                            max={500}
+                                            required
+                                            value={editForm.data.stock_available}
+                                            onChange={(event) =>
+                                                editForm.setData(
+                                                    'stock_available',
+                                                    event.target.value,
+                                                )
+                                            }
+                                        />
+                                    </FormControl>
+                                </Box>
+
+                                <OrderScheduleFields
+                                    idPrefix="edit"
+                                    dayOptions={orderDayOptions}
+                                    days={editForm.data.order_days}
+                                    startTime={editForm.data.order_start_time}
+                                    endTime={editForm.data.order_end_time}
+                                    onDaysChange={(days) => editForm.setData('order_days', days)}
+                                    onStartTimeChange={(v) =>
+                                        editForm.setData('order_start_time', v)
                                     }
-                                    className="mt-1 w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface"
-                                />
-                            </div>
-
-                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                                <div>
-                                    <label
-                                        htmlFor="edit-box-original-price"
-                                        className="block text-xs font-semibold text-on-surface-variant"
-                                    >
-                                        Harga Normal
-                                    </label>
-                                    <input
-                                        id="edit-box-original-price"
-                                        type="number"
-                                        min={1000}
-                                        required
-                                        value={editForm.data.original_price}
-                                        onChange={(event) =>
-                                            editForm.setData('original_price', event.target.value)
-                                        }
-                                        className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface"
-                                    />
-                                </div>
-                                <div>
-                                    <label
-                                        htmlFor="edit-box-discount-price"
-                                        className="block text-xs font-semibold text-on-surface-variant"
-                                    >
-                                        Harga Jual
-                                    </label>
-                                    <input
-                                        id="edit-box-discount-price"
-                                        type="number"
-                                        min={500}
-                                        required
-                                        value={editForm.data.discount_price}
-                                        onChange={(event) =>
-                                            editForm.setData('discount_price', event.target.value)
-                                        }
-                                        className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface"
-                                    />
-                                </div>
-                                <div>
-                                    <label
-                                        htmlFor="edit-box-stock"
-                                        className="block text-xs font-semibold text-on-surface-variant"
-                                    >
-                                        Stok
-                                    </label>
-                                    <input
-                                        id="edit-box-stock"
-                                        type="number"
-                                        min={0}
-                                        max={500}
-                                        required
-                                        value={editForm.data.stock_available}
-                                        onChange={(event) =>
-                                            editForm.setData('stock_available', event.target.value)
-                                        }
-                                        className="mt-1 min-h-[44px] w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface"
-                                    />
-                                </div>
-                            </div>
-
-                            <OrderScheduleFields
-                                idPrefix="edit"
-                                dayOptions={orderDayOptions}
-                                days={editForm.data.order_days}
-                                startTime={editForm.data.order_start_time}
-                                endTime={editForm.data.order_end_time}
-                                onDaysChange={(days) => editForm.setData('order_days', days)}
-                                onStartTimeChange={(v) => editForm.setData('order_start_time', v)}
-                                onEndTimeChange={(v) => editForm.setData('order_end_time', v)}
-                                error={editForm.errors.order_start_time || editForm.errors.order_end_time}
-                            />
-
-                            <label className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl border border-outline-variant bg-surface-container-low px-3.5 py-2.5">
-                                <input
-                                    type="checkbox"
-                                    checked={editForm.data.is_active}
-                                    onChange={(event) =>
-                                        editForm.setData('is_active', event.target.checked)
+                                    onEndTimeChange={(v) => editForm.setData('order_end_time', v)}
+                                    error={
+                                        editForm.errors.order_start_time ||
+                                        editForm.errors.order_end_time
                                     }
-                                    className="h-4 w-4 accent-primary"
                                 />
-                                <span className="text-sm font-semibold text-on-surface">
-                                    Paket aktif dan tampil ke pembeli
-                                </span>
-                            </label>
 
-                            {(editForm.errors.title ||
-                                editForm.errors.discount_price ||
-                                editForm.errors.stock_available) && (
-                                <p role="alert" className="text-xs font-semibold text-error">
-                                    {editForm.errors.title ||
-                                        editForm.errors.discount_price ||
-                                        editForm.errors.stock_available}
-                                </p>
-                            )}
+                                <HStack
+                                    space="md"
+                                    className="justify-between rounded-xl border border-outline-variant bg-surface-container-low px-3.5 py-2.5"
+                                >
+                                    <Text size="sm" bold>
+                                        Paket aktif dan tampil ke pembeli
+                                    </Text>
+                                    <Switch
+                                        value={editForm.data.is_active}
+                                        onValueChange={(checked) =>
+                                            editForm.setData('is_active', checked)
+                                        }
+                                        aria-label="Aktifkan atau nonaktifkan paket"
+                                    />
+                                </HStack>
 
-                            <div className="flex justify-end gap-2 pt-2">
-                                <button
-                                    type="button"
-                                    onClick={() => setEditingBox(null)}
-                                    className="min-h-[44px] rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2 text-sm font-semibold text-on-surface hover:bg-surface-container-high"
-                                >
-                                    Batal
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={editForm.processing}
-                                    className="min-h-[44px] rounded-xl bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary hover:bg-primary disabled:opacity-50"
-                                >
+                                {(editForm.errors.title ||
+                                    editForm.errors.discount_price ||
+                                    editForm.errors.stock_available) && (
+                                    <Text role="alert" size="xs" bold className="text-error">
+                                        {editForm.errors.title ||
+                                            editForm.errors.discount_price ||
+                                            editForm.errors.stock_available}
+                                    </Text>
+                                )}
+                            </VStack>
+                        </ModalBody>
+
+                        <ModalFooter>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setEditingBox(null)}
+                                className="rounded-xl"
+                            >
+                                <ButtonText>Batal</ButtonText>
+                            </Button>
+                            <Button
+                                type="submit"
+                                disabled={editForm.processing}
+                                className="rounded-xl"
+                            >
+                                {editForm.processing && <ButtonSpinner />}
+                                <ButtonText>
                                     {editForm.processing ? 'Menyimpan...' : 'Simpan Perubahan'}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
+                                </ButtonText>
+                            </Button>
+                        </ModalFooter>
+                    </form>
+                </ModalContent>
+            </Modal>
         </PortalLayout>
     );
 }

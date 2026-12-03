@@ -4,13 +4,22 @@ import { useState, type FormEvent } from 'react';
 import {
     Alert,
     AlertText,
+    Box,
     Button,
     ButtonSpinner,
     ButtonText,
     Card,
+    FormControl,
+    FormControlError,
+    FormControlErrorText,
+    FormControlLabel,
+    FormControlLabelText,
     Heading,
+    HStack,
     Input,
     InputField,
+    Text,
+    VStack,
 } from '@/Components/ui';
 import type { SharedPortalProps } from '@/types/portal';
 
@@ -37,157 +46,148 @@ export default function Login() {
     return (
         <>
             <Head title="Masuk Portal" />
-            <div className="flex min-h-screen flex-col justify-center bg-surface px-4 py-10 text-on-surface sm:px-6">
-                <main className="mx-auto w-full max-w-md space-y-6">
-                    <div className="flex items-center gap-3">
-                        <img
-                            src="/images/sisarasa-logo.png"
-                            alt="Logo SisaRasa"
-                            className="h-12 w-12 shrink-0 rounded-full object-cover shadow-xs"
-                        />
-                        <div>
-                            <h1 className="text-xl font-bold tracking-tight text-primary">
-                                Portal SisaRasa
-                            </h1>
-                            <p className="text-xs font-medium text-on-surface-variant">
-                                Operasional Mitra UMKM &amp; Verifikasi Admin
-                            </p>
-                        </div>
-                    </div>
+            <Box className="flex min-h-screen flex-col justify-center bg-surface px-4 py-10 text-on-surface sm:px-6">
+                <main className="mx-auto w-full max-w-md">
+                    <VStack space="2xl">
+                        <HStack space="md">
+                            <img
+                                src="/images/sisarasa-logo.png"
+                                alt="Logo SisaRasa"
+                                className="h-12 w-12 shrink-0 rounded-full object-cover shadow-xs"
+                            />
+                            <VStack space="xs">
+                                <Heading as="h1" size="xl" className="text-primary">
+                                    Portal SisaRasa
+                                </Heading>
+                                <Text size="xs" muted>
+                                    Operasional Mitra UMKM &amp; Verifikasi Admin
+                                </Text>
+                            </VStack>
+                        </HStack>
 
-                    {flashSuccess && (
-                        <Alert variant="success">
-                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                            <AlertText>{flashSuccess}</AlertText>
-                        </Alert>
-                    )}
+                        {flashSuccess && (
+                            <Alert variant="success">
+                                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                                <AlertText>{flashSuccess}</AlertText>
+                            </Alert>
+                        )}
 
-                    {flashError && (
-                        <Alert variant="destructive">
-                            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                            <AlertText>{flashError}</AlertText>
-                        </Alert>
-                    )}
+                        {flashError && (
+                            <Alert variant="destructive">
+                                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                                <AlertText>{flashError}</AlertText>
+                            </Alert>
+                        )}
 
-                    <Card as="section" className="p-6 shadow-sm sm:p-7">
-                        <div className="space-y-1">
-                            <Heading as="h2" size="lg">
-                                Masuk ke Dashboard
-                            </Heading>
-                            <p className="text-sm text-on-surface-variant">
-                                Gunakan akun mitra atau admin terdaftar. Akun pembeli mengakses lewat aplikasi mobile.
-                            </p>
-                        </div>
+                        <Card as="section" className="p-6 shadow-sm sm:p-7">
+                            <VStack space="xs">
+                                <Heading as="h2" size="lg">
+                                    Masuk ke Dashboard
+                                </Heading>
+                                <Text size="sm" muted>
+                                    Gunakan akun mitra atau admin terdaftar.
+                                </Text>
+                            </VStack>
 
-                        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-                            <div>
-                                <label
-                                    htmlFor="portal-email"
-                                    className="block text-xs font-semibold text-on-surface-variant"
-                                >
-                                    Email Akun
-                                </label>
-                                <InputField
-                                    id="portal-email"
-                                    type="email"
-                                    autoComplete="email"
-                                    required
-                                    value={form.data.email}
-                                    onChange={(event) => form.setData('email', event.target.value)}
-                                    placeholder="email@sisarasa.id"
-                                    className="mt-1.5"
-                                />
-                                {form.errors.email && (
-                                    <p
-                                        role="alert"
-                                        className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-error"
-                                    >
-                                        <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                        <span>{form.errors.email}</span>
-                                    </p>
-                                )}
-                            </div>
-
-                            <div>
-                                <label
-                                    htmlFor="portal-password"
-                                    className="block text-xs font-semibold text-on-surface-variant"
-                                >
-                                    Kata Sandi
-                                </label>
-                                <Input className="mt-1.5 pr-1">
-                                    <InputField
-                                        id="portal-password"
-                                        type={showPassword ? 'text' : 'password'}
-                                        autoComplete="current-password"
-                                        required
-                                        embedded
-                                        value={form.data.password}
-                                        onChange={(event) =>
-                                            form.setData('password', event.target.value)
-                                        }
-                                        placeholder="Masukkan kata sandi"
-                                    />
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="icon"
-                                        onClick={() => setShowPassword((prev) => !prev)}
-                                        aria-label={
-                                            showPassword
-                                                ? 'Sembunyikan kata sandi'
-                                                : 'Tampilkan kata sandi'
-                                        }
-                                        className="min-h-[38px] min-w-[38px] rounded-lg p-1.5"
-                                    >
-                                        {showPassword ? (
-                                            <EyeOff className="h-4 w-4" aria-hidden="true" />
-                                        ) : (
-                                            <Eye className="h-4 w-4" aria-hidden="true" />
+                            <form onSubmit={handleSubmit} className="mt-5">
+                                <VStack space="lg">
+                                    <FormControl isRequired isInvalid={Boolean(form.errors.email)}>
+                                        <FormControlLabel htmlFor="portal-email">
+                                            <FormControlLabelText>Email Akun</FormControlLabelText>
+                                        </FormControlLabel>
+                                        <InputField
+                                            id="portal-email"
+                                            type="email"
+                                            autoComplete="email"
+                                            required
+                                            value={form.data.email}
+                                            onChange={(event) => form.setData('email', event.target.value)}
+                                            placeholder="email@sisarasa.id"
+                                        />
+                                        {form.errors.email && (
+                                            <FormControlError>
+                                                <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                                <FormControlErrorText>{form.errors.email}</FormControlErrorText>
+                                            </FormControlError>
                                         )}
+                                    </FormControl>
+
+                                    <FormControl isRequired isInvalid={Boolean(form.errors.password)}>
+                                        <FormControlLabel htmlFor="portal-password">
+                                            <FormControlLabelText>Kata Sandi</FormControlLabelText>
+                                        </FormControlLabel>
+                                        <Input className="pr-1">
+                                            <InputField
+                                                id="portal-password"
+                                                type={showPassword ? 'text' : 'password'}
+                                                autoComplete="current-password"
+                                                required
+                                                embedded
+                                                value={form.data.password}
+                                                onChange={(event) =>
+                                                    form.setData('password', event.target.value)
+                                                }
+                                                placeholder="Masukkan kata sandi"
+                                            />
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="icon"
+                                                onClick={() => setShowPassword((prev) => !prev)}
+                                                aria-label={
+                                                    showPassword
+                                                        ? 'Sembunyikan kata sandi'
+                                                        : 'Tampilkan kata sandi'
+                                                }
+                                                className="min-h-[38px] min-w-[38px] rounded-lg p-1.5"
+                                            >
+                                                {showPassword ? (
+                                                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                                                ) : (
+                                                    <Eye className="h-4 w-4" aria-hidden="true" />
+                                                )}
+                                            </Button>
+                                        </Input>
+                                        {form.errors.password && (
+                                            <FormControlError>
+                                                <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                                <FormControlErrorText>
+                                                    {form.errors.password}
+                                                </FormControlErrorText>
+                                            </FormControlError>
+                                        )}
+                                    </FormControl>
+
+                                    <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl px-1 text-sm text-on-surface-variant">
+                                        <input
+                                            type="checkbox"
+                                            checked={form.data.remember}
+                                            onChange={(event) =>
+                                                form.setData('remember', event.target.checked)
+                                            }
+                                            className="h-4 w-4 accent-primary"
+                                        />
+                                        <Text as="span" size="sm" muted>
+                                            Ingat sesi login di browser ini
+                                        </Text>
+                                    </label>
+
+                                    <Button type="submit" disabled={form.processing} className="w-full">
+                                        {form.processing ? (
+                                            <ButtonSpinner />
+                                        ) : (
+                                            <Lock className="h-4 w-4" aria-hidden="true" />
+                                        )}
+                                        <ButtonText>
+                                            {form.processing ? 'Memverifikasi...' : 'Masuk ke Portal'}
+                                        </ButtonText>
                                     </Button>
-                                </Input>
-                                {form.errors.password && (
-                                    <p
-                                        role="alert"
-                                        className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-error"
-                                    >
-                                        <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                        <span>{form.errors.password}</span>
-                                    </p>
-                                )}
-                            </div>
-
-                            <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl px-1 text-sm text-on-surface-variant">
-                                <input
-                                    type="checkbox"
-                                    checked={form.data.remember}
-                                    onChange={(event) =>
-                                        form.setData('remember', event.target.checked)
-                                    }
-                                    className="h-4 w-4 accent-primary"
-                                />
-                                <span>Ingat sesi login di browser ini</span>
-                            </label>
-
-                            <Button
-                                type="submit"
-                                disabled={form.processing}
-                                className="w-full"
-                            >
-                                {form.processing ? (
-                                    <ButtonSpinner />
-                                ) : (
-                                    <Lock className="h-4 w-4" aria-hidden="true" />
-                                )}
-                                <ButtonText>
-                                    {form.processing ? 'Memverifikasi...' : 'Masuk ke Portal'}
-                                </ButtonText>
-                            </Button>
-                        </form>
-                    </Card>
+                                </VStack>
+                            </form>
+                        </Card>
+                    </VStack>
                 </main>
-            </div>
+            </Box>
         </>
     );
 }
