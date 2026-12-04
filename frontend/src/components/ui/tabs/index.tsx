@@ -104,7 +104,9 @@ type ITabsProps = React.ComponentPropsWithoutRef<typeof UITabs> &
    
   };
 
-type ITabsListProps = React.ComponentPropsWithoutRef<typeof UITabs.List>;
+type ITabsListProps = React.ComponentPropsWithoutRef<typeof UITabs.List> & {
+  stretch?: boolean;
+};
 
 type ITabsTriggerProps = React.ComponentPropsWithoutRef<typeof UITabs.Trigger>;
 
@@ -147,7 +149,7 @@ const Tabs = React.forwardRef<React.ComponentRef<typeof UITabs>, ITabsProps>(
 const TabsList = React.forwardRef<
   React.ComponentRef<typeof UITabs.List>,
   ITabsListProps
->(({ className, children, ...props }, ref) => {
+>(({ className, children, stretch = false, ...props }, ref) => {
   const context = React.useContext(TabsContext);
 
   const flatListRef = useRef<any>(null);
@@ -242,7 +244,7 @@ const TabsList = React.forwardRef<
     };
   }, [children]);
 
-  if (orientation === 'horizontal') {
+  if (orientation === 'horizontal' && !stretch) {
     return (
       <View
         ref={listRef}
@@ -288,7 +290,10 @@ const TabsList = React.forwardRef<
     <UITabs.List
       ref={ref}
       {...props}
-      className={tabsListStyle({ orientation, class: className })}
+      className={tabsListStyle({
+        orientation,
+        class: stretch ? `w-full ${className ?? ''}` : className,
+      })}
     >
       {children}
     </UITabs.List>

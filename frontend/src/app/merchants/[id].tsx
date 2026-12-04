@@ -10,7 +10,6 @@ import { Badge, BadgeText } from '@/components/ui/badge';
 import { Box } from '@/components/ui/box';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Divider } from '@/components/ui/divider';
 import { Heading } from '@/components/ui/heading';
 import { HStack } from '@/components/ui/hstack';
 import { SafeAreaView } from '@/components/ui/safe-area-view';
@@ -305,44 +304,45 @@ export default function MerchantDetailScreen() {
                   return (
                     <Card key={box.id} size="sm" className={`p-4 ${cannotOrder ? 'bg-muted opacity-70' : ''}`}>
                       <VStack className="gap-3">
-                        <HStack className="items-start gap-3">
-                          <VStack className="min-w-0 flex-1 gap-1">
-                            {soldOut && (
-                              <Badge variant="destructive" className="self-start">
-                                <BadgeText>Habis</BadgeText>
-                              </Badge>
+                        <HStack className="items-center gap-3">
+                          <Box className="h-[76px] w-[76px] rounded-xl overflow-hidden bg-muted items-center justify-center">
+                            {sampleUri ? (
+                              <Image
+                                source={{ uri: sampleUri }}
+                                style={{ width: 76, height: 76, opacity: cannotOrder ? 0.45 : 1 }}
+                                contentFit="cover"
+                                accessibilityLabel={`Foto sampel ${box.title}`}
+                              />
+                            ) : (
+                              <Image
+                                source={require('../../../assets/images/brand-logo.png')}
+                                style={{ width: 40, height: 40, opacity: cannotOrder ? 0.45 : 1 }}
+                                contentFit="contain"
+                              />
                             )}
-                            <Text size="xs" className="text-muted-foreground">
+                          </Box>
+
+                          <VStack className="min-w-0 flex-1 gap-1">
+                            <Heading
+                              size="sm"
+                              className={cannotOrder ? 'text-muted-foreground' : 'text-foreground'}
+                              numberOfLines={1}>
+                              {box.title}
+                            </Heading>
+
+                            <Text size="xs" className="text-muted-foreground" numberOfLines={1}>
                               {[
-                                soldOut ? null : `Tersisa ${box.stock_available}`,
+                                soldOut ? 'Habis' : `Sisa ${box.stock_available}`,
                                 edibilityMeta.shortLabel,
                                 (box.rating_count ?? 0) > 0 && typeof box.rating_avg === 'number'
-                                  ? `★ ${box.rating_avg.toFixed(1)} (${box.rating_count})`
+                                  ? `★ ${box.rating_avg.toFixed(1)}`
                                   : null,
                               ]
                                 .filter(Boolean)
                                 .join(' · ')}
                             </Text>
 
-                            <Heading
-                              size="sm"
-                              className={cannotOrder ? 'text-muted-foreground' : 'text-foreground'}>
-                              {box.title}
-                            </Heading>
-
-                            {box.description && (
-                              <Text size="xs" className="text-muted-foreground" numberOfLines={2}>
-                                {box.description}
-                              </Text>
-                            )}
-
-                            {box.storage_condition_label && (
-                              <Text size="xs" className="text-muted-foreground" numberOfLines={1}>
-                                Simpan: {box.storage_condition_label}
-                              </Text>
-                            )}
-
-                            {box.order_schedule_label && (
+                            {(box.description || box.order_schedule_label) && (
                               <Text
                                 size="xs"
                                 bold={isScheduleClosed}
@@ -350,82 +350,66 @@ export default function MerchantDetailScreen() {
                                   isScheduleClosed ? 'text-destructive' : 'text-muted-foreground'
                                 }
                                 numberOfLines={1}>
-                                Jadwal: {box.order_schedule_label}
+                                {isScheduleClosed && box.order_schedule_label
+                                  ? `Tutup · ${box.order_schedule_label}`
+                                  : (box.description ?? box.order_schedule_label)}
                               </Text>
                             )}
 
-                            <HStack className="items-center gap-1">
-                              <Text
-                                size="md"
-                                bold
-                                className={
-                                  cannotOrder
-                                    ? 'text-muted-foreground'
-                                    : 'text-primary dark:text-primary-strong'
-                                }>
-                                {formatRupiah(box.discount_price)}
-                              </Text>
-                              <Text size="xs" strikeThrough className="text-muted-foreground">
-                                {formatRupiah(box.original_price)}
-                              </Text>
-                              <Text size="xs" className="text-muted-foreground">
-                                -{discountPercent}%
-                              </Text>
+                            <HStack className="items-center justify-between gap-2 pt-1">
+                              <HStack className="items-baseline gap-1.5">
+                                <Text
+                                  size="md"
+                                  bold
+                                  className={
+                                    cannotOrder
+                                      ? 'text-muted-foreground'
+                                      : 'text-primary dark:text-primary-strong'
+                                  }>
+                                  {formatRupiah(box.discount_price)}
+                                </Text>
+                                <Text size="xs" strikeThrough className="text-muted-foreground">
+                                  {formatRupiah(box.original_price)}
+                                </Text>
+                                {!cannotOrder && discountPercent > 0 && (
+                                  <Text size="xs" className="text-muted-foreground">
+                                    -{discountPercent}%
+                                  </Text>
+                                )}
+                              </HStack>
+
+                              <Button
+                                disabled={cannotOrder}
+                                onPress={() => {
+                                  if (!user) {
+                                    router.push('/login');
+                                    return;
+                                  }
+                                  router.push({
+                                    pathname: '/checkout',
+                                    params: {
+                                      boxId: String(box.id),
+                                      merchantId: String(merchant.id),
+                                      mode: mode === 'delivery' ? 'delivery' : 'pickup',
+                                    },
+                                  });
+                                }}
+                                size="sm"
+                                variant={cannotOrder ? 'outline' : 'default'}>
+                                <ButtonText size="sm">
+                                  {soldOut ? 'Habis' : isScheduleClosed ? 'Tutup' : 'Pesan'}
+                                </ButtonText>
+                              </Button>
                             </HStack>
-                          </VStack>
-
-                          <VStack className="items-end gap-1">
-                            <Box className="h-[78px] w-[78px] rounded-xl overflow-hidden border border-border bg-muted items-center justify-center">
-                              {sampleUri ? (
-                                <Image
-                                  source={{ uri: sampleUri }}
-                                  style={{ width: 78, height: 78, opacity: cannotOrder ? 0.45 : 1 }}
-                                  contentFit="cover"
-                                  accessibilityLabel={`Foto sampel ${box.title}`}
-                                />
-                              ) : (
-                                <Image
-                                  source={require('../../../assets/images/brand-logo.png')}
-                                  style={{ width: 42, height: 42, opacity: cannotOrder ? 0.45 : 1 }}
-                                  contentFit="contain"
-                                />
-                              )}
-                            </Box>
-
-                            <Button
-                              disabled={cannotOrder}
-                              onPress={() => {
-                                if (!user) {
-                                  router.push('/login');
-                                  return;
-                                }
-                                router.push({
-                                  pathname: '/checkout',
-                                  params: {
-                                    boxId: String(box.id),
-                                    merchantId: String(merchant.id),
-                                    mode: mode === 'delivery' ? 'delivery' : 'pickup',
-                                  },
-                                });
-                              }}
-                              size="sm"
-                              variant={cannotOrder ? 'outline' : 'default'}>
-                              <ButtonText size="sm">
-                                {soldOut ? 'Habis' : isScheduleClosed ? 'Tutup' : '+ Tambah'}
-                              </ButtonText>
-                            </Button>
                           </VStack>
                         </HStack>
 
                         {edibilityMeta.isInedible && (
-                          <>
-                            <Divider />
-                            <Alert variant="warning">
-                              <AlertText className="text-xs">
-                                Khusus pakan ternak / kompos — tidak layak konsumsi manusia.
-                              </AlertText>
-                            </Alert>
-                          </>
+                          <Alert variant="warning">
+                            <AlertText className="text-xs">
+                              Khusus pakan ternak / kompos — tidak layak konsumsi manusia.
+                            </AlertText>
+                          </Alert>
                         )}
                       </VStack>
                     </Card>

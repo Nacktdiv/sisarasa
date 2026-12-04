@@ -10,7 +10,6 @@ import { Badge, BadgeText } from '@/components/ui/badge';
 import { Box } from '@/components/ui/box';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Divider } from '@/components/ui/divider';
 import { Heading } from '@/components/ui/heading';
 import { HStack } from '@/components/ui/hstack';
 import { Input, InputField, InputSlot } from '@/components/ui/input';
@@ -34,7 +33,6 @@ import {
   getDiscountPercent,
   getEdibilityMeta,
   getFirstName,
-  getHalalBadgeColors,
   getHalalBadgeLabel,
   getTimeGreeting,
   resolveOrderLifecycleStatus,
@@ -62,7 +60,6 @@ const EDIBILITY_FILTERS: { id: EdibilityStatus; label: string }[] = [
 const HALAL_FILTERS: { id: HalalStatus; label: string }[] = [
   { id: 'verified_mui', label: 'Verified Halal' },
   { id: 'self_declare', label: 'Muslim-Friendly' },
-  { id: 'non_halal', label: 'Non-Halal' },
 ];
 
 export default function DiscoverScreen() {
@@ -228,6 +225,12 @@ export default function DiscoverScreen() {
     setRadiusKm(5);
   };
 
+  const cycleRadius = () => {
+    const idx = RADIUS_OPTIONS.indexOf(radiusKm);
+    const next = RADIUS_OPTIONS[(idx + 1) % RADIUS_OPTIONS.length];
+    setRadiusKm(next);
+  };
+
   return (
     <SafeAreaView className="flex-1 bg-background">
       {/* Personal Greeting Header */}
@@ -275,7 +278,7 @@ export default function DiscoverScreen() {
             tintColor={colors.primaryContainer}
           />
         }>
-        <VStack className="gap-4">
+        <VStack className="gap-5">
           <OfflineBanner onRetry={() => void loadBoxes()} />
 
           {/* Mode Tabs */}
@@ -283,98 +286,95 @@ export default function DiscoverScreen() {
             value={preferredMode}
             onValueChange={(value: string) => setPreferredMode(value as FulfillmentType)}
             variant="filled">
-            <TabsList contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-around' }}>
+            <TabsList stretch>
               <TabsIndicator />
-              <TabsTrigger value="pickup" className="px-4 min-h-[40px]">
+              <TabsTrigger value="pickup" className="min-h-[40px] flex-1">
                 <TabsTriggerText>Ambil Sendiri</TabsTriggerText>
               </TabsTrigger>
-              <TabsTrigger value="delivery" className="px-4 min-h-[40px]">
+              <TabsTrigger value="delivery" className="min-h-[40px] flex-1">
                 <TabsTriggerText>Pesan Antar</TabsTriggerText>
               </TabsTrigger>
             </TabsList>
           </Tabs>
 
-          {/* Search Field */}
-          <Input className="bg-card rounded-xl">
-            <InputSlot className="pl-4">
-              <Ionicons name="search" size={18} color={colors.muted} />
-            </InputSlot>
-            <InputField
-              value={searchInput}
-              onChangeText={setSearchInput}
-              placeholder="Cari roti, kompos, atau outlet..."
-              placeholderTextColor={colors.muted}
-              returnKeyType="search"
-              accessibilityLabel="Cari Surprise Box atau outlet"
-            />
-            {searchInput.length > 0 && (
-              <InputSlot
-                onPress={() => setSearchInput('')}
-                accessibilityRole="button"
-                accessibilityLabel="Hapus pencarian"
-                className="min-h-[44px] min-w-[44px]">
-                <Ionicons name="close-circle" size={18} color={colors.muted} />
+          {/* Search & Compact Filters */}
+          <VStack className="gap-3">
+            <Input className="bg-card rounded-xl">
+              <InputSlot className="pl-4">
+                <Ionicons name="search" size={18} color={colors.muted} />
               </InputSlot>
-            )}
-          </Input>
+              <InputField
+                value={searchInput}
+                onChangeText={setSearchInput}
+                placeholder="Cari roti, kue, atau nama toko..."
+                placeholderTextColor={colors.muted}
+                returnKeyType="search"
+                accessibilityLabel="Cari Surprise Box atau outlet"
+              />
+              {searchInput.length > 0 && (
+                <InputSlot
+                  onPress={() => setSearchInput('')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Hapus pencarian"
+                  className="min-h-[44px] min-w-[44px]">
+                  <Ionicons name="close-circle" size={18} color={colors.muted} />
+                </InputSlot>
+              )}
+            </Input>
 
-          {/* Unified Horizontal Filters */}
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            <HStack className="gap-3">
-              {EDIBILITY_FILTERS.map((cat) => {
-                const active = edibilityFilter === cat.id;
-                return (
-                  <Button
-                    key={cat.id}
-                    accessibilityState={{ selected: active }}
-                    onPress={() => setEdibilityFilter(active ? 'all' : cat.id)}
-                    size="sm"
-                    variant={active ? 'default' : 'outline'}>
-                    <ButtonText size="sm">{cat.label}</ButtonText>
-                  </Button>
-                );
-              })}
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <HStack className="gap-2">
+                <Button
+                  accessibilityState={{ selected: !hasActiveFilter }}
+                  onPress={resetFilters}
+                  size="sm"
+                  variant={!hasActiveFilter ? 'default' : 'outline'}>
+                  <ButtonText size="sm">Semua</ButtonText>
+                </Button>
 
-              {RADIUS_OPTIONS.map((option) => {
-                const active = radiusKm === option;
-                return (
-                  <Button
-                    key={option}
-                    accessibilityState={{ selected: active }}
-                    onPress={() => setRadiusKm(option)}
-                    size="sm"
-                    variant={active ? 'default' : 'outline'}>
-                    <ButtonText size="sm">{option} km</ButtonText>
-                  </Button>
-                );
-              })}
+                {EDIBILITY_FILTERS.map((cat) => {
+                  const active = edibilityFilter === cat.id;
+                  return (
+                    <Button
+                      key={cat.id}
+                      accessibilityState={{ selected: active }}
+                      onPress={() => setEdibilityFilter(active ? 'all' : cat.id)}
+                      size="sm"
+                      variant={active ? 'default' : 'outline'}>
+                      <ButtonText size="sm">{cat.label}</ButtonText>
+                    </Button>
+                  );
+                })}
 
-              {HALAL_FILTERS.map((filter) => {
-                const active = halalFilter === filter.id;
-                return (
-                  <Button
-                    key={filter.id}
-                    accessibilityState={{ selected: active }}
-                    onPress={() => setHalalFilter(active ? 'all' : filter.id)}
-                    size="sm"
-                    variant={active ? 'secondary' : 'outline'}>
-                    <ButtonText size="sm">{filter.label}</ButtonText>
-                  </Button>
-                );
-              })}
-            </HStack>
-          </ScrollView>
+                {HALAL_FILTERS.map((filter) => {
+                  const active = halalFilter === filter.id;
+                  return (
+                    <Button
+                      key={filter.id}
+                      accessibilityState={{ selected: active }}
+                      onPress={() => setHalalFilter(active ? 'all' : filter.id)}
+                      size="sm"
+                      variant={active ? 'secondary' : 'outline'}>
+                      <ButtonText size="sm">{filter.label}</ButtonText>
+                    </Button>
+                  );
+                })}
+              </HStack>
+            </ScrollView>
+          </VStack>
 
-          {/* Outlet Header */}
+          {/* Catalog Section Header */}
           <HStack className="items-center justify-between">
             <Heading size="md" className="text-foreground">
-              Outlet Terdekat ({boxes.length})
+              Katalog Terdekat ({boxes.length})
             </Heading>
-            {hasActiveFilter && (
-              <Button size="sm" variant="link" onPress={resetFilters}>
-                <ButtonText size="sm">Reset Filter</ButtonText>
-              </Button>
-            )}
+            <Button
+              size="sm"
+              variant="outline"
+              onPress={cycleRadius}
+              accessibilityLabel={`Radius pencarian ${radiusKm} kilometer, ketuk untuk ubah`}>
+              <ButtonText size="sm">Radius {radiusKm} km</ButtonText>
+            </Button>
           </HStack>
 
           {loading ? (
@@ -382,7 +382,7 @@ export default function DiscoverScreen() {
               <VStack className="items-center gap-3">
                 <Spinner size="small" color={colors.primaryContainer} />
                 <Text size="sm" bold className="text-foreground">
-                  Mencari Surprise Box terdekat...
+                  Memuat katalog terdekat...
                 </Text>
               </VStack>
             </Card>
@@ -390,7 +390,7 @@ export default function DiscoverScreen() {
             <Card className="items-center bg-destructive-muted p-4">
               <VStack className="items-center gap-3">
                 <Text size="sm" bold className="text-foreground">
-                  Gagal Memuat Data Outlet
+                  Gagal Memuat Katalog
                 </Text>
                 <Text size="xs" className="text-muted-foreground text-center">
                   {errorMessage}
@@ -404,10 +404,10 @@ export default function DiscoverScreen() {
             <Card className="items-center p-4">
               <VStack className="items-center gap-3">
                 <Text size="sm" bold className="text-foreground text-center">
-                  Belum ada Surprise Box di sekitar sini
+                  Belum ada produk di sekitar sini
                 </Text>
                 <Text size="xs" className="text-muted-foreground text-center">
-                  Coba perluas radius ke 5 km atau atur ulang filter pencarian.
+                  Perluas radius ke 5 km atau atur ulang filter pencarian.
                 </Text>
                 <Button onPress={resetFilters} variant="outline" size="sm">
                   <ButtonText size="sm" className="text-primary dark:text-primary-strong">
@@ -424,7 +424,6 @@ export default function DiscoverScreen() {
                   return null;
                 }
                 const discountPercent = getDiscountPercent(box.original_price, box.discount_price);
-                const halalColors = getHalalBadgeColors(merchant.halal_status, colors);
                 const edibilityMeta = getEdibilityMeta(
                   box.edibility_status,
                   box.quality_score,
@@ -434,6 +433,15 @@ export default function DiscoverScreen() {
                 const isScheduleClosed = box.is_order_open_now === false;
                 const isSoldOut = box.stock_available <= 0;
                 const isDisabledCard = isScheduleClosed || isSoldOut;
+                const metaParts = [
+                  merchant.store_name,
+                  merchant.distance_km !== undefined
+                    ? `${merchant.distance_km.toFixed(1)} km`
+                    : null,
+                  `★ ${merchant.reputation_score.toFixed(1)}`,
+                ]
+                  .filter(Boolean)
+                  .join(' · ');
 
                 return (
                   <Link
@@ -450,111 +458,87 @@ export default function DiscoverScreen() {
                     asChild>
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel={`Buka menu outlet ${merchant.store_name}, ${box.title}`}>
+                      accessibilityLabel={`Buka ${box.title} di ${merchant.store_name}`}>
                       <Card className={isDisabledCard ? 'bg-muted p-4 opacity-70' : 'p-4'}>
-                        <VStack className="gap-3">
-                          <HStack className="items-start gap-3">
-                            <Box className="h-[84px] w-[84px] rounded-xl overflow-hidden border border-border bg-muted items-center justify-center">
-                              {sampleUri ? (
-                                <Image
-                                  source={{ uri: sampleUri }}
-                                  style={{ width: 84, height: 84, opacity: isDisabledCard ? 0.45 : 1 }}
-                                  contentFit="cover"
-                                  accessibilityLabel={`Sampel ${box.title}`}
-                                />
-                              ) : (
-                                <Image
-                                  source={require('../../../assets/images/brand-logo.png')}
-                                  style={{ width: 44, height: 44, opacity: isDisabledCard ? 0.45 : 1 }}
-                                  contentFit="contain"
-                                />
-                              )}
-                            </Box>
+                        <HStack className="items-center gap-3">
+                          <Box className="h-[80px] w-[80px] rounded-xl overflow-hidden bg-muted items-center justify-center">
+                            {sampleUri ? (
+                              <Image
+                                source={{ uri: sampleUri }}
+                                style={{ width: 80, height: 80, opacity: isDisabledCard ? 0.45 : 1 }}
+                                contentFit="cover"
+                                accessibilityLabel={`Sampel ${box.title}`}
+                              />
+                            ) : (
+                              <Image
+                                source={require('../../../assets/images/brand-logo.png')}
+                                style={{ width: 40, height: 40, opacity: isDisabledCard ? 0.45 : 1 }}
+                                contentFit="contain"
+                              />
+                            )}
+                          </Box>
 
-                            <VStack className="flex-1 min-w-0 gap-1">
-                              <HStack className="items-center justify-between gap-1">
+                          <VStack className="flex-1 min-w-0 gap-1">
+                            <Text
+                              size="md"
+                              bold
+                              className={
+                                isDisabledCard ? 'text-muted-foreground' : 'text-foreground'
+                              }
+                              numberOfLines={1}>
+                              {box.title}
+                            </Text>
+
+                            <Text size="xs" className="text-muted-foreground" numberOfLines={1}>
+                              {metaParts}
+                            </Text>
+
+                            <Text size="xs" className="text-muted-foreground" numberOfLines={1}>
+                              {getHalalBadgeLabel(merchant.halal_status)}
+                              {edibilityMeta.isInedible ? ` · ${edibilityMeta.shortLabel}` : ''}
+                              {isScheduleClosed && box.order_schedule_label
+                                ? ` · ${box.order_schedule_label}`
+                                : ''}
+                            </Text>
+
+                            <HStack className="items-center justify-between gap-2 pt-1">
+                              <HStack className="items-baseline gap-1.5">
                                 <Text
                                   size="md"
                                   bold
                                   className={
-                                    isDisabledCard ? 'flex-1 text-muted-foreground' : 'flex-1 text-foreground'
-                                  }
-                                  numberOfLines={1}>
-                                  {merchant.store_name}
+                                    isDisabledCard
+                                      ? 'text-muted-foreground'
+                                      : 'text-primary dark:text-primary-strong'
+                                  }>
+                                  {formatRupiah(box.discount_price)}
                                 </Text>
-                                <Text size="xs" bold className="text-foreground">
-                                  ★ {merchant.reputation_score.toFixed(1)}
-                                  {(merchant.rating_count ?? 0) > 0
-                                    ? ` (${merchant.rating_count})`
-                                    : ''}
+                                <Text size="xs" strikeThrough className="text-muted-foreground">
+                                  {formatRupiah(box.original_price)}
                                 </Text>
+                                {!isDisabledCard && discountPercent > 0 && (
+                                  <Text size="xs" className="text-muted-foreground">
+                                    -{discountPercent}%
+                                  </Text>
+                                )}
                               </HStack>
 
-                              <Text size="xs" className="text-muted-foreground" numberOfLines={1}>
-                                {box.title}
-                                {(box.rating_count ?? 0) > 0 && typeof box.rating_avg === 'number'
-                                  ? ` · ★ ${box.rating_avg.toFixed(1)}`
-                                  : ''}
-                                {merchant.distance_km !== undefined
-                                  ? ` · ${merchant.distance_km.toFixed(1)} km`
-                                  : ''}
-                              </Text>
-
-                              <Text size="xs" className="text-muted-foreground">
-                                {isSoldOut ? 'Habis' : `Sisa ${box.stock_available}`} ·{' '}
-                                {edibilityMeta.shortLabel}
-                              </Text>
-                              <HStack className="flex-wrap">
-                                <Badge
-                                  className="px-2 py-1"
-                                  style={{ backgroundColor: halalColors.backgroundColor }}>
-                                  <BadgeText
-                                    className="text-xs"
-                                    style={{ color: halalColors.textColor }}>
-                                    {getHalalBadgeLabel(merchant.halal_status)}
-                                  </BadgeText>
+                              {isSoldOut ? (
+                                <Badge variant="destructive" className="px-2 py-0.5">
+                                  <BadgeText>Habis</BadgeText>
                                 </Badge>
-                              </HStack>
-
-                              <Text
-                                size="xs"
-                                bold={isScheduleClosed}
-                                className={
-                                  isScheduleClosed ? 'text-destructive' : 'text-muted-foreground'
-                                }>
-                                {isScheduleClosed
-                                  ? `Tutup · ${box.order_schedule_label ?? 'di luar jam pesan'}`
-                                  : `Jadwal: ${box.order_schedule_label ?? 'Setiap Hari'}`}
-                              </Text>
-                            </VStack>
-                          </HStack>
-
-                          <Divider />
-
-                          <HStack className="items-center justify-between">
-                            <HStack className="items-baseline gap-1">
-                              <Text
-                                size="md"
-                                bold
-                                className={
-                                  isDisabledCard
-                                    ? 'text-muted-foreground'
-                                    : 'text-primary dark:text-primary-strong'
-                                }>
-                                {formatRupiah(box.discount_price)}
-                              </Text>
-                              <Text size="xs" strikeThrough className="text-muted-foreground">
-                                {formatRupiah(box.original_price)}
-                              </Text>
+                              ) : isScheduleClosed ? (
+                                <Text size="xs" bold className="text-destructive">
+                                  Tutup
+                                </Text>
+                              ) : (
+                                <Text size="xs" bold className="text-secondary">
+                                  Sisa {box.stock_available}
+                                </Text>
+                              )}
                             </HStack>
-
-                            {!isDisabledCard && (
-                              <Text size="xs" className="text-muted-foreground">
-                                -{discountPercent}%
-                              </Text>
-                            )}
-                          </HStack>
-                        </VStack>
+                          </VStack>
+                        </HStack>
                       </Card>
                     </Pressable>
                   </Link>

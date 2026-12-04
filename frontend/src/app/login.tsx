@@ -192,12 +192,12 @@ export default function LoginScreen() {
                       setErrorMessage(null);
                     }}
                     variant="filled">
-                    <TabsList contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-around' }}>
+                    <TabsList stretch>
                       <TabsIndicator />
-                      <TabsTrigger value="login" className="px-6 min-h-[40px]">
+                      <TabsTrigger value="login" className="flex-1 min-h-[40px]">
                         <TabsTriggerText>Masuk</TabsTriggerText>
                       </TabsTrigger>
-                      <TabsTrigger value="register" className="px-6 min-h-[40px]">
+                      <TabsTrigger value="register" className="flex-1 min-h-[40px]">
                         <TabsTriggerText>Daftar Baru</TabsTriggerText>
                       </TabsTrigger>
                     </TabsList>
