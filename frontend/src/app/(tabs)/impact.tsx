@@ -43,7 +43,7 @@ export default function ImpactScreen() {
   return (
     <SafeAreaView className="flex-1 bg-background">
       <ScrollView
-        contentContainerStyle={{ padding: 16 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 20 }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -51,12 +51,12 @@ export default function ImpactScreen() {
             tintColor={colors.primaryContainer}
           />
         }>
-        <VStack space="md">
-          <VStack space="xs">
+        <VStack className="gap-6">
+          <VStack className="gap-1">
             <Heading size="xl" className="text-foreground">
               Dampak Food Hero
             </Heading>
-            <Text size="sm" className="text-muted-foreground leading-5">
+            <Text size="sm" className="text-muted-foreground">
               Setiap 1 Surprise Box setara ±0,5 kg pangan layak konsumsi dan ±1,25 kg CO2e tercegah.
             </Text>
           </VStack>
@@ -64,8 +64,8 @@ export default function ImpactScreen() {
           <OfflineBanner onRetry={() => void refreshUser()} />
 
           {!loading && !user && (
-            <Card className="bg-muted p-4">
-              <VStack space="sm">
+            <Card className="p-4">
+              <VStack className="gap-3">
                 <Text size="sm" className="text-foreground font-medium leading-5">
                   Masuk untuk melihat poin dan rekor penyelamatan CO2e akun Anda.
                 </Text>
@@ -76,24 +76,24 @@ export default function ImpactScreen() {
             </Card>
           )}
 
-          <HStack space="sm">
-            <Card className="flex-1 bg-secondary-muted p-4">
-              <VStack space="xs">
-                <Heading size="xl" className="text-secondary-muted-foreground">
+          <HStack className="gap-3">
+            <Card className="flex-1 p-4">
+              <VStack className="gap-1">
+                <Heading size="xl" className="text-secondary">
                   {co2Saved.toFixed(2)} kg
                 </Heading>
-                <Text size="xs" bold className="text-secondary-muted-foreground">
+                <Text size="xs" className="text-muted-foreground">
                   Emisi CO2e Tercegah
                 </Text>
               </VStack>
             </Card>
 
             <Card className="flex-1 p-4">
-              <VStack space="xs">
-                <Heading size="xl" className="text-primary dark:text-primary-strong">
+              <VStack className="gap-1">
+                <Heading size="xl" className="text-foreground">
                   {points}
                 </Heading>
-                <Text size="xs" bold className="text-muted-foreground">
+                <Text size="xs" className="text-muted-foreground">
                   Food Hero Points
                 </Text>
               </VStack>
@@ -101,11 +101,11 @@ export default function ImpactScreen() {
           </HStack>
 
           <Card className="p-4">
-            <VStack space="xs">
-              <Heading size="xl" className="text-accent-foreground">
+            <VStack className="gap-1">
+              <Heading size="xl" className="text-primary dark:text-primary-strong">
                 {formatRupiah(moneySaved)}
               </Heading>
-              <Text size="xs" bold className="text-muted-foreground">
+              <Text size="xs" className="text-muted-foreground">
                 Total Penghematan Belanja Pangan
               </Text>
             </VStack>

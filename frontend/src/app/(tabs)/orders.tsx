@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Link, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Linking, Platform, RefreshControl, Share, useColorScheme } from 'react-native';
@@ -106,7 +105,7 @@ export default function OrdersScreen() {
   return (
     <SafeAreaView className="flex-1 bg-background">
       <ScrollView
-        contentContainerStyle={{ padding: 16 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 20 }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -114,22 +113,18 @@ export default function OrdersScreen() {
             tintColor={colors.primaryContainer}
           />
         }>
-        <VStack space="md">
-          <VStack space="xs">
+        <VStack className="gap-4">
+          <VStack className="gap-1">
             <Heading size="xl" className="text-foreground">
               Pesanan &amp; Tiket
             </Heading>
-            <Text size="xs" className="text-muted-foreground leading-4">
-              Pantau pengantaran, tunjukkan QR ke kasir, atau beri verifikasi kualitas.
-            </Text>
           </VStack>
 
           <OfflineBanner onRetry={() => void loadOrders()} />
 
           {!authLoading && !user ? (
-            <Card className="items-center p-6">
-              <VStack space="sm" className="items-center">
-                <Ionicons name="ticket-outline" size={28} color={colors.primary} />
+            <Card className="items-center p-4">
+              <VStack className="items-center gap-3">
                 <Text size="md" bold className="text-foreground text-center">
                   Masuk untuk melihat pesanan Anda
                 </Text>
@@ -137,15 +132,15 @@ export default function OrdersScreen() {
                   Riwayat pembelian dan QR Code self-pickup tersimpan di akun Food Hero.
                 </Text>
                 <Link href="/login" asChild>
-                  <Button variant="default" size="default" className="mt-1">
+                  <Button variant="default" size="default" >
                     <ButtonText size="sm">Masuk Akun Food Hero</ButtonText>
                   </Button>
                 </Link>
               </VStack>
             </Card>
           ) : loading ? (
-            <Card className="items-center p-6">
-              <VStack space="sm" className="items-center">
+            <Card className="items-center p-4">
+              <VStack className="items-center gap-3">
                 <Spinner size="small" color={colors.primaryContainer} />
                 <Text size="xs" className="text-muted-foreground">
                   Memuat daftar pesanan...
@@ -153,9 +148,8 @@ export default function OrdersScreen() {
               </VStack>
             </Card>
           ) : errorMessage ? (
-            <Card className="items-center bg-destructive-muted p-6">
-              <VStack space="sm" className="items-center">
-                <Ionicons name="alert-circle-outline" size={26} color={colors.danger} />
+            <Card className="items-center bg-destructive-muted p-4">
+              <VStack className="items-center gap-3">
                 <Text size="md" bold className="text-foreground">
                   Gagal Memuat Pesanan
                 </Text>
@@ -168,9 +162,8 @@ export default function OrdersScreen() {
               </VStack>
             </Card>
           ) : orders.length === 0 ? (
-            <Card className="items-center p-6">
-              <VStack space="sm" className="items-center">
-                <Ionicons name="bag-outline" size={28} color={colors.muted} />
+            <Card className="items-center p-4">
+              <VStack className="items-center gap-3">
                 <Text size="md" bold className="text-foreground">
                   Belum ada pesanan
                 </Text>
@@ -185,7 +178,7 @@ export default function OrdersScreen() {
               </VStack>
             </Card>
           ) : (
-            <VStack space="sm">
+            <VStack className="gap-3">
               {orders.map((order) => {
                 const isDelivery = order.fulfillment_type === 'delivery';
                 const lifecycle = resolveOrderLifecycleStatus(order);
@@ -199,33 +192,31 @@ export default function OrdersScreen() {
                   !isDelivery && order.payment_status === 'paid' && order.order_status === 'paid';
 
                 return (
-                  <Card key={order.id}>
-                    <VStack space="sm">
+                  <Card key={order.id} className="p-4">
+                    <VStack className="gap-3">
                       {/* Header Badges + Price */}
-                      <HStack space="sm" className="items-center justify-between">
-                        <HStack space="xs" className="flex-wrap flex-1">
+                      <HStack className="items-center justify-between gap-3">
+                        <HStack className="flex-wrap flex-1 items-center gap-3">
                           <Badge
-                            className="px-2.5 py-0.5"
+                            className="px-2 py-1"
                             style={{ backgroundColor: statusMeta.backgroundColor }}>
                             <BadgeText
-                              className="text-[11px]"
+                              className="text-xs"
                               style={{ color: statusMeta.textColor }}>
                               {statusMeta.label}
                             </BadgeText>
                           </Badge>
-                          <Badge variant="muted" className="px-2.5 py-0.5">
-                            <BadgeText className="text-[11px]">
-                              {isDelivery ? 'Pesan Antar' : 'Self-Pickup'}
-                            </BadgeText>
-                          </Badge>
+                          <Text size="xs" className="text-muted-foreground">
+                            {isDelivery ? 'Pesan Antar' : 'Self-Pickup'}
+                          </Text>
                         </HStack>
                         <Text size="md" bold className="text-primary dark:text-primary-strong">
                           {formatRupiah(order.total_paid)}
                         </Text>
                       </HStack>
 
-                      <VStack space="xs">
-                        <Text size="xs" bold className="text-secondary">
+                      <VStack className="gap-1">
+                        <Text size="xs" className="text-muted-foreground">
                           {merchant?.store_name ?? 'Mitra SisaRasa'}
                         </Text>
                         <Heading size="md" className="text-foreground">
@@ -237,27 +228,16 @@ export default function OrdersScreen() {
                       {isDelivery && (
                         <>
                           <Divider />
-                          <VStack space="xs">
+                          <VStack className="gap-1">
                             {order.delivery_address && (
                               <Text size="xs" className="text-foreground">
                                 Antar ke: {order.delivery_address}
                               </Text>
                             )}
                             {conditionMeta && (
-                              <HStack space="xs" className="items-center">
-                                <Text size="xs" bold className="text-muted-foreground">
-                                  Kondisi:
-                                </Text>
-                                <Badge
-                                  className="px-2 py-0.5"
-                                  style={{ backgroundColor: conditionMeta.backgroundColor }}>
-                                  <BadgeText
-                                    className="text-[11px]"
-                                    style={{ color: conditionMeta.textColor }}>
-                                    {conditionMeta.label}
-                                  </BadgeText>
-                                </Badge>
-                              </HStack>
+                              <Text size="xs" className="text-muted-foreground">
+                                Kondisi: {conditionMeta.label}
+                              </Text>
                             )}
                             {order.food_condition_note && (
                               <Text size="xs" className="text-muted-foreground">
@@ -273,9 +253,7 @@ export default function OrdersScreen() {
                                   })
                                 }
                                 size="sm"
-                                variant="default"
-                                className="mt-1">
-                                <Ionicons name="map-outline" size={16} color={colors.onPrimary} />
+                                variant="default">
                                 <ButtonText size="sm">Pantau Live di Peta</ButtonText>
                               </Button>
                             ) : (
@@ -304,24 +282,17 @@ export default function OrdersScreen() {
                       {showQr && (
                         <>
                           <Divider />
-                          <VStack space="sm">
-                            <VStack
-                              space="xs"
-                              className="items-center rounded-2xl border border-border bg-white p-4">
+                          <VStack className="gap-3">
+                            <VStack className="items-center gap-3 rounded-xl border border-border bg-white p-4">
                               <QRCode value={order.qr_token} size={164} />
-                              <Text size="2xs" bold className="text-muted-foreground pt-1">
+                              <Text size="xs" className="text-muted-foreground">
                                 Tunjukkan QR atau Kode PIN ke kasir outlet
                               </Text>
                             </VStack>
 
-                            <HStack
-                              space="sm"
-                              className="items-center justify-between rounded-xl border border-border bg-muted px-3.5 py-2.5">
-                              <VStack className="flex-1">
-                                <Text
-                                  size="2xs"
-                                  bold
-                                  className="text-muted-foreground uppercase tracking-wider">
+                            <HStack className="items-center justify-between gap-3 rounded-xl border border-border bg-muted p-4">
+                              <VStack className="flex-1 gap-1">
+                                <Text size="xs" className="text-muted-foreground">
                                   Kode PIN
                                 </Text>
                                 <Text size="md" bold className="text-foreground tracking-wide">
@@ -332,7 +303,6 @@ export default function OrdersScreen() {
                                 onPress={() => void handleCopyOrShareToken(order.qr_token)}
                                 size="sm"
                                 variant="outline">
-                                <Ionicons name="copy-outline" size={14} color={colors.primary} />
                                 <ButtonText
                                   size="sm"
                                   className="text-primary dark:text-primary-strong">
@@ -345,7 +315,7 @@ export default function OrdersScreen() {
                       )}
 
                       {order.order_status === 'picked_up' && order.picked_up_at && (
-                        <Alert variant="success" className="py-2 px-3">
+                        <Alert variant="success" className="p-4">
                           <AlertText className="text-xs">
                             Diterima pada {formatDateTimeId(order.picked_up_at)} · {order.qr_token}
                           </AlertText>
@@ -358,11 +328,11 @@ export default function OrdersScreen() {
                         order.box?.best_before) && (
                         <>
                           <Divider />
-                          <VStack space="xs">
-                            <Text size="xs" bold className="text-primary dark:text-primary-strong">
+                          <VStack className="gap-1">
+                            <Text size="xs" bold className="text-foreground">
                               Info Kesegaran Pangan
                             </Text>
-                            <Text size="xs" className="text-muted-foreground leading-4">
+                            <Text size="xs" className="text-muted-foreground">
                               {order.box?.produced_at
                                 ? `Dibuat: ${formatDateTimeId(order.box.produced_at)}`
                                 : `Dikemas: ${formatDateTimeId(order.box?.packed_at ?? null)}`}
@@ -391,22 +361,19 @@ export default function OrdersScreen() {
                           return (
                             <>
                               <Divider />
-                              <VStack space="xs">
+                              <VStack className="gap-1">
                                 <HStack className="items-center justify-between">
                                   <Text size="xs" bold className="text-foreground">
                                     Verifikasi Kualitas
                                   </Text>
-                                  <Badge
-                                    className="px-2 py-0.5"
-                                    style={{ backgroundColor: claimMeta.backgroundColor }}>
-                                    <BadgeText
-                                      className="text-[11px]"
-                                      style={{ color: claimMeta.textColor }}>
-                                      {claimMeta.label}
-                                    </BadgeText>
-                                  </Badge>
+                                  <Text
+                                    size="xs"
+                                    bold
+                                    style={{ color: claimMeta.textColor }}>
+                                    {claimMeta.label}
+                                  </Text>
                                 </HStack>
-                                <Text size="xs" className="text-muted-foreground leading-4">
+                                <Text size="xs" className="text-muted-foreground">
                                   {aiSummary ?? 'Bukti foto diterima dan sedang dievaluasi AI.'}
                                 </Text>
                                 <Button
@@ -418,11 +385,6 @@ export default function OrdersScreen() {
                                   }
                                   size="sm"
                                   variant="outline">
-                                  <Ionicons
-                                    name="document-text-outline"
-                                    size={14}
-                                    color={colors.primary}
-                                  />
                                   <ButtonText
                                     size="sm"
                                     className="text-primary dark:text-primary-strong">
@@ -446,7 +408,6 @@ export default function OrdersScreen() {
                           }
                           size="sm"
                           variant="outline">
-                          <Ionicons name="star-outline" size={15} color={colors.primary} />
                           <ButtonText
                             size="sm"
                             className="text-primary dark:text-primary-strong">
@@ -458,7 +419,7 @@ export default function OrdersScreen() {
                       {merchant && (
                         <>
                           <Divider />
-                          <HStack space="sm" className="items-center justify-between">
+                          <HStack className="items-center justify-between gap-3">
                             <Text size="xs" className="flex-1 text-muted-foreground" numberOfLines={1}>
                               {order.box?.order_schedule_label ?? merchant.address ?? merchant.store_name}
                             </Text>
@@ -468,7 +429,6 @@ export default function OrdersScreen() {
                               }
                               size="sm"
                               variant="outline">
-                              <Ionicons name="navigate-outline" size={14} color={colors.primary} />
                               <ButtonText
                                 size="sm"
                                 className="text-primary dark:text-primary-strong">

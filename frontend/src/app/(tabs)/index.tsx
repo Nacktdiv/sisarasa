@@ -192,35 +192,21 @@ export default function DiscoverScreen() {
     <SafeAreaView className="flex-1 bg-background">
       {/* Compact Header */}
       <HStack
-        space="sm"
-        className="items-center justify-between border-b border-border bg-card px-4 py-2.5">
-        <HStack space="sm" className="flex-1 items-center min-w-0">
-          <Image
-            source={require('../../../assets/images/brand-logo.png')}
-            style={{ width: 36, height: 36, borderRadius: 18 }}
-            contentFit="contain"
-            accessibilityLabel="Logo SisaRasa"
-          />
-          <VStack className="flex-1 min-w-0">
-            <Text size="2xs" bold className="text-muted-foreground tracking-wider uppercase">
-              {preferredMode === 'delivery' ? 'Antar ke lokasi' : 'Outlet terdekat'}
-            </Text>
-            <Text size="sm" bold className="text-foreground" isTruncated numberOfLines={1}>
-              {locationSource === 'gps' ? 'GPS Aktif' : 'Kota Kediri'} · {radiusKm} km
-            </Text>
-          </VStack>
-        </HStack>
+        className="items-center justify-between gap-3 border-b border-border bg-card px-5 py-3">
+        <VStack className="flex-1 min-w-0 gap-1">
+          <Text size="xs" className="text-muted-foreground">
+            {preferredMode === 'delivery' ? 'Antar ke lokasi' : 'Outlet terdekat'}
+          </Text>
+          <Text size="sm" bold className="text-foreground" isTruncated numberOfLines={1}>
+            {locationSource === 'gps' ? 'GPS Aktif' : 'Kota Kediri'} · {radiusKm} km
+          </Text>
+        </VStack>
 
         <Link href="/login" asChild>
           <Button
             accessibilityLabel={user ? `Akun ${user.name}` : 'Masuk atau daftar'}
             size="sm"
             variant={user ? 'secondary' : 'outline'}>
-            <Ionicons
-              name={user ? 'person-circle' : 'person-outline'}
-              size={16}
-              color={user ? colors.onPrimary : colors.primary}
-            />
             <ButtonText size="sm" className={user ? '' : 'text-primary dark:text-primary-strong'}>
               {user ? user.name.split(' ')[0] : 'Masuk'}
             </ButtonText>
@@ -229,7 +215,7 @@ export default function DiscoverScreen() {
       </HStack>
 
       <ScrollView
-        contentContainerStyle={{ padding: 16 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 20 }}
         keyboardShouldPersistTaps="handled"
         refreshControl={
           <RefreshControl
@@ -238,7 +224,7 @@ export default function DiscoverScreen() {
             tintColor={colors.primaryContainer}
           />
         }>
-        <VStack space="md">
+        <VStack className="gap-4">
           <OfflineBanner onRetry={() => void loadBoxes()} />
 
           {/* Mode Tabs */}
@@ -258,8 +244,8 @@ export default function DiscoverScreen() {
           </Tabs>
 
           {/* Search Field */}
-          <Input className="bg-card rounded-2xl">
-            <InputSlot className="pl-3.5">
+          <Input className="bg-card rounded-xl">
+            <InputSlot className="pl-4">
               <Ionicons name="search" size={18} color={colors.muted} />
             </InputSlot>
             <InputField
@@ -283,7 +269,7 @@ export default function DiscoverScreen() {
 
           {/* Unified Horizontal Filters */}
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            <HStack space="xs" className="py-0.5">
+            <HStack className="gap-3">
               {EDIBILITY_FILTERS.map((cat) => {
                 const active = edibilityFilter === cat.id;
                 return (
@@ -329,7 +315,7 @@ export default function DiscoverScreen() {
           </ScrollView>
 
           {/* Outlet Header */}
-          <HStack className="items-center justify-between pt-1">
+          <HStack className="items-center justify-between">
             <Heading size="md" className="text-foreground">
               Outlet Terdekat ({boxes.length})
             </Heading>
@@ -341,8 +327,8 @@ export default function DiscoverScreen() {
           </HStack>
 
           {loading ? (
-            <Card className="items-center p-6">
-              <VStack space="sm" className="items-center">
+            <Card className="items-center p-4">
+              <VStack className="items-center gap-3">
                 <Spinner size="small" color={colors.primaryContainer} />
                 <Text size="sm" bold className="text-foreground">
                   Mencari Surprise Box terdekat...
@@ -350,9 +336,8 @@ export default function DiscoverScreen() {
               </VStack>
             </Card>
           ) : errorMessage ? (
-            <Card className="items-center bg-destructive-muted p-6">
-              <VStack space="sm" className="items-center">
-                <Ionicons name="alert-circle-outline" size={24} color={colors.danger} />
+            <Card className="items-center bg-destructive-muted p-4">
+              <VStack className="items-center gap-3">
                 <Text size="sm" bold className="text-foreground">
                   Gagal Memuat Data Outlet
                 </Text>
@@ -365,9 +350,8 @@ export default function DiscoverScreen() {
               </VStack>
             </Card>
           ) : boxes.length === 0 ? (
-            <Card className="items-center p-6">
-              <VStack space="sm" className="items-center">
-                <Ionicons name="basket-outline" size={28} color={colors.muted} />
+            <Card className="items-center p-4">
+              <VStack className="items-center gap-3">
                 <Text size="sm" bold className="text-foreground text-center">
                   Belum ada Surprise Box di sekitar sini
                 </Text>
@@ -382,7 +366,7 @@ export default function DiscoverScreen() {
               </VStack>
             </Card>
           ) : (
-            <VStack space="sm">
+            <VStack className="gap-3">
               {boxes.map((box) => {
                 const merchant = box.merchant;
                 if (!merchant) {
@@ -416,10 +400,10 @@ export default function DiscoverScreen() {
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={`Buka menu outlet ${merchant.store_name}, ${box.title}`}>
-                      <Card size="sm" className={isDisabledCard ? 'bg-muted opacity-70' : ''}>
-                        <VStack space="sm">
-                          <HStack space="sm" className="items-start">
-                            <Box className="relative h-[84px] w-[84px] rounded-xl overflow-hidden border border-border bg-muted items-center justify-center">
+                      <Card className={isDisabledCard ? 'bg-muted p-4 opacity-70' : 'p-4'}>
+                        <VStack className="gap-3">
+                          <HStack className="items-start gap-3">
+                            <Box className="h-[84px] w-[84px] rounded-xl overflow-hidden border border-border bg-muted items-center justify-center">
                               {sampleUri ? (
                                 <Image
                                   source={{ uri: sampleUri }}
@@ -434,21 +418,10 @@ export default function DiscoverScreen() {
                                   contentFit="contain"
                                 />
                               )}
-                              <Badge
-                                variant={isDisabledCard ? 'muted' : 'warning'}
-                                className="absolute top-1.5 left-1.5 px-1.5 py-0.5">
-                                <BadgeText className="text-[10px]">
-                                  {isSoldOut
-                                    ? 'HABIS'
-                                    : isScheduleClosed
-                                      ? 'TUTUP'
-                                      : `-${discountPercent}%`}
-                                </BadgeText>
-                              </Badge>
                             </Box>
 
-                            <VStack space="xs" className="flex-1 min-w-0">
-                              <HStack space="xs" className="items-center justify-between">
+                            <VStack className="flex-1 min-w-0 gap-1">
+                              <HStack className="items-center justify-between gap-1">
                                 <Text
                                   size="md"
                                   bold
@@ -458,15 +431,12 @@ export default function DiscoverScreen() {
                                   numberOfLines={1}>
                                   {merchant.store_name}
                                 </Text>
-                                <HStack space="xs" className="items-center">
-                                  <Ionicons name="star" size={13} color={colors.accent} />
-                                  <Text size="xs" bold className="text-foreground">
-                                    {merchant.reputation_score.toFixed(1)}
-                                    {(merchant.rating_count ?? 0) > 0
-                                      ? ` (${merchant.rating_count})`
-                                      : ''}
-                                  </Text>
-                                </HStack>
+                                <Text size="xs" bold className="text-foreground">
+                                  ★ {merchant.reputation_score.toFixed(1)}
+                                  {(merchant.rating_count ?? 0) > 0
+                                    ? ` (${merchant.rating_count})`
+                                    : ''}
+                                </Text>
                               </HStack>
 
                               <Text size="xs" className="text-muted-foreground" numberOfLines={1}>
@@ -479,26 +449,16 @@ export default function DiscoverScreen() {
                                   : ''}
                               </Text>
 
-                              <HStack space="xs" className="flex-wrap">
-                                <Badge variant="success" className="px-2 py-0.5">
-                                  <BadgeText className="text-[11px]">
-                                    Sisa {box.stock_available}
-                                  </BadgeText>
-                                </Badge>
+                              <Text size="xs" className="text-muted-foreground">
+                                {isSoldOut ? 'Habis' : `Sisa ${box.stock_available}`} ·{' '}
+                                {edibilityMeta.shortLabel}
+                              </Text>
+                              <HStack className="flex-wrap">
                                 <Badge
-                                  className="px-2 py-0.5"
-                                  style={{ backgroundColor: edibilityMeta.backgroundColor }}>
-                                  <BadgeText
-                                    className="text-[11px]"
-                                    style={{ color: edibilityMeta.textColor }}>
-                                    {edibilityMeta.shortLabel}
-                                  </BadgeText>
-                                </Badge>
-                                <Badge
-                                  className="px-2 py-0.5"
+                                  className="px-2 py-1"
                                   style={{ backgroundColor: halalColors.backgroundColor }}>
                                   <BadgeText
-                                    className="text-[11px]"
+                                    className="text-xs"
                                     style={{ color: halalColors.textColor }}>
                                     {getHalalBadgeLabel(merchant.halal_status)}
                                   </BadgeText>
@@ -521,7 +481,7 @@ export default function DiscoverScreen() {
                           <Divider />
 
                           <HStack className="items-center justify-between">
-                            <HStack space="xs" className="items-baseline">
+                            <HStack className="items-baseline gap-1">
                               <Text
                                 size="md"
                                 bold
@@ -537,9 +497,11 @@ export default function DiscoverScreen() {
                               </Text>
                             </HStack>
 
-                            <Badge variant={isDisabledCard ? 'muted' : 'default'}>
-                              <BadgeText>{isDisabledCard ? 'Tutup' : 'Pilih'}</BadgeText>
-                            </Badge>
+                            {!isDisabledCard && (
+                              <Text size="xs" className="text-muted-foreground">
+                                -{discountPercent}%
+                              </Text>
+                            )}
                           </HStack>
                         </VStack>
                       </Card>

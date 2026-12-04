@@ -12,6 +12,7 @@ import { Alert, AlertText } from '@/components/ui/alert';
 import { Box } from '@/components/ui/box';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Divider } from '@/components/ui/divider';
 import {
   FormControl,
   FormControlLabel,
@@ -102,7 +103,7 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      <HStack className="items-center justify-between border-b border-border px-4 py-2.5 bg-background">
+      <HStack className="items-center justify-between border-b border-border px-5 py-2 bg-background">
         <Button
           accessibilityLabel="Kembali"
           onPress={() => router.back()}
@@ -120,13 +121,13 @@ export default function LoginScreen() {
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
-          contentContainerStyle={{ padding: 16 }}
+          contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 20 }}
           keyboardShouldPersistTaps="handled">
-          <VStack space="md">
-            <VStack space="xs" className="items-center pt-1">
+          <VStack className="gap-6">
+            <VStack className="items-center gap-1">
               <Image
                 source={require('../../assets/images/brand-logo.png')}
-                style={{ width: 64, height: 64, borderRadius: 32 }}
+                style={{ width: 64, height: 64, borderRadius: 12 }}
                 contentFit="contain"
                 accessibilityLabel="Logo SisaRasa"
               />
@@ -139,9 +140,9 @@ export default function LoginScreen() {
             </VStack>
 
             {user ? (
-              <Card className="p-5">
-                <VStack space="md">
-                  <VStack space="xs">
+              <Card className="p-4">
+                <VStack className="gap-3">
+                  <VStack className="gap-1">
                     <Heading size="lg" className="text-foreground">
                       {user.name}
                     </Heading>
@@ -150,23 +151,25 @@ export default function LoginScreen() {
                     </Text>
                   </VStack>
 
-                  <HStack space="sm">
-                    <Box className="flex-1 rounded-xl bg-secondary-muted p-3">
-                      <Text size="md" bold className="text-secondary-muted-foreground">
+                  <Divider />
+
+                  <HStack className="gap-3">
+                    <VStack className="flex-1 gap-1">
+                      <Text size="md" bold className="text-foreground">
                         {user.total_co2_saved.toFixed(2)} kg
                       </Text>
-                      <Text size="xs" className="text-secondary-muted-foreground font-semibold">
+                      <Text size="xs" className="text-muted-foreground">
                         CO2e Tercegah
                       </Text>
-                    </Box>
-                    <Box className="flex-1 rounded-xl bg-muted p-3">
-                      <Text size="md" bold className="text-primary dark:text-primary-strong">
+                    </VStack>
+                    <VStack className="flex-1 gap-1">
+                      <Text size="md" bold className="text-foreground">
                         {user.points_balance} pts
                       </Text>
-                      <Text size="xs" className="text-muted-foreground font-semibold">
+                      <Text size="xs" className="text-muted-foreground">
                         Hemat {formatRupiah(user.total_money_saved)}
                       </Text>
-                    </Box>
+                    </VStack>
                   </HStack>
 
                   <Button
@@ -180,8 +183,8 @@ export default function LoginScreen() {
                 </VStack>
               </Card>
             ) : (
-              <Card className="p-5">
-                <VStack space="md">
+              <Card className="p-4">
+                <VStack className="gap-3">
                   <Tabs
                     value={mode}
                     onValueChange={(value: string) => {
@@ -288,7 +291,6 @@ export default function LoginScreen() {
 
                   {errorMessage && (
                     <Alert variant="destructive">
-                      <Ionicons name="alert-circle" size={16} color={colors.danger} />
                       <AlertText className="text-xs">{errorMessage}</AlertText>
                     </Alert>
                   )}
