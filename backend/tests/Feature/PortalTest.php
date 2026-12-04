@@ -27,7 +27,10 @@ class PortalTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Dashboard')
                 ->where('stats.merchantsCount', 1)
-                ->where('merchant.store_name', 'Roti Hangat Brawijaya'));
+                ->where('merchant.store_name', 'Roti Hangat Brawijaya')
+                ->has('revenueChart', 7)
+                ->has('topProducts', 1)
+                ->where('topProducts.0.sold_count', 0));
 
         $this->get('/stok')
             ->assertStatus(200)
@@ -302,6 +305,21 @@ class PortalTest extends TestCase
                     ->has('orders', 1)
                     ->where('orders.0.qr_token', 'SSR-CONF-01')
                     ->where('summary.ready_pickup', 1),
+            );
+
+        $this->actingAs($owner)
+            ->get('/')
+            ->assertStatus(200)
+            ->assertInertia(
+                fn (Assert $page) => $page
+                    ->component('Dashboard')
+                    ->has('revenueChart', 7)
+                    ->where('revenueChart.6.revenue', 15000)
+                    ->where('revenueChart.6.orders_count', 1)
+                    ->has('topProducts', 1)
+                    ->where('topProducts.0.title', 'Paket Roti Pagi')
+                    ->where('topProducts.0.sold_count', 1)
+                    ->where('topProducts.0.revenue', 15000),
             );
     }
 }
