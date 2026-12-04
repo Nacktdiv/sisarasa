@@ -44,10 +44,10 @@ export default function Login() {
     return (
         <>
             <Head title="Masuk" />
-            <main className="grid min-h-screen w-full grid-cols-1 bg-card text-on-surface lg:grid-cols-2">
+            <main className="grid min-h-screen w-full grid-cols-1 bg-surface text-on-surface lg:grid-cols-2">
                 {/* Left Full-Height Visual */}
                 <Box className="hidden h-screen p-3 lg:sticky lg:top-0 lg:block xl:p-4">
-                    <Box className="h-full w-full overflow-hidden rounded-2xl bg-surface-container">
+                    <Box className="h-full w-full overflow-hidden rounded-2xl border border-outline-variant/60 bg-surface-container">
                         <img
                             src="/images/dump.jpeg"
                             alt="Penyelamatan pangan berlebih SisaRasa"
@@ -62,7 +62,7 @@ export default function Login() {
                         <img
                             src="/images/sisarasa-logo.png"
                             alt="SisaRasa"
-                            className="h-10 w-10 rounded-full object-cover"
+                            className="h-10 w-10 rounded-full border border-outline-variant/60 object-cover"
                         />
                     </Box>
 
@@ -102,9 +102,9 @@ export default function Login() {
                                     <FormControlLabel htmlFor="portal-email" className="sr-only">
                                         <FormControlLabelText>Email</FormControlLabelText>
                                     </FormControlLabel>
-                                    <Input className="h-12 rounded-lg border-outline-variant bg-surface-container-lowest">
+                                    <Input className="group h-12 rounded-xl border-outline-variant bg-surface-container-low focus-within:border-primary focus-within:bg-surface-container-lowest">
                                         <Mail
-                                            className="h-4 w-4 shrink-0 text-muted"
+                                            className="h-4 w-4 shrink-0 text-on-surface-variant transition-colors group-focus-within:text-primary"
                                             aria-hidden="true"
                                         />
                                         <InputField
@@ -140,9 +140,9 @@ export default function Login() {
                                     >
                                         <FormControlLabelText>Kata Sandi</FormControlLabelText>
                                     </FormControlLabel>
-                                    <Input className="h-12 rounded-lg border-outline-variant/60 bg-surface-container-low/50 pr-1.5 focus-within:border-primary focus-within:bg-surface-container-lowest">
+                                    <Input className="group h-12 rounded-xl border-outline-variant bg-surface-container-low pr-1.5 focus-within:border-primary focus-within:bg-surface-container-lowest">
                                         <Lock
-                                            className="h-4 w-4 shrink-0 text-muted"
+                                            className="h-4 w-4 shrink-0 text-on-surface-variant transition-colors group-focus-within:text-primary"
                                             aria-hidden="true"
                                         />
                                         <InputField
@@ -206,10 +206,10 @@ export default function Login() {
                                 <Button
                                     type="submit"
                                     disabled={form.processing}
-                                    className="h-12 w-full rounded-lg bg-on-surface text-surface hover:bg-primary hover:text-primary-foreground"
+                                    className="h-12 w-full rounded-xl"
                                 >
                                     {form.processing && <ButtonSpinner />}
-                                    <ButtonText className="text-surface">
+                                    <ButtonText>
                                         {form.processing ? 'Memproses...' : 'Masuk'}
                                     </ButtonText>
                                     {!form.processing && (
