@@ -3,8 +3,6 @@ import { useCallback, useState } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { FeedbackSectionCard } from '@/components/feedback-section-card';
-import { Badge, BadgeText } from '@/components/ui/badge';
-import { Box } from '@/components/ui/box';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Divider } from '@/components/ui/divider';
@@ -51,8 +49,8 @@ export default function DriverProfileScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      <ScrollView contentContainerStyle={{ padding: 16 }}>
-        <VStack space="md">
+      <ScrollView contentContainerStyle={{ padding: 20 }}>
+        <VStack space="lg">
           <Heading size="xl" className="text-foreground">
             Akun Kurir
           </Heading>
@@ -68,23 +66,25 @@ export default function DriverProfileScreen() {
                 </Text>
               </VStack>
 
-              <HStack space="sm">
-                <Box className="flex-1 rounded-xl bg-secondary-muted p-3">
-                  <Text size="md" bold className="text-secondary-muted-foreground">
+              <Divider />
+
+              <HStack space="md">
+                <VStack space="xs" className="flex-1">
+                  <Text size="md" bold className="text-foreground">
                     {completed.length}
                   </Text>
-                  <Text size="xs" bold className="text-secondary-muted-foreground">
+                  <Text size="xs" className="text-muted-foreground">
                     Antaran Selesai
                   </Text>
-                </Box>
-                <Box className="flex-1 rounded-xl bg-muted p-3">
-                  <Text size="md" bold className="text-primary dark:text-primary-strong">
+                </VStack>
+                <VStack space="xs" className="flex-1">
+                  <Text size="md" bold className="text-foreground">
                     {formatRupiah(totalFeeEarned)}
                   </Text>
-                  <Text size="xs" bold className="text-muted-foreground">
+                  <Text size="xs" className="text-muted-foreground">
                     Total Ongkir
                   </Text>
-                </Box>
+                </VStack>
               </HStack>
 
               <Button
@@ -98,7 +98,7 @@ export default function DriverProfileScreen() {
             </VStack>
           </Card>
 
-          <VStack space="sm">
+          <VStack space="md">
             <Heading size="md" className="text-foreground">
               Riwayat Pengantaran
             </Heading>
@@ -115,13 +115,13 @@ export default function DriverProfileScreen() {
                   {completed.map((item, idx) => (
                     <VStack key={item.id} space="xs">
                       {idx > 0 && <Divider />}
-                      <HStack className="items-center justify-between pt-1">
+                      <HStack className="items-center justify-between">
                         <Text size="sm" bold className="text-foreground">
                           {item.qr_token}
                         </Text>
-                        <Badge variant="success">
-                          <BadgeText>+{formatRupiah(item.delivery_fee)}</BadgeText>
-                        </Badge>
+                        <Text size="sm" bold className="text-foreground">
+                          +{formatRupiah(item.delivery_fee)}
+                        </Text>
                       </HStack>
                       <Text size="xs" className="text-muted-foreground">
                         {item.box?.merchant?.store_name} → {item.delivery_address}

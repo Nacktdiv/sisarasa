@@ -230,8 +230,7 @@ export default function CheckoutScreen() {
   return (
     <SafeAreaView className="flex-1 bg-background">
       <HStack
-        space="sm"
-        className="items-center justify-between border-b border-border bg-card px-4 py-2.5">
+        className="items-center justify-between gap-3 border-b border-border bg-card px-5 py-2">
         <Button
           accessibilityLabel="Kembali"
           onPress={() => router.back()}
@@ -245,20 +244,19 @@ export default function CheckoutScreen() {
         <Box className="w-[44px]" />
       </HStack>
 
-      <Box className="px-4 pt-3">
+      <Box className="px-5 pt-3">
         <OfflineBanner onRetry={() => void loadItem()} />
       </Box>
 
       {loading ? (
-        <VStack space="sm" className="flex-1 items-center justify-center p-6">
+        <VStack className="flex-1 items-center justify-center gap-3 p-4">
           <Spinner size="small" color={colors.primaryContainer} />
           <Text size="sm" className="text-muted-foreground">
             Menyiapkan ringkasan pesanan...
           </Text>
         </VStack>
       ) : loadError || !merchant || !box ? (
-        <VStack space="md" className="flex-1 items-center justify-center p-6">
-          <Ionicons name="alert-circle-outline" size={28} color={colors.danger} />
+        <VStack className="flex-1 items-center justify-center gap-3 p-4">
           <Text size="md" bold className="text-foreground text-center">
             {loadError || 'Data checkout tidak tersedia'}
           </Text>
@@ -270,11 +268,10 @@ export default function CheckoutScreen() {
         <KeyboardAvoidingView
           style={{ flex: 1 }}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
-            <VStack space="md">
+          <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 16 }} keyboardShouldPersistTaps="handled">
+            <VStack className="gap-6">
               {box.is_order_open_now === false && (
                 <Alert variant="destructive">
-                  <Ionicons name="time-outline" size={18} color={colors.danger} />
                   <AlertText className="text-xs">
                     Di luar jadwal penerimaan pesanan ({box.order_schedule_label ?? 'cek jadwal mitra'}).
                   </AlertText>
@@ -298,18 +295,11 @@ export default function CheckoutScreen() {
               </Tabs>
 
               {/* Outlet Card */}
-              <Card>
-                <VStack space="xs">
-                  <HStack space="xs" className="items-center">
-                    <Ionicons
-                      name={fulfillmentType === 'delivery' ? 'bicycle-outline' : 'storefront-outline'}
-                      size={16}
-                      color={colors.primary}
-                    />
-                    <Text size="xs" bold className="text-primary dark:text-primary-strong">
-                      {fulfillmentType === 'delivery' ? 'Outlet Asal' : 'Self-Pickup Outlet'}
-                    </Text>
-                  </HStack>
+              <Card className="p-4">
+                <VStack className="gap-1">
+                  <Text size="xs" className="text-muted-foreground">
+                    {fulfillmentType === 'delivery' ? 'Outlet Asal' : 'Ambil di Outlet'}
+                  </Text>
                   <Heading size="md" className="text-foreground">
                     {merchant.store_name}
                   </Heading>
@@ -318,7 +308,7 @@ export default function CheckoutScreen() {
                       {merchant.address}
                     </Text>
                   )}
-                  <Text size="xs" className="text-muted-foreground pt-1">
+                  <Text size="xs" className="text-muted-foreground">
                     Jadwal: {box.order_schedule_label ?? 'Setiap Hari'}
                   </Text>
                 </VStack>
@@ -326,8 +316,8 @@ export default function CheckoutScreen() {
 
               {/* Delivery Details */}
               {fulfillmentType === 'delivery' && (
-                <Card>
-                  <VStack space="sm">
+                <Card className="p-4">
+                  <VStack className="gap-3">
                     <HStack className="items-center justify-between">
                       <Heading size="sm" className="text-foreground">
                         Lokasi Pengantaran
@@ -337,7 +327,6 @@ export default function CheckoutScreen() {
                         onPress={() => void handleUseCurrentLocation()}
                         size="sm"
                         variant="outline">
-                        <Ionicons name="locate-outline" size={14} color={colors.primary} />
                         <ButtonText size="sm" className="text-primary dark:text-primary-strong">
                           {locatingGps ? 'Mencari...' : 'GPS Saya'}
                         </ButtonText>
@@ -361,16 +350,11 @@ export default function CheckoutScreen() {
                     />
 
                     {quoteError ? (
-                      <Alert variant="destructive" className="py-2 px-3">
+                      <Alert variant="destructive">
                         <AlertText className="text-xs">{quoteError}</AlertText>
                       </Alert>
                     ) : (
-                      <Alert variant="success" className="py-2 px-3">
-                        <Ionicons
-                          name="navigate-outline"
-                          size={14}
-                          color={colors.onSecondaryMuted}
-                        />
+                      <Alert variant="success">
                         <AlertText className="text-xs">
                           {deliveryDistanceKm !== null
                             ? `Jarak ${deliveryDistanceKm.toFixed(1)} km · Ongkir ${formatRupiah(deliveryFee)}`
@@ -412,13 +396,13 @@ export default function CheckoutScreen() {
               )}
 
               {/* Item Summary */}
-              <Card>
-                <VStack space="sm">
+              <Card className="p-4">
+                <VStack className="gap-3">
                   <Heading size="sm" className="text-foreground">
                     Ringkasan Item
                   </Heading>
-                  <HStack space="sm" className="items-start justify-between">
-                    <VStack space="xs" className="flex-1">
+                  <HStack className="items-start justify-between gap-3">
+                    <VStack className="flex-1 gap-1">
                       <Text size="sm" bold className="text-foreground">
                         1x {box.title}
                       </Text>
@@ -439,8 +423,7 @@ export default function CheckoutScreen() {
                   </HStack>
 
                   {box.edibility_status === 'inedible_compost_feed' && (
-                    <Alert variant="warning" className="py-2 px-3">
-                      <Ionicons name="leaf-outline" size={14} color={colors.accent} />
+                    <Alert variant="warning">
                       <AlertText className="text-xs">
                         Khusus pakan ternak / kompos — tidak layak konsumsi manusia.
                       </AlertText>
@@ -482,7 +465,6 @@ export default function CheckoutScreen() {
 
               {submitError && (
                 <Alert variant="destructive">
-                  <Ionicons name="alert-circle" size={18} color={colors.danger} />
                   <AlertText className="text-xs">{submitError}</AlertText>
                 </Alert>
               )}
@@ -490,9 +472,7 @@ export default function CheckoutScreen() {
           </ScrollView>
 
           {/* Bottom Bar */}
-          <HStack
-            space="md"
-            className="items-center justify-between border-t border-border bg-card px-4 py-3">
+          <HStack className="items-center justify-between gap-3 border-t border-border bg-card px-5 py-3">
             <VStack>
               <Text size="xs" className="text-muted-foreground">
                 {fulfillmentType === 'delivery'

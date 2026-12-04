@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
 import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
@@ -200,15 +199,14 @@ export default function DriverActiveDeliveryScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
-        <VStack space="md">
+      <ScrollView contentContainerStyle={{ padding: 20 }} keyboardShouldPersistTaps="handled">
+        <VStack space="lg">
           <HStack className="items-center justify-between">
             <Heading size="xl" className="text-foreground">
               Pengantaran Aktif
             </Heading>
             {activeOrder && (
               <Button onPress={() => void handleSyncGpsNow()} size="sm" variant="outline">
-                <Ionicons name="locate" size={14} color={colors.primary} />
                 <ButtonText size="sm" className="text-primary dark:text-primary-strong">
                   Sync GPS
                 </ButtonText>
@@ -231,7 +229,7 @@ export default function DriverActiveDeliveryScreen() {
           )}
 
           {loading ? (
-            <Card className="items-center p-6">
+            <Card className="items-center p-4">
               <VStack space="sm" className="items-center">
                 <Spinner size="small" color={colors.primaryContainer} />
                 <Text size="xs" className="text-muted-foreground">
@@ -240,9 +238,8 @@ export default function DriverActiveDeliveryScreen() {
               </VStack>
             </Card>
           ) : !activeOrder ? (
-            <Card className="items-center p-6">
+            <Card className="items-center p-4">
               <VStack space="sm" className="items-center">
-                <Ionicons name="map-outline" size={30} color={colors.muted} />
                 <Text size="md" bold className="text-foreground">
                   Belum ada pengantaran aktif
                 </Text>
@@ -258,7 +255,7 @@ export default function DriverActiveDeliveryScreen() {
               </VStack>
             </Card>
           ) : (
-            <VStack space="md">
+            <VStack space="lg">
               <LeafletMap
                 height={280}
                 deliveryStatus={activeOrder.delivery_status}
@@ -287,16 +284,15 @@ export default function DriverActiveDeliveryScreen() {
 
               {/* Order Summary */}
               <Card>
-                <VStack space="xs">
-                  <HStack className="items-center justify-between pb-1">
+                <VStack space="sm">
+                  <HStack className="items-center justify-between">
                     <Badge
-                      className="px-2.5 py-0.5"
-                      style={{ backgroundColor: statusMeta.backgroundColor }}>
-                      <BadgeText className="text-[11px]" style={{ color: statusMeta.textColor }}>
+                                            style={{ backgroundColor: statusMeta.backgroundColor }}>
+                      <BadgeText className="text-xs" style={{ color: statusMeta.textColor }}>
                         {statusMeta.label}
                       </BadgeText>
                     </Badge>
-                    <Text size="sm" bold className="text-secondary">
+                    <Text size="sm" bold className="text-foreground">
                       Ongkir {formatRupiah(activeOrder.delivery_fee)}
                     </Text>
                   </HStack>
@@ -314,7 +310,7 @@ export default function DriverActiveDeliveryScreen() {
                   {activeOrder.buyer && (
                     <>
                       <Divider />
-                      <HStack className="items-center justify-between pt-1">
+                      <HStack className="items-center justify-between">
                         <Text size="xs" className="text-muted-foreground">
                           Pembeli: {activeOrder.buyer.name}
                         </Text>
@@ -323,7 +319,6 @@ export default function DriverActiveDeliveryScreen() {
                             onPress={() => void Linking.openURL(`tel:${activeOrder.buyer?.phone}`)}
                             size="sm"
                             variant="secondary">
-                            <Ionicons name="call-outline" size={14} color={colors.onPrimary} />
                             <ButtonText size="sm">Telepon</ButtonText>
                           </Button>
                         )}

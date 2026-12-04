@@ -140,8 +140,7 @@ export default function MerchantDetailScreen() {
     <SafeAreaView className="flex-1 bg-background">
       {/* Top Bar */}
       <HStack
-        space="sm"
-        className="items-center justify-between border-b border-border bg-card px-4 py-2.5">
+        className="items-center justify-between gap-3 border-b border-border bg-card px-5 py-2">
         <Button
           accessibilityLabel="Kembali"
           onPress={() => router.back()}
@@ -154,7 +153,7 @@ export default function MerchantDetailScreen() {
           {merchant ? merchant.store_name : 'Detail Outlet'}
         </Heading>
 
-        <HStack space="xs">
+        <HStack className="gap-1">
           <Button
             accessibilityLabel="Bagikan outlet"
             onPress={() => void handleShare()}
@@ -178,20 +177,19 @@ export default function MerchantDetailScreen() {
         </HStack>
       </HStack>
 
-      <Box className="px-4 pt-3">
+      <Box className="px-5 pt-3">
         <OfflineBanner onRetry={() => void loadDetail()} />
       </Box>
 
       {loading ? (
-        <VStack space="sm" className="flex-1 items-center justify-center p-6">
+        <VStack className="flex-1 items-center justify-center gap-3 p-4">
           <Spinner size="small" color={colors.primaryContainer} />
           <Text size="sm" className="text-muted-foreground">
             Memuat informasi outlet...
           </Text>
         </VStack>
       ) : errorMessage || !merchant ? (
-        <VStack space="md" className="flex-1 items-center justify-center p-6">
-          <Ionicons name="alert-circle-outline" size={28} color={colors.danger} />
+        <VStack className="flex-1 items-center justify-center gap-3 p-4">
           <Text size="md" bold className="text-foreground text-center">
             {errorMessage || 'Outlet tidak tersedia'}
           </Text>
@@ -200,8 +198,8 @@ export default function MerchantDetailScreen() {
           </Button>
         </VStack>
       ) : (
-        <ScrollView contentContainerStyle={{ padding: 16 }}>
-          <VStack space="md">
+        <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 16 }}>
+          <VStack className="gap-6">
             {feedbackMessage && (
               <Alert variant="success">
                 <AlertText className="text-xs">{feedbackMessage}</AlertText>
@@ -209,24 +207,22 @@ export default function MerchantDetailScreen() {
             )}
 
             {/* Outlet Info Card */}
-            <Card>
-              <VStack space="xs">
+            <Card className="p-4">
+              <VStack className="gap-1">
                 {(() => {
                   const halalColors = getHalalBadgeColors(merchant.halal_status, colors);
                   return (
                     <HStack className="items-center justify-between">
                       <Badge
-                        className="px-2.5 py-0.5"
                         style={{ backgroundColor: halalColors.backgroundColor }}>
                         <BadgeText className="text-[11px]" style={{ color: halalColors.textColor }}>
                           {getHalalBadgeLabel(merchant.halal_status)}
                         </BadgeText>
                       </Badge>
 
-                      <HStack space="xs" className="items-center">
-                        <Ionicons name="star" size={14} color={colors.accent} />
+                      <HStack className="items-center gap-1">
                         <Text size="xs" bold className="text-foreground">
-                          {merchant.reputation_score.toFixed(1)}
+                          ★ {merchant.reputation_score.toFixed(1)}
                           {(merchant.rating_count ?? 0) > 0 ? ` (${merchant.rating_count})` : ''}
                         </Text>
                         {merchant.distance_km !== undefined && (
@@ -239,11 +235,11 @@ export default function MerchantDetailScreen() {
                   );
                 })()}
 
-                <Heading size="lg" className="text-foreground pt-1">
+                <Heading size="lg" className="text-foreground">
                   {merchant.store_name}
                 </Heading>
                 {merchant.address && (
-                  <Text size="xs" className="text-muted-foreground leading-4">
+                  <Text size="xs" className="text-muted-foreground">
                     {merchant.address}
                   </Text>
                 )}
@@ -256,7 +252,7 @@ export default function MerchantDetailScreen() {
             </Card>
 
             {/* Availability Filter */}
-            <HStack space="sm">
+            <HStack className="gap-3">
               {(
                 [
                   { id: 'all', label: `Semua (${boxes.length})` },
@@ -279,8 +275,8 @@ export default function MerchantDetailScreen() {
 
             {/* Surprise Boxes List */}
             {visibleBoxes.length === 0 ? (
-              <Card className="p-6 items-center">
-                <VStack space="xs" className="items-center">
+              <Card className="items-center p-4">
+                <VStack className="items-center gap-1">
                   <Text size="sm" bold className="text-foreground">
                     Tidak ada paket pada filter ini
                   </Text>
@@ -290,7 +286,7 @@ export default function MerchantDetailScreen() {
                 </VStack>
               </Card>
             ) : (
-              <VStack space="sm">
+              <VStack className="gap-3">
                 {visibleBoxes.map((box) => {
                   const soldOut = box.stock_available <= 0;
                   const isScheduleClosed = box.is_order_open_now === false;
@@ -307,35 +303,26 @@ export default function MerchantDetailScreen() {
                   const sampleUri = resolveApiMediaUrl(box.sample_photo_url);
 
                   return (
-                    <Card key={box.id} size="sm" className={cannotOrder ? 'bg-muted opacity-70' : ''}>
-                      <VStack space="sm">
-                        <HStack space="md" className="items-start">
-                          <VStack space="xs" className="flex-1 min-w-0">
-                            <HStack space="xs" className="flex-wrap items-center">
-                              <Badge
-                                variant={soldOut ? 'destructive' : 'success'}
-                                className="px-2 py-0.5">
-                                <BadgeText className="text-[11px]">
-                                  {soldOut ? 'Habis' : `Tersisa ${box.stock_available}`}
-                                </BadgeText>
+                    <Card key={box.id} size="sm" className={`p-4 ${cannotOrder ? 'bg-muted opacity-70' : ''}`}>
+                      <VStack className="gap-3">
+                        <HStack className="items-start gap-3">
+                          <VStack className="min-w-0 flex-1 gap-1">
+                            {soldOut && (
+                              <Badge variant="destructive" className="self-start">
+                                <BadgeText>Habis</BadgeText>
                               </Badge>
-                              <Badge
-                                className="px-2 py-0.5"
-                                style={{ backgroundColor: edibilityMeta.backgroundColor }}>
-                                <BadgeText
-                                  className="text-[11px]"
-                                  style={{ color: edibilityMeta.textColor }}>
-                                  {edibilityMeta.shortLabel}
-                                </BadgeText>
-                              </Badge>
-                              {(box.rating_count ?? 0) > 0 && typeof box.rating_avg === 'number' && (
-                                <Badge variant="muted" className="px-2 py-0.5">
-                                  <BadgeText className="text-[11px]">
-                                    ★ {box.rating_avg.toFixed(1)} ({box.rating_count})
-                                  </BadgeText>
-                                </Badge>
-                              )}
-                            </HStack>
+                            )}
+                            <Text size="xs" className="text-muted-foreground">
+                              {[
+                                soldOut ? null : `Tersisa ${box.stock_available}`,
+                                edibilityMeta.shortLabel,
+                                (box.rating_count ?? 0) > 0 && typeof box.rating_avg === 'number'
+                                  ? `★ ${box.rating_avg.toFixed(1)} (${box.rating_count})`
+                                  : null,
+                              ]
+                                .filter(Boolean)
+                                .join(' · ')}
+                            </Text>
 
                             <Heading
                               size="sm"
@@ -367,7 +354,7 @@ export default function MerchantDetailScreen() {
                               </Text>
                             )}
 
-                            <HStack space="xs" className="items-center pt-1">
+                            <HStack className="items-center gap-1">
                               <Text
                                 size="md"
                                 bold
@@ -381,13 +368,13 @@ export default function MerchantDetailScreen() {
                               <Text size="xs" strikeThrough className="text-muted-foreground">
                                 {formatRupiah(box.original_price)}
                               </Text>
-                              <Badge variant="warning" className="px-1.5 py-0.5">
-                                <BadgeText className="text-[10px]">-{discountPercent}%</BadgeText>
-                              </Badge>
+                              <Text size="xs" className="text-muted-foreground">
+                                -{discountPercent}%
+                              </Text>
                             </HStack>
                           </VStack>
 
-                          <VStack space="xs" className="items-end">
+                          <VStack className="items-end gap-1">
                             <Box className="h-[78px] w-[78px] rounded-xl overflow-hidden border border-border bg-muted items-center justify-center">
                               {sampleUri ? (
                                 <Image
@@ -433,8 +420,7 @@ export default function MerchantDetailScreen() {
                         {edibilityMeta.isInedible && (
                           <>
                             <Divider />
-                            <Alert variant="warning" className="py-2 px-3">
-                              <Ionicons name="leaf-outline" size={14} color={colors.accent} />
+                            <Alert variant="warning">
                               <AlertText className="text-xs">
                                 Khusus pakan ternak / kompos — tidak layak konsumsi manusia.
                               </AlertText>

@@ -1,5 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
-import { Image } from 'expo-image';
 import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -7,7 +5,6 @@ import { RefreshControl, useColorScheme } from 'react-native';
 
 import { OfflineBanner } from '@/components/offline-banner';
 import { Alert, AlertText } from '@/components/ui/alert';
-import { Badge, BadgeText } from '@/components/ui/badge';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Divider } from '@/components/ui/divider';
@@ -99,7 +96,7 @@ export default function DriverIncomingOrdersScreen() {
   return (
     <SafeAreaView className="flex-1 bg-background">
       <ScrollView
-        contentContainerStyle={{ padding: 16 }}
+        contentContainerStyle={{ padding: 20 }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -107,25 +104,17 @@ export default function DriverIncomingOrdersScreen() {
             tintColor={colors.primaryContainer}
           />
         }>
-        <VStack space="md">
+        <VStack space="lg">
           {/* Driver Header & Online Switch */}
           <HStack space="sm" className="items-center justify-between">
-            <HStack space="sm" className="flex-1 items-center">
-              <Image
-                source={require('../../../assets/images/brand-logo.png')}
-                style={{ width: 38, height: 38, borderRadius: 19 }}
-                contentFit="contain"
-                accessibilityLabel="Logo SisaRasa"
-              />
-              <VStack>
-                <Heading size="md" className="text-primary dark:text-primary-strong">
-                  SisaRasa Kurir
-                </Heading>
-                <Text size="xs" className="text-muted-foreground">
-                  {user?.name ?? 'Driver'} · Kota Kediri
-                </Text>
-              </VStack>
-            </HStack>
+            <VStack className="flex-1">
+              <Heading size="lg" className="text-foreground">
+                SisaRasa Kurir
+              </Heading>
+              <Text size="xs" className="text-muted-foreground">
+                {user?.name ?? 'Driver'} · Kota Kediri
+              </Text>
+            </VStack>
 
             <HStack space="xs" className="items-center">
               <Text
@@ -146,15 +135,13 @@ export default function DriverIncomingOrdersScreen() {
 
           {errorMessage && (
             <Alert variant="destructive">
-              <Ionicons name="alert-circle" size={18} color={colors.danger} />
               <AlertText className="text-xs">{errorMessage}</AlertText>
             </Alert>
           )}
 
           {!online ? (
-            <Card className="items-center p-6">
+            <Card className="items-center p-4">
               <VStack space="xs" className="items-center">
-                <Ionicons name="pause-circle-outline" size={30} color={colors.muted} />
                 <Text size="md" bold className="text-foreground">
                   Status Sedang Istirahat
                 </Text>
@@ -164,7 +151,7 @@ export default function DriverIncomingOrdersScreen() {
               </VStack>
             </Card>
           ) : loading ? (
-            <Card className="items-center p-6">
+            <Card className="items-center p-4">
               <VStack space="sm" className="items-center">
                 <Spinner size="small" color={colors.primaryContainer} />
                 <Text size="xs" className="text-muted-foreground">
@@ -173,9 +160,8 @@ export default function DriverIncomingOrdersScreen() {
               </VStack>
             </Card>
           ) : orders.length === 0 ? (
-            <Card className="items-center p-6">
+            <Card className="items-center p-4">
               <VStack space="xs" className="items-center">
-                <Ionicons name="bicycle-outline" size={30} color={colors.muted} />
                 <Text size="md" bold className="text-foreground">
                   Belum ada order delivery masuk
                 </Text>
@@ -185,7 +171,7 @@ export default function DriverIncomingOrdersScreen() {
               </VStack>
             </Card>
           ) : (
-            <VStack space="sm">
+            <VStack space="md">
               {orders.map((order) => {
                 const merchant = order.box?.merchant;
                 const edibility = getEdibilityMeta(
@@ -199,14 +185,10 @@ export default function DriverIncomingOrdersScreen() {
                   <Card key={order.id}>
                     <VStack space="sm">
                       <HStack className="items-center justify-between">
-                        <Badge
-                          className="px-2.5 py-0.5"
-                          style={{ backgroundColor: edibility.backgroundColor }}>
-                          <BadgeText className="text-[11px]" style={{ color: edibility.textColor }}>
-                            {edibility.shortLabel}
-                          </BadgeText>
-                        </Badge>
-                        <Text size="sm" bold className="text-secondary">
+                        <Text size="xs" className="text-muted-foreground">
+                          {edibility.shortLabel}
+                        </Text>
+                        <Text size="sm" bold className="text-foreground">
                           Ongkir +{formatRupiah(order.delivery_fee)}
                         </Text>
                       </HStack>
@@ -218,18 +200,12 @@ export default function DriverIncomingOrdersScreen() {
                       <Divider />
 
                       <VStack space="xs">
-                        <HStack space="xs" className="items-start">
-                          <Ionicons name="storefront" size={15} color={colors.primary} />
-                          <Text size="xs" className="flex-1 text-foreground leading-4">
-                            Ambil: {merchant?.store_name} — {merchant?.address ?? 'Outlet Kediri'}
-                          </Text>
-                        </HStack>
-                        <HStack space="xs" className="items-start">
-                          <Ionicons name="location" size={15} color={colors.secondary} />
-                          <Text size="xs" className="flex-1 text-foreground leading-4">
-                            Antar: {order.delivery_address ?? 'Alamat Pembeli'}
-                          </Text>
-                        </HStack>
+                        <Text size="sm" className="text-foreground">
+                          Ambil: {merchant?.store_name} — {merchant?.address ?? 'Outlet Kediri'}
+                        </Text>
+                        <Text size="sm" className="text-foreground">
+                          Antar: {order.delivery_address ?? 'Alamat Pembeli'}
+                        </Text>
                         {order.delivery_notes && (
                           <Text size="xs" className="text-muted-foreground">
                             Catatan: {order.delivery_notes}
@@ -242,15 +218,7 @@ export default function DriverIncomingOrdersScreen() {
                         onPress={() => void handleAcceptOrder(order.id)}
                         size="default"
                         variant="default">
-                        {busy ? (
-                          <ButtonSpinner color={colors.onPrimary} />
-                        ) : (
-                          <Ionicons
-                            name="checkmark-circle-outline"
-                            size={18}
-                            color={colors.onPrimary}
-                          />
-                        )}
+                        {busy && <ButtonSpinner color={colors.onPrimary} />}
                         <ButtonText size="sm">
                           {busy ? 'Mengambil...' : 'Ambil Tugas Pengantaran'}
                         </ButtonText>

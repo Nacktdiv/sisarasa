@@ -112,8 +112,7 @@ export default function OrderTrackingScreen() {
   return (
     <SafeAreaView className="flex-1 bg-background">
       <HStack
-        space="sm"
-        className="items-center justify-between border-b border-border bg-card px-4 py-2.5">
+        className="items-center justify-between gap-3 border-b border-border bg-card px-5 py-2">
         <Button
           accessibilityLabel="Kembali"
           onPress={() => router.back()}
@@ -133,20 +132,19 @@ export default function OrderTrackingScreen() {
         </Button>
       </HStack>
 
-      <Box className="px-4 pt-3">
+      <Box className="px-5 pt-3">
         <OfflineBanner onRetry={() => void loadTracking(false)} />
       </Box>
 
       {loading ? (
-        <VStack space="sm" className="flex-1 items-center justify-center p-6">
+        <VStack className="flex-1 items-center justify-center gap-3 p-4">
           <Spinner size="small" color={colors.primaryContainer} />
           <Text size="sm" className="text-muted-foreground">
             Memuat peta pengantaran live...
           </Text>
         </VStack>
       ) : errorMessage || !tracking ? (
-        <VStack space="md" className="flex-1 items-center justify-center p-6">
-          <Ionicons name="alert-circle-outline" size={28} color={colors.danger} />
+        <VStack className="flex-1 items-center justify-center gap-3 p-4">
           <Text size="md" bold className="text-foreground text-center">
             {errorMessage || 'Data tracking tidak ditemukan'}
           </Text>
@@ -155,8 +153,8 @@ export default function OrderTrackingScreen() {
           </Button>
         </VStack>
       ) : (
-        <ScrollView contentContainerStyle={{ padding: 16 }}>
-          <VStack space="md">
+        <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 16 }}>
+          <VStack className="gap-6">
             <LeafletMap
               height={300}
               deliveryStatus={tracking.delivery_status}
@@ -193,11 +191,10 @@ export default function OrderTrackingScreen() {
             />
 
             {/* Lifecycle Stepper */}
-            <Card>
-              <VStack space="md">
+            <Card className="p-4">
+              <VStack className="gap-3">
                 <HStack className="items-center justify-between">
                   <Badge
-                    className="px-2.5 py-0.5"
                     style={{ backgroundColor: statusMeta.backgroundColor }}>
                     <BadgeText className="text-xs" style={{ color: statusMeta.textColor }}>
                       {statusMeta.label}
@@ -208,11 +205,11 @@ export default function OrderTrackingScreen() {
                   </Text>
                 </HStack>
 
-                <HStack space="xs" className="items-start justify-between">
+                <HStack className="items-start justify-between gap-1">
                   {STEPS.map((step, idx) => {
                     const done = activeStepIndex >= idx;
                     return (
-                      <VStack key={step.key} space="xs" className="flex-1 items-center">
+                      <VStack key={step.key} className="flex-1 items-center gap-1">
                         <Box
                           className={`h-6 w-6 rounded-full items-center justify-center ${
                             done ? 'bg-primary' : 'bg-muted'
@@ -227,7 +224,7 @@ export default function OrderTrackingScreen() {
                         <Text
                           size="2xs"
                           bold={done}
-                          className={`text-center leading-3 ${
+                          className={`text-center ${
                             done ? 'text-foreground' : 'text-muted-foreground'
                           }`}
                           numberOfLines={2}>
@@ -249,21 +246,17 @@ export default function OrderTrackingScreen() {
             )}
 
             {/* Condition & Driver Info Card */}
-            <Card>
-              <VStack space="sm">
+            <Card className="p-4">
+              <VStack className="gap-3">
                 <HStack className="items-center justify-between">
                   <Heading size="sm" className="text-foreground">
                     Kondisi Paket
                   </Heading>
-                  <Badge
-                    className="px-2 py-0.5"
-                    style={{ backgroundColor: conditionMeta.backgroundColor }}>
-                    <BadgeText className="text-[11px]" style={{ color: conditionMeta.textColor }}>
-                      {conditionMeta.label}
-                    </BadgeText>
-                  </Badge>
+                  <Text size="xs" bold style={{ color: conditionMeta.textColor }}>
+                    {conditionMeta.label}
+                  </Text>
                 </HStack>
-                <Text size="xs" className="text-muted-foreground leading-4">
+                <Text size="xs" className="text-muted-foreground">
                   {tracking.food_condition_note ??
                     'Kurir akan memperbarui kondisi fisik paket saat mengambil dan mengantar pesanan.'}
                 </Text>
@@ -289,13 +282,12 @@ export default function OrderTrackingScreen() {
                         onPress={() => void Linking.openURL(`tel:${tracking.driver?.phone}`)}
                         size="sm"
                         variant="secondary">
-                        <Ionicons name="call-outline" size={14} color={colors.onPrimary} />
                         <ButtonText size="sm">Hubungi</ButtonText>
                       </Button>
                     )}
                   </HStack>
                 ) : (
-                  <Text size="xs" className="text-muted-foreground leading-4">
+                  <Text size="xs" className="text-muted-foreground">
                     {lifecycle === 'belum_dibayar'
                       ? 'Selesaikan pembayaran terlebih dahulu sebelum mencari kurir terdekat.'
                       : 'Menunggu kurir SisaRasa terdekat menerima pesanan Anda...'}
@@ -304,7 +296,7 @@ export default function OrderTrackingScreen() {
 
                 <Divider />
 
-                <VStack space="xs">
+                <VStack className="gap-1">
                   <Text size="xs" className="text-foreground">
                     Alamat Antar: {tracking.delivery_address ?? '-'}
                   </Text>
@@ -325,7 +317,6 @@ export default function OrderTrackingScreen() {
                 }
                 size="lg"
                 variant="outline">
-                <Ionicons name="star-outline" size={16} color={colors.primary} />
                 <ButtonText size="sm" className="text-primary dark:text-primary-strong">
                   Beri Rating &amp; Verifikasi Foto
                 </ButtonText>

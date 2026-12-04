@@ -226,23 +226,19 @@ export default function QualityClaimScreen() {
       consistencyVerdict === 'sesuai_klaim'
         ? {
             label: 'Sesuai Klaim Penjual',
-            variant: 'success' as const,
           }
         : consistencyVerdict === 'tidak_sesuai_klaim'
           ? {
               label: 'Tidak Sesuai Klaim',
-              variant: 'destructive' as const,
             }
           : {
               label: 'Sedang Dievaluasi',
-              variant: 'muted' as const,
             };
 
     return (
       <VStack space="md">
         {submitSuccess && (
           <Alert variant="success">
-            <Ionicons name="checkmark-circle-outline" size={18} color={colors.onSecondaryMuted} />
             <AlertText className="text-xs">
               Penilaian dan foto verifikasi berhasil dikirim untuk evaluasi AI.
             </AlertText>
@@ -256,7 +252,7 @@ export default function QualityClaimScreen() {
                 Hasil Verifikasi
               </Heading>
               <Badge
-                className="px-2.5 py-0.5"
+                
                 style={{ backgroundColor: claimMeta.backgroundColor }}>
                 <BadgeText className="text-xs" style={{ color: claimMeta.textColor }}>
                   {claimMeta.label}
@@ -301,12 +297,12 @@ export default function QualityClaimScreen() {
 
             <VStack space="xs">
               <HStack className="items-center justify-between">
-                <Text size="xs" bold className="text-primary dark:text-primary-strong">
-                  Evaluasi Kesesuaian AI
+                <Text size="xs" bold className="text-foreground">
+                  Evaluasi Kesesuaian
                 </Text>
-                <Badge variant={consistencyMeta.variant} className="px-2 py-0.5">
-                  <BadgeText className="text-[11px]">{consistencyMeta.label}</BadgeText>
-                </Badge>
+                <Text size="xs" className="text-muted-foreground">
+                  {consistencyMeta.label}
+                </Text>
               </HStack>
               <Text size="xs" className="text-foreground leading-4">
                 {aiSummary ??
@@ -333,7 +329,6 @@ export default function QualityClaimScreen() {
                 size="sm"
                 variant="outline"
                 className="flex-1">
-                <Ionicons name="refresh-outline" size={16} color={colors.primary} />
                 <ButtonText size="sm" className="text-primary dark:text-primary-strong">
                   Muat Ulang
                 </ButtonText>
@@ -352,7 +347,7 @@ export default function QualityClaimScreen() {
     <SafeAreaView className="flex-1 bg-background">
       <HStack
         space="sm"
-        className="items-center justify-between border-b border-border bg-card px-4 py-2.5">
+        className="items-center justify-between border-b border-border bg-card px-5 py-3">
         <Button
           accessibilityLabel="Kembali"
           onPress={() => router.back()}
@@ -369,12 +364,11 @@ export default function QualityClaimScreen() {
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
-          <VStack space="md">
+        <ScrollView contentContainerStyle={{ padding: 20 }} keyboardShouldPersistTaps="handled">
+          <VStack space="lg">
             {!authLoading && !user ? (
-              <Card className="items-center p-6">
+              <Card className="items-center p-4">
                 <VStack space="sm" className="items-center">
-                  <Ionicons name="person-circle-outline" size={28} color={colors.primary} />
                   <Text size="md" bold className="text-foreground text-center">
                     Masuk untuk mengirim verifikasi
                   </Text>
@@ -389,7 +383,7 @@ export default function QualityClaimScreen() {
                 </VStack>
               </Card>
             ) : loadingOrder ? (
-              <Card className="items-center p-6">
+              <Card className="items-center p-4">
                 <VStack space="sm" className="items-center">
                   <Spinner size="small" color={colors.primaryContainer} />
                   <Text size="xs" className="text-muted-foreground">
@@ -400,7 +394,6 @@ export default function QualityClaimScreen() {
             ) : loadError || !order ? (
               <Card className="items-center bg-destructive-muted p-6">
                 <VStack space="sm" className="items-center">
-                  <Ionicons name="alert-circle-outline" size={26} color={colors.danger} />
                   <Text size="md" bold className="text-foreground">
                     Pesanan Tidak Dapat Dimuat
                   </Text>
@@ -438,9 +431,8 @@ export default function QualityClaimScreen() {
                 {order.quality_claim ? (
                   renderExistingClaim(order)
                 ) : resolveOrderLifecycleStatus(order) !== 'diterima' ? (
-                  <Card className="items-center p-6">
+                  <Card className="items-center p-4">
                     <VStack space="sm" className="items-center">
-                      <Ionicons name="time-outline" size={26} color={colors.accent} />
                       <Text size="md" bold className="text-foreground">
                         Pesanan Belum Diterima
                       </Text>
@@ -461,9 +453,9 @@ export default function QualityClaimScreen() {
                           <Heading size="sm" className="text-foreground">
                             Bukti Foto Langsung
                           </Heading>
-                          <Badge variant="muted" className="px-2 py-0.5">
-                            <BadgeText className="text-[11px]">Tanpa Galeri</BadgeText>
-                          </Badge>
+                          <Text size="xs" className="text-muted-foreground">
+                            Tanpa galeri
+                          </Text>
                         </HStack>
 
                         {capturedUri ? (
@@ -480,7 +472,6 @@ export default function QualityClaimScreen() {
                               onPress={() => setCapturedUri(null)}
                               size="sm"
                               variant="outline">
-                              <Ionicons name="refresh-outline" size={16} color={colors.primary} />
                               <ButtonText
                                 size="sm"
                                 className="text-primary dark:text-primary-strong">
@@ -489,15 +480,14 @@ export default function QualityClaimScreen() {
                             </Button>
                           </VStack>
                         ) : !cameraPermission ? (
-                          <Box className="h-[180px] rounded-xl bg-muted items-center justify-center p-4 gap-2">
+                          <Box className="h-[180px] rounded-xl bg-muted items-center justify-center p-4 gap-3">
                             <Spinner size="small" color={colors.primaryContainer} />
                             <Text size="xs" className="text-muted-foreground">
                               Memeriksa izin kamera...
                             </Text>
                           </Box>
                         ) : !cameraPermission.granted ? (
-                          <Box className="rounded-xl bg-muted border border-border items-center justify-center p-5 gap-2.5">
-                            <Ionicons name="camera-outline" size={26} color={colors.primary} />
+                          <Box className="rounded-xl bg-muted border border-border items-center justify-center p-4 gap-3">
                             <Text size="sm" bold className="text-foreground">
                               Izin Kamera Diperlukan
                             </Text>
@@ -529,11 +519,6 @@ export default function QualityClaimScreen() {
                                 size="sm"
                                 variant="outline"
                                 className="flex-1">
-                                <Ionicons
-                                  name="camera-reverse-outline"
-                                  size={16}
-                                  color={colors.primary}
-                                />
                                 <ButtonText
                                   size="sm"
                                   className="text-primary dark:text-primary-strong">
@@ -563,11 +548,10 @@ export default function QualityClaimScreen() {
                     </Card>
 
                     {/* GPS Strip */}
-                    <Card size="sm">
+                    <Card>
                       <VStack space="xs">
                         <HStack className="items-center justify-between">
                           <HStack space="xs" className="items-center">
-                            <Ionicons name="location-outline" size={16} color={colors.secondary} />
                             <Text size="xs" bold className="text-foreground">
                               Lokasi GPS
                             </Text>
@@ -599,7 +583,7 @@ export default function QualityClaimScreen() {
                           <Heading size="sm" className="text-foreground">
                             Rating Bintang (Produk &amp; Toko)
                           </Heading>
-                          <HStack space="xs" className="items-center pt-1">
+                          <HStack space="xs" className="items-center">
                             {[1, 2, 3, 4, 5].map((starValue) => {
                               const selected = starValue <= rating;
                               return (
@@ -629,7 +613,7 @@ export default function QualityClaimScreen() {
                           <Heading size="sm" className="text-foreground">
                             Kesesuaian &amp; Pengajuan Refund
                           </Heading>
-                          <HStack space="sm" className="pt-1">
+                          <HStack space="sm">
                             <Button
                               onPress={() => setRefundRequested(false)}
                               size="sm"
@@ -698,7 +682,6 @@ export default function QualityClaimScreen() {
 
                     {submitError && (
                       <Alert variant="destructive">
-                        <Ionicons name="alert-circle-outline" size={18} color={colors.danger} />
                         <AlertText className="text-xs">{submitError}</AlertText>
                       </Alert>
                     )}
@@ -708,15 +691,7 @@ export default function QualityClaimScreen() {
                       onPress={() => void handleSubmitClaim()}
                       size="lg"
                       variant="default">
-                      {submitting ? (
-                        <ButtonSpinner color={colors.onPrimary} />
-                      ) : (
-                        <Ionicons
-                          name="shield-checkmark-outline"
-                          size={18}
-                          color={colors.onPrimary}
-                        />
-                      )}
+                      {submitting && <ButtonSpinner color={colors.onPrimary} />}
                       <ButtonText>
                         {submitting
                           ? 'Mengirim Penilaian...'
@@ -726,7 +701,7 @@ export default function QualityClaimScreen() {
                       </ButtonText>
                     </Button>
 
-                    <Text size="xs" className="text-muted-foreground text-center px-2 leading-4">
+                    <Text size="xs" className="text-muted-foreground text-center leading-4">
                       Foto dibandingkan AI terhadap klaim penjual. Persetujuan refund diputuskan oleh Mitra.
                     </Text>
                   </VStack>
