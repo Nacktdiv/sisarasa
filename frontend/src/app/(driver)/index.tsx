@@ -18,6 +18,7 @@ import { Text } from '@/components/ui/text';
 import { VStack } from '@/components/ui/vstack';
 import { Colors } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
+import { getFirstName, getTimeGreeting } from '@/lib/format';
 import { formatRupiah, getEdibilityMeta } from '@/lib/format';
 import {
   driverAcceptOrder,
@@ -107,13 +108,13 @@ export default function DriverIncomingOrdersScreen() {
         <VStack space="lg">
           {/* Driver Header & Online Switch */}
           <HStack space="sm" className="items-center justify-between">
-            <VStack className="flex-1">
-              <Heading size="lg" className="text-foreground">
-                SisaRasa Kurir
-              </Heading>
-              <Text size="xs" className="text-muted-foreground">
-                {user?.name ?? 'Driver'} · Kota Kediri
+            <VStack className="flex-1 gap-0.5">
+              <Text size="sm" className="text-foreground">
+                {getTimeGreeting()}
               </Text>
+              <Heading size="lg" className="text-primary dark:text-primary-strong">
+                {getFirstName(user?.name, 'Kurir')}!
+              </Heading>
             </VStack>
 
             <HStack space="xs" className="items-center">

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import * as Location from 'expo-location';
-import { Link } from 'expo-router';
+import { Link, router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshControl, useColorScheme } from 'react-native';
 
@@ -33,10 +33,18 @@ import {
   formatRupiah,
   getDiscountPercent,
   getEdibilityMeta,
+  getFirstName,
   getHalalBadgeColors,
   getHalalBadgeLabel,
+  getTimeGreeting,
+  resolveOrderLifecycleStatus,
 } from '@/lib/format';
-import { extractApiErrorMessage, fetchNearbyBoxes, resolveApiMediaUrl } from '@/services/api';
+import {
+  extractApiErrorMessage,
+  fetchNearbyBoxes,
+  fetchOrders,
+  resolveApiMediaUrl,
+} from '@/services/api';
 import type { EdibilityStatus, FulfillmentType, HalalStatus, SurpriseBox } from '@/types/sisarasa';
 
 const DEFAULT_KEDIRI_COORDS = {
@@ -63,8 +71,8 @@ export default function DiscoverScreen() {
   const { user } = useAuth();
 
   const [coords, setCoords] = useState(DEFAULT_KEDIRI_COORDS);
-  const [locationSource, setLocationSource] = useState<'gps' | 'default'>('default');
   const [locationReady, setLocationReady] = useState(false);
+  const [hasActiveOrder, setHasActiveOrder] = useState(false);
   const [preferredMode, setPreferredMode] = useState<FulfillmentType>('pickup');
   const [radiusKm, setRadiusKm] = useState<1 | 3 | 5>(3);
   const [halalFilter, setHalalFilter] = useState<'all' | HalalStatus>('all');
@@ -90,7 +98,6 @@ export default function DiscoverScreen() {
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
-        setLocationSource('default');
         return DEFAULT_KEDIRI_COORDS;
       }
 
@@ -102,10 +109,8 @@ export default function DiscoverScreen() {
         lng: position.coords.longitude,
       };
       setCoords(resolved);
-      setLocationSource('gps');
       return resolved;
     } catch {
-      setLocationSource('default');
       return DEFAULT_KEDIRI_COORDS;
     }
   }, []);
@@ -170,6 +175,41 @@ export default function DiscoverScreen() {
     void loadBoxes();
   }, [locationReady, loadBoxes]);
 
+  useFocusEffect(
+    useCallback(() => {
+      if (!user) {
+        setHasActiveOrder(false);
+        return;
+      }
+      let cancelled = false;
+      fetchOrders()
+        .then((response) => {
+          if (cancelled) {
+            return;
+          }
+          const activeStatuses = new Set([
+            'belum_dibayar',
+            'mencari_driver',
+            'diproses',
+            'diambil',
+            'diantar',
+          ]);
+          const active = response.data.some((order) =>
+            activeStatuses.has(resolveOrderLifecycleStatus(order)),
+          );
+          setHasActiveOrder(active);
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setHasActiveOrder(false);
+          }
+        });
+      return () => {
+        cancelled = true;
+      };
+    }, [user]),
+  );
+
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     const resolved = await resolveDeviceLocation();
@@ -190,32 +230,43 @@ export default function DiscoverScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      {/* Compact Header */}
-      <HStack
-        className="items-center justify-between gap-3 border-b border-border bg-card px-5 py-3">
-        <VStack className="flex-1 min-w-0 gap-1">
-          <Text size="xs" className="text-muted-foreground">
-            {preferredMode === 'delivery' ? 'Antar ke lokasi' : 'Outlet terdekat'}
-          </Text>
-          <Text size="sm" bold className="text-foreground" isTruncated numberOfLines={1}>
-            {locationSource === 'gps' ? 'GPS Aktif' : 'Kota Kediri'} · {radiusKm} km
-          </Text>
-        </VStack>
+      {/* Personal Greeting Header */}
+      <HStack className="items-center justify-between gap-3 bg-background px-5 pt-3 pb-2">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={user ? `Akun ${user.name}` : 'Masuk atau daftar akun'}
+          onPress={() => router.push('/login')}
+          className="flex-1 min-w-0 py-1">
+          <VStack className="gap-0.5">
+            <Text size="sm" className="text-foreground">
+              {getTimeGreeting()}
+            </Text>
+            <Heading
+              size="lg"
+              className="text-primary dark:text-primary-strong"
+              isTruncated
+              numberOfLines={1}>
+              {getFirstName(user?.name, 'Food Hero')}!
+            </Heading>
+          </VStack>
+        </Pressable>
 
-        <Link href="/login" asChild>
-          <Button
-            accessibilityLabel={user ? `Akun ${user.name}` : 'Masuk atau daftar'}
-            size="sm"
-            variant={user ? 'secondary' : 'outline'}>
-            <ButtonText size="sm" className={user ? '' : 'text-primary dark:text-primary-strong'}>
-              {user ? user.name.split(' ')[0] : 'Masuk'}
-            </ButtonText>
-          </Button>
-        </Link>
+        <Button
+          accessibilityLabel="Status pesanan dan notifikasi"
+          onPress={() => router.push(user ? '/(tabs)/orders' : '/login')}
+          size="icon"
+          variant="ghost">
+          <Box className="relative">
+            <Ionicons name="notifications-outline" size={22} color={colors.text} />
+            {hasActiveOrder && (
+              <Box className="absolute right-0 top-0 h-2 w-2 rounded-full bg-primary" />
+            )}
+          </Box>
+        </Button>
       </HStack>
 
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 20 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 20 }}
         keyboardShouldPersistTaps="handled"
         refreshControl={
           <RefreshControl

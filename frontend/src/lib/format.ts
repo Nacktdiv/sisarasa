@@ -293,11 +293,33 @@ export function getFoodConditionMeta(
         backgroundColor: colors.dangerMuted,
         textColor: colors.danger,
       };
-    default:
-      return {
-        label: 'Kemasan Utuh & Aman',
-        backgroundColor: colors.secondaryMuted,
-        textColor: colors.onSecondaryMuted,
-      };
+      default:
+        return {
+          label: 'Kemasan Utuh & Aman',
+          backgroundColor: colors.secondaryMuted,
+          textColor: colors.onSecondaryMuted,
+        };
   }
+}
+
+export function getTimeGreeting(now: Date = new Date()): string {
+  const hour = now.getHours();
+  if (hour >= 4 && hour < 11) {
+    return 'Selamat pagi,';
+  }
+  if (hour >= 11 && hour < 15) {
+    return 'Selamat siang,';
+  }
+  if (hour >= 15 && hour < 18) {
+    return 'Selamat sore,';
+  }
+  return 'Selamat malam,';
+}
+
+export function getFirstName(name?: string | null, fallback = 'Food Hero'): string {
+  const trimmed = name?.trim();
+  if (!trimmed) {
+    return fallback;
+  }
+  return trimmed.split(/\s+/)[0] || fallback;
 }

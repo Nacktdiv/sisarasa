@@ -53,9 +53,16 @@ export default function ImpactScreen() {
         }>
         <VStack className="gap-6">
           <VStack className="gap-1">
-            <Heading size="xl" className="text-foreground">
-              Dampak Food Hero
-            </Heading>
+            <HStack className="items-center justify-between gap-3">
+              <Heading size="xl" className="text-foreground flex-1">
+                Dampak Food Hero
+              </Heading>
+              {user && (
+                <Button onPress={() => router.push('/login')} size="sm" variant="outline">
+                  <ButtonText size="sm">Akun</ButtonText>
+                </Button>
+              )}
+            </HStack>
             <Text size="sm" className="text-muted-foreground">
               Setiap 1 Surprise Box setara ±0,5 kg pangan layak konsumsi dan ±1,25 kg CO2e tercegah.
             </Text>
