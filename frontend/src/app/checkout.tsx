@@ -210,9 +210,9 @@ export default function CheckoutScreen() {
       }
 
       await refreshUser();
-      if (fulfillmentType === 'delivery' && response.data.order?.id) {
+      if (response.data.order?.id) {
         router.replace({
-          pathname: '/orders/[id]/tracking',
+          pathname: '/orders/[id]',
           params: { id: String(response.data.order.id) },
         });
       } else {

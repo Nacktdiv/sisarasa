@@ -53,6 +53,15 @@ export function parseSisarasaDeepLink(rawUrl: string): SisarasaDeepLinkTarget | 
     };
   }
 
+  const orderDetailMatch = /^orders\/(\d+)$/i.exec(routeSegment);
+  if (orderDetailMatch) {
+    return {
+      href: `/orders/${orderDetailMatch[1]}`,
+      replace: false,
+      isPaymentCallback: false,
+    };
+  }
+
   const claimMatch = /^orders\/(\d+)\/claim$/i.exec(routeSegment);
   if (claimMatch) {
     return {
