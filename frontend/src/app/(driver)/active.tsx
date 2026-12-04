@@ -199,7 +199,9 @@ export default function DriverActiveDeliveryScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      <ScrollView contentContainerStyle={{ padding: 20 }} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 96 }}
+        keyboardShouldPersistTaps="handled">
         <VStack space="lg">
           <HStack className="items-center justify-between">
             <Heading size="xl" className="text-foreground">
