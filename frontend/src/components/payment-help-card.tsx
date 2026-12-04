@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
@@ -90,28 +89,25 @@ export function PaymentHelpCard({
   };
 
   return (
-    <Card size="sm" className="w-full bg-muted p-3.5">
-      <VStack space="sm">
-        <HStack space="xs" className="items-center">
-          <Ionicons name="card-outline" size={18} color={colors.primary} />
+    <Card size="sm" className="w-full p-4">
+      <VStack className="gap-3">
           <Text size="sm" bold className="text-foreground">
             Bantuan Pembayaran (Belum Dibayar)
           </Text>
-        </HStack>
 
-        <Text size="xs" className="text-muted-foreground leading-4">
+        <Text size="xs" className="text-muted-foreground ">
           {lockedUntil
             ? `Selesaikan sebelum ${formatDateTimeId(lockedUntil)}. Muat ulang link jika Snap gagal.`
             : 'Selesaikan pembayaran agar pesanan segera diproses.'}
         </Text>
 
         {infoMessage && (
-          <Alert variant="success" className="py-2 px-3">
+          <Alert variant="success">
             <AlertText className="text-xs">{infoMessage}</AlertText>
           </Alert>
         )}
         {errorMessage && (
-          <Alert variant="destructive" className="py-2 px-3">
+          <Alert variant="destructive">
             <AlertText className="text-xs">{errorMessage}</AlertText>
           </Alert>
         )}
@@ -123,9 +119,7 @@ export function PaymentHelpCard({
           size="default">
           {busyAction === 'retry_snap' ? (
             <ButtonSpinner color={colors.onPrimary} />
-          ) : (
-            <Ionicons name="refresh-circle-outline" size={18} color={colors.onPrimary} />
-          )}
+          ) : null}
           <ButtonText size="sm">
             {busyAction === 'retry_snap'
               ? 'Menyiapkan Link Baru...'
@@ -133,18 +127,16 @@ export function PaymentHelpCard({
           </ButtonText>
         </Button>
 
-        <HStack space="sm">
+        <HStack className="gap-3">
           <Button
             disabled={busyAction !== null}
             onPress={() => void runAction('sync_status')}
             variant="outline"
             size="default"
-            className="flex-1 px-3">
+            className="flex-1">
             {busyAction === 'sync_status' ? (
               <ButtonSpinner color={colors.primary} />
-            ) : (
-              <Ionicons name="sync-outline" size={15} color={colors.primary} />
-            )}
+            ) : null}
             <ButtonText size="sm" className="text-primary dark:text-primary-strong">
               {busyAction === 'sync_status' ? 'Mengecek...' : 'Cek Status'}
             </ButtonText>
@@ -156,12 +148,10 @@ export function PaymentHelpCard({
               onPress={() => void runAction('sandbox_confirm')}
               variant="secondary"
               size="default"
-              className="flex-1 px-3">
+              className="flex-1">
               {busyAction === 'sandbox_confirm' ? (
                 <ButtonSpinner color={colors.onPrimary} />
-              ) : (
-                <Ionicons name="checkmark-done-outline" size={15} color={colors.onPrimary} />
-              )}
+              ) : null}
               <ButtonText size="sm">
                 {busyAction === 'sandbox_confirm' ? 'Memproses...' : 'Lunas (Sandbox)'}
               </ButtonText>

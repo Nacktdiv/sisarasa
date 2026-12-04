@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { Alert, AlertText } from '@/components/ui/alert';
-import { Badge, BadgeText } from '@/components/ui/badge';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Divider } from '@/components/ui/divider';
@@ -107,17 +106,12 @@ export function FeedbackSectionCard({ authenticated }: FeedbackSectionCardProps)
 
   return (
     <Card className="p-4">
-      <VStack space="md">
-        <VStack space="xs">
-          <Heading size="md" className="text-foreground">
-            Feedback &amp; Laporan ke Admin
-          </Heading>
-          <Text size="xs" className="text-muted-foreground leading-4">
-            Laporkan kendala aplikasi, keluhan, atau saran perbaikan layanan.
-          </Text>
-        </VStack>
+      <VStack className="gap-3">
+        <Heading size="md" className="text-foreground">
+          Feedback &amp; Laporan ke Admin
+        </Heading>
 
-        <HStack space="xs" className="flex-wrap">
+        <HStack className="flex-wrap gap-1">
           {CATEGORY_OPTIONS.map((item) => {
             const active = category === item.id;
             return (
@@ -184,21 +178,21 @@ export function FeedbackSectionCard({ authenticated }: FeedbackSectionCardProps)
         </Button>
 
         {reports.length > 0 && (
-          <VStack space="sm" className="pt-1">
+          <VStack className="gap-3">
             <Divider />
             <Text size="sm" bold className="text-foreground">
               Riwayat Laporan ({reports.length})
             </Text>
             {reports.slice(0, 3).map((report, index) => (
-              <VStack key={report.id} space="xs">
+              <VStack key={report.id} className="gap-1">
                 {index > 0 && <Divider />}
-                <HStack space="sm" className="justify-between items-center pt-1">
+                <HStack className="justify-between items-center gap-3">
                   <Text size="xs" bold className="flex-1 text-foreground" numberOfLines={1}>
                     {report.subject}
                   </Text>
-                  <Badge variant="muted">
-                    <BadgeText>{STATUS_LABELS[report.status] ?? report.status}</BadgeText>
-                  </Badge>
+                  <Text size="xs" className="text-muted-foreground">
+                    {STATUS_LABELS[report.status] ?? report.status}
+                  </Text>
                 </HStack>
                 {report.admin_note && (
                   <Text size="xs" className="text-secondary-muted-foreground font-semibold">

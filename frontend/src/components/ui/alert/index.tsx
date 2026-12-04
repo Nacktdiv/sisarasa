@@ -10,7 +10,7 @@ import { Text, View } from 'react-native';
 const SCOPE = 'ALERT';
 
 const alertStyle = tva({
-  base: 'rounded-2xl border px-3.5 py-3 flex-row gap-2.5 items-start',
+  base: 'rounded-xl border px-3.5 py-3 flex-row gap-2.5 items-start',
   variants: {
     variant: {
       default: 'bg-card border-border',

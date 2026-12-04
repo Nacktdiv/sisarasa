@@ -12,7 +12,7 @@ export const UIProgress = createProgress({
 });
 
 const progressStyle = tva({
-  base: 'bg-primary/20 relative h-2 w-full overflow-hidden rounded-full',
+  base: 'bg-primary/20 relative h-2 w-full overflow-hidden rounded-xl',
   variants: {
     orientation: {
       horizontal: 'w-full h-2',
@@ -22,7 +22,7 @@ const progressStyle = tva({
 });
 
 const progressFilledTrackStyle = tva({
-  base: 'bg-primary  transition-all',
+  base: 'bg-primary rounded-xl transition-all',
   variants: {
     orientation: {
       horizontal: 'h-full',

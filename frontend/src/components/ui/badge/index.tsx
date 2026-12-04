@@ -10,7 +10,7 @@ import { Svg } from 'react-native-svg';
 const SCOPE = 'BADGE';
 
 const badgeStyle = tva({
-  base: 'flex-row items-center justify-center rounded-full px-2.5 py-1',
+  base: 'flex-row items-center justify-center rounded-xl px-2.5 py-1',
   variants: {
     variant: {
       default: 'bg-primary',

@@ -301,7 +301,7 @@ export function LeafletMap({
 
   return (
     <Box
-      className="w-full relative rounded-2xl border border-border overflow-hidden bg-background"
+      className="w-full relative rounded-xl border border-border overflow-hidden bg-background"
       style={{ height }}>
       {Platform.OS === 'web' ? (
         <iframe

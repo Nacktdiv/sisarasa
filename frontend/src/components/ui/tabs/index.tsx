@@ -29,7 +29,7 @@ const tabsStyle = tva({
 });
 
 const tabsListStyle = tva({
-  base: 'flex relative z-10 bg-muted p-1 rounded-lg',
+  base: 'flex relative z-10 bg-muted p-1 rounded-xl',
   variants: {
     orientation: {
       horizontal: 'flex-row',
@@ -43,7 +43,7 @@ const tabsTriggerStyle = tva({
   parentVariants: {
     variant: {
       underlined: '',
-      filled: 'rounded-lg',
+      filled: 'rounded-xl',
     },
   },
 });
@@ -63,7 +63,7 @@ const tabsContentStyle = tva({
 });
 
 const tabsContentWrapperStyle = tva({
-  base: 'overflow-hidden rounded-lg',
+  base: 'overflow-hidden rounded-xl',
 });
 
 const tabsIndicatorStyle = tva({
@@ -71,7 +71,7 @@ const tabsIndicatorStyle = tva({
   parentVariants: {
     variant: {
       underlined: 'border-b  border-primary',
-      filled: 'bg-background z-20  rounded-lg',
+      filled: 'bg-background z-20  rounded-xl',
     },
   },
 });

@@ -53,7 +53,7 @@ const modalBackdropStyle = tva({
 });
 
 const modalContentStyle = tva({
-  base: 'bg-background rounded-2xl overflow-hidden border border-border/80 p-6 max-h-[85vh]',
+  base: 'bg-background rounded-xl overflow-hidden border border-border/80 p-6 max-h-[85vh]',
   parentVariants: {
     size: {
       xs: 'w-[60%] max-w-[360px]',
@@ -70,7 +70,7 @@ const modalBodyStyle = tva({
 });
 
 const modalCloseButtonStyle = tva({
-  base: 'group/modal-close-button z-10 rounded data-[focus-visible=true]:web:bg-background/90 web:outline-0 cursor-pointer',
+  base: 'group/modal-close-button z-10 rounded-xl data-[focus-visible=true]:web:bg-background/90 web:outline-0 cursor-pointer',
 });
 
 const modalHeaderStyle = tva({
