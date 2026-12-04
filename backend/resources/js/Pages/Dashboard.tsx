@@ -1,15 +1,18 @@
 import { Link, router, useForm } from '@inertiajs/react';
 import {
     AlertCircle,
+    BarChart3,
     CheckCircle2,
     Leaf,
     Package,
     QrCode,
+    ScanLine,
     ShieldCheck,
-    Store,
+    TrendingUp,
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import DeliveryMap, { type ActiveDeliveryMapItem } from '@/Components/DeliveryMap';
+import QrScannerModal from '@/Components/QrScannerModal';
 import {
     Badge,
     BadgeText,
@@ -28,6 +31,8 @@ import {
     HStack,
     Input,
     InputField,
+    Progress,
+    ProgressFilledTrack,
     Switch,
     Table,
     TableBody,
@@ -41,10 +46,14 @@ import {
 import PortalLayout from '@/Layouts/PortalLayout';
 import {
     formatRupiah,
-    getHalalBadge,
     getOrderStatusBadge,
 } from '@/lib/format';
-import type { DashboardMerchantSummary, RecentOrderRow } from '@/types/portal';
+import type {
+    DashboardMerchantSummary,
+    RecentOrderRow,
+    RevenueChartPoint,
+    TopProductRow,
+} from '@/types/portal';
 
 interface DashboardProps {
     stats: {
@@ -59,6 +68,21 @@ interface DashboardProps {
     merchant: DashboardMerchantSummary | null;
     recentOrders: RecentOrderRow[];
     activeDeliveries?: ActiveDeliveryMapItem[];
+    revenueChart?: RevenueChartPoint[];
+    topProducts?: TopProductRow[];
+}
+
+function formatCompactRupiah(amount: number): string {
+    if (amount <= 0) {
+        return 'Rp 0';
+    }
+    if (amount >= 1_000_000) {
+        return `Rp ${(amount / 1_000_000).toFixed(1).replace(/\.0$/, '')}jt`;
+    }
+    if (amount >= 1_000) {
+        return `Rp ${Math.round(amount / 1_000)}rb`;
+    }
+    return formatRupiah(amount);
 }
 
 export default function Dashboard({
@@ -66,8 +90,11 @@ export default function Dashboard({
     merchant,
     recentOrders,
     activeDeliveries = [],
+    revenueChart = [],
+    topProducts = [],
 }: DashboardProps) {
     const [togglingMerchant, setTogglingMerchant] = useState(false);
+    const [scannerOpen, setScannerOpen] = useState(false);
 
     const verifyForm = useForm({
         qr_token: '',
@@ -88,6 +115,20 @@ export default function Dashboard({
         );
     };
 
+    const submitTokenVerification = (tokenValue: string) => {
+        const cleaned = tokenValue.trim();
+        if (!cleaned || verifyForm.processing) {
+            return;
+        }
+        verifyForm.setData('qr_token', cleaned);
+        verifyForm.transform(() => ({ qr_token: cleaned }));
+        verifyForm.post('/pickup/verify', {
+            preserveScroll: true,
+            onSuccess: () => verifyForm.reset('qr_token'),
+            onFinish: () => verifyForm.transform((data) => data),
+        });
+    };
+
     const handleVerifySubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         verifyForm.post('/pickup/verify', {
@@ -96,7 +137,9 @@ export default function Dashboard({
         });
     };
 
-    const halalBadge = merchant ? getHalalBadge(merchant.halal_status) : null;
+    const sevenDayRevenue = revenueChart.reduce((sum, point) => sum + point.revenue, 0);
+    const maxDailyRevenue = Math.max(1, ...revenueChart.map((point) => point.revenue));
+    const maxProductSold = Math.max(1, ...topProducts.map((item) => item.sold_count));
 
     return (
         <PortalLayout
@@ -105,38 +148,9 @@ export default function Dashboard({
             merchantActive={merchant?.is_active}
         >
             {/* Outlet Header */}
-            <Card as="section" variant="subtle">
+            <Card as="section" className='bg-transparent border-none sm:p-0'>
                 <Box className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
                     <VStack space="sm">
-                        <HStack space="sm" className="flex-wrap">
-                            {merchant ? (
-                                <>
-                                    <Badge variant={merchant.is_active ? 'success' : 'muted'}>
-                                        <span
-                                            className={`h-2 w-2 rounded-full ${
-                                                merchant.is_active ? 'bg-secondary' : 'bg-outline'
-                                            }`}
-                                            aria-hidden="true"
-                                        />
-                                        <BadgeText>
-                                            {merchant.is_active ? 'Outlet Aktif' : 'Outlet Nonaktif'}
-                                        </BadgeText>
-                                    </Badge>
-                                    {halalBadge && (
-                                        <span
-                                            className={`rounded-full px-2.5 py-1 text-xs font-semibold ${halalBadge.className}`}
-                                        >
-                                            {halalBadge.label}
-                                        </span>
-                                    )}
-                                </>
-                            ) : (
-                                <Badge variant="muted">
-                                    <BadgeText>Belum Ada Outlet Terdaftar</BadgeText>
-                                </Badge>
-                            )}
-                        </HStack>
-
                         <Heading as="h1" size="2xl">
                             {merchant ? merchant.store_name : 'Dashboard Operasional SisaRasa'}
                         </Heading>
@@ -175,240 +189,58 @@ export default function Dashboard({
                 </Box>
             </Card>
 
-            {/* Metric Strip */}
-            <section
-                aria-label="Ringkasan metrik operasional"
-                className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
-            >
-                <Card className="p-5 sm:p-5">
-                    <HStack className="justify-between">
-                        <Text size="xs" bold className="text-muted">
-                            Mitra UMKM Aktif
-                        </Text>
-                        <Store className="h-4 w-4 text-primary" aria-hidden="true" />
-                    </HStack>
-                    <Heading size="2xl" className="mt-3">
-                        {stats.merchantsCount}
-                    </Heading>
-                    <Text size="xs" muted className="mt-1">
-                        Terhubung di platform SisaRasa
-                    </Text>
-                </Card>
-
-                <Card className="p-5 sm:p-5">
-                    <HStack className="justify-between">
-                        <Text size="xs" bold className="text-muted">
-                            Stok Surprise Box
-                        </Text>
-                        <Package className="h-4 w-4 text-primary-container" aria-hidden="true" />
-                    </HStack>
-                    <Heading size="2xl" className="mt-3">
-                        {stats.totalStockAvailable} paket
-                    </Heading>
-                    <Text size="xs" muted className="mt-1">
-                        Dari {stats.activeBoxesCount} varian paket aktif
-                    </Text>
-                </Card>
-
-                <Card className="p-5 sm:p-5">
-                    <HStack className="justify-between">
-                        <Text size="xs" bold className="text-muted">
-                            Transaksi Rescue
-                        </Text>
-                        <QrCode className="h-4 w-4 text-tertiary" aria-hidden="true" />
-                    </HStack>
-                    <Heading size="2xl" className="mt-3">
-                        {stats.ordersCount}
-                    </Heading>
-                    <Text size="xs" muted className="mt-1">
-                        {stats.pendingPickupCount} pesanan siap diambil di kasir
-                    </Text>
-                </Card>
-
-                <Card className="p-5 sm:p-5">
-                    <HStack className="justify-between">
-                        <Text size="xs" bold className="text-muted">
-                            Emisi CO2e Tercegah
-                        </Text>
-                        <Leaf className="h-4 w-4 text-secondary" aria-hidden="true" />
-                    </HStack>
-                    <Heading size="2xl" className="mt-3">
-                        {stats.totalCo2SavedKg.toFixed(2)} kg
-                    </Heading>
-                    <Text size="xs" muted className="mt-1">
-                        Total omzet lunas {formatRupiah(stats.totalRevenue)}
-                    </Text>
-                </Card>
-            </section>
-
-            {/* Operational Workspace */}
+            {/* Primary Operational Workspace: Left (Metrics + Market Stock) & Right (Verify + Recent Orders) */}
             <Box className="grid gap-6 lg:grid-cols-12">
-                <VStack space="2xl" className="lg:col-span-7">
-                    {/* QR Verify */}
-                    <Card as="section">
-                        <VStack space="lg">
-                            <HStack space="md">
-                                <Box className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-container text-primary">
-                                    <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-                                </Box>
-                                <VStack>
-                                    <Heading as="h2" size="lg">
-                                        Verifikasi Pengambilan di Kasir
-                                    </Heading>
-                                    <Text size="xs" muted>
-                                        Masukkan kode QR atau token pesanan dari aplikasi pembeli Food Hero
-                                    </Text>
-                                </VStack>
+                {/* Left Column */}
+                <VStack space="2xl" className="lg:col-span-6">
+                    <section
+                        aria-label="Ringkasan metrik operasional"
+                        className="grid gap-4 sm:grid-cols-2"
+                    >
+                        <Card className="p-5 sm:p-5">
+                            <HStack className="justify-between">
+                                <Text size="xs" bold className="text-muted">
+                                    Stok Produk
+                                </Text>
+                                <Package
+                                    className="h-4 w-4 text-primary-container"
+                                    aria-hidden="true"
+                                />
                             </HStack>
+                            <Heading size="2xl" className="mt-3">
+                                {stats.totalStockAvailable} paket
+                            </Heading>
+                            <Text size="xs" muted className="mt-1">
+                                Dari {stats.activeBoxesCount} varian paket aktif
+                            </Text>
+                        </Card>
 
-                            <form onSubmit={handleVerifySubmit} noValidate>
-                                <FormControl isInvalid={Boolean(verifyForm.errors.qr_token)}>
-                                    <FormControlLabel htmlFor="qr_token_input">
-                                        <FormControlLabelText>Kode Token QR Pesanan</FormControlLabelText>
-                                    </FormControlLabel>
-                                    <Box className="flex flex-col gap-3 sm:flex-row">
-                                        <Input className="flex-1">
-                                            <QrCode
-                                                className="h-4 w-4 shrink-0 text-muted"
-                                                aria-hidden="true"
-                                            />
-                                            <InputField
-                                                id="qr_token_input"
-                                                type="text"
-                                                embedded
-                                                value={verifyForm.data.qr_token}
-                                                onChange={(event) =>
-                                                    verifyForm.setData('qr_token', event.target.value)
-                                                }
-                                                placeholder="Contoh: SSR-ORDER-0001"
-                                                aria-invalid={Boolean(verifyForm.errors.qr_token)}
-                                                aria-describedby={
-                                                    verifyForm.errors.qr_token
-                                                        ? 'qr_token_error'
-                                                        : undefined
-                                                }
-                                                className="font-semibold placeholder:font-normal"
-                                            />
-                                        </Input>
-                                        <Button
-                                            type="submit"
-                                            disabled={verifyForm.processing}
-                                            className="rounded-xl"
-                                        >
-                                            {verifyForm.processing ? (
-                                                <ButtonSpinner />
-                                            ) : (
-                                                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                                            )}
-                                            <ButtonText>
-                                                {verifyForm.processing
-                                                    ? 'Memverifikasi...'
-                                                    : 'Verifikasi & Serahkan'}
-                                            </ButtonText>
-                                        </Button>
-                                    </Box>
+                        <Card className="p-5 sm:p-5">
+                            <HStack className="justify-between">
+                                <Text size="xs" bold className="text-muted">
+                                    Emisi CO2 Tercegah
+                                </Text>
+                                <Leaf className="h-4 w-4 text-secondary" aria-hidden="true" />
+                            </HStack>
+                            <Heading size="2xl" className="mt-3">
+                                {stats.totalCo2SavedKg.toFixed(2)} kg
+                            </Heading>
+                            <Text size="xs" muted className="mt-1">
+                                Total omzet lunas {formatRupiah(stats.totalRevenue)}
+                            </Text>
+                        </Card>
+                    </section>
 
-                                    {verifyForm.errors.qr_token && (
-                                        <FormControlError id="qr_token_error">
-                                            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                            <FormControlErrorText>
-                                                {verifyForm.errors.qr_token}
-                                            </FormControlErrorText>
-                                        </FormControlError>
-                                    )}
-                                </FormControl>
-                            </form>
-                        </VStack>
-                    </Card>
-
-                    {/* Recent Orders */}
+                    {/* Stok Surplus Market */}
                     <Card as="section">
                         <VStack space="lg">
                             <HStack className="justify-between">
                                 <VStack>
                                     <Heading as="h2" size="md">
-                                        Antrean Pesanan Terbaru
+                                        Stok Surplus Market
                                     </Heading>
                                     <Text size="xs" muted>
-                                        Riwayat transaksi tercatat di database
-                                    </Text>
-                                </VStack>
-                                <Link
-                                    href="/analitik"
-                                    className="text-xs font-bold text-primary hover:underline"
-                                >
-                                    Lihat Analitik
-                                </Link>
-                            </HStack>
-
-                            {recentOrders.length === 0 ? (
-                                <Box className="rounded-xl border border-dashed border-outline-variant bg-surface-container-low p-6 text-center">
-                                    <Text size="sm" bold>
-                                        Belum ada transaksi pesanan masuk
-                                    </Text>
-                                    <Text size="xs" muted className="mt-1">
-                                        Pesanan pembeli di aplikasi mobile akan tampil beserta token QR.
-                                    </Text>
-                                </Box>
-                            ) : (
-                                <Box className="overflow-x-auto">
-                                    <Table>
-                                        <TableHeader>
-                                            <TableRow className="bg-transparent">
-                                                <TableHead className="pl-0">Token QR</TableHead>
-                                                <TableHead>Pembeli &amp; Paket</TableHead>
-                                                <TableHead>Total</TableHead>
-                                                <TableHead className="pr-0">Status</TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {recentOrders.map((order) => {
-                                                const badge = getOrderStatusBadge(order.order_status);
-                                                return (
-                                                    <TableRow key={order.id}>
-                                                        <TableData className="pl-0 font-mono text-xs font-semibold">
-                                                            {order.qr_token}
-                                                        </TableData>
-                                                        <TableData>
-                                                            <Text size="sm" bold>
-                                                                {order.box_title}
-                                                            </Text>
-                                                            <Text size="xs" muted>
-                                                                {order.buyer_name}
-                                                            </Text>
-                                                        </TableData>
-                                                        <TableData className="font-semibold">
-                                                            {formatRupiah(order.total_paid)}
-                                                        </TableData>
-                                                        <TableData className="pr-0">
-                                                            <span
-                                                                className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge.className}`}
-                                                            >
-                                                                {badge.label}
-                                                            </span>
-                                                        </TableData>
-                                                    </TableRow>
-                                                );
-                                            })}
-                                        </TableBody>
-                                    </Table>
-                                </Box>
-                            )}
-                        </VStack>
-                    </Card>
-                </VStack>
-
-                {/* Live Surplus Inventory */}
-                <Box className="lg:col-span-5">
-                    <Card as="section">
-                        <VStack space="lg">
-                            <HStack className="justify-between">
-                                <VStack>
-                                    <Heading as="h2" size="md">
-                                        Stok Surplus Outlet
-                                    </Heading>
-                                    <Text size="xs" muted>
-                                        Paket Surprise Box aktif
+                                        Paket Surprise Box aktif di market
                                     </Text>
                                 </VStack>
                                 <Link
@@ -461,12 +293,18 @@ export default function Dashboard({
                                                                   : 'success'
                                                         }
                                                     >
-                                                        <BadgeText>Tersisa {box.stock_available}</BadgeText>
+                                                        <BadgeText>
+                                                            Tersisa {box.stock_available}
+                                                        </BadgeText>
                                                     </Badge>
                                                 </HStack>
                                                 <HStack className="justify-between text-xs">
                                                     <HStack space="sm">
-                                                        <Text size="xs" bold className="text-primary">
+                                                        <Text
+                                                            size="xs"
+                                                            bold
+                                                            className="text-primary"
+                                                        >
                                                             {formatRupiah(box.discount_price)}
                                                         </Text>
                                                         <Text
@@ -488,7 +326,403 @@ export default function Dashboard({
                             )}
                         </VStack>
                     </Card>
-                </Box>
+                </VStack>
+
+                {/* Right Column */}
+                <VStack space="2xl" className="lg:col-span-6">
+                    {/* QR Verify */}
+                    <Card as="section">
+                        <VStack space="lg">
+                            <HStack className="flex-wrap justify-between gap-3">
+                                <HStack space="md">
+                                    <Box className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-container text-primary">
+                                        <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                                    </Box>
+                                    <VStack>
+                                        <Heading as="h2" size="lg">
+                                            Verifikasi Pengambilan di Kasir
+                                        </Heading>
+                                        <Text size="xs" muted>
+                                            Scan QR Code atau masukkan kode token pesanan pembeli Food Hero
+                                        </Text>
+                                    </VStack>
+                                </HStack>
+
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    disabled={verifyForm.processing}
+                                    onClick={() => setScannerOpen(true)}
+                                    className="rounded-xl"
+                                >
+                                    <ScanLine
+                                        className="h-4 w-4 text-primary"
+                                        aria-hidden="true"
+                                    />
+                                    <ButtonText>Scan QR</ButtonText>
+                                </Button>
+                            </HStack>
+
+                            <form onSubmit={handleVerifySubmit} noValidate>
+                                <FormControl isInvalid={Boolean(verifyForm.errors.qr_token)}>
+                                    <FormControlLabel htmlFor="qr_token_input">
+                                        <FormControlLabelText>
+                                            Kode Token QR Pesanan
+                                        </FormControlLabelText>
+                                    </FormControlLabel>
+                                    <Box className="flex flex-col gap-3 sm:flex-row">
+                                        <Input className="flex-1">
+                                            <QrCode
+                                                className="h-4 w-4 shrink-0 text-muted"
+                                                aria-hidden="true"
+                                            />
+                                            <InputField
+                                                id="qr_token_input"
+                                                type="text"
+                                                embedded
+                                                value={verifyForm.data.qr_token}
+                                                onChange={(event) =>
+                                                    verifyForm.setData(
+                                                        'qr_token',
+                                                        event.target.value,
+                                                    )
+                                                }
+                                                placeholder="Contoh: SSR-ORDER-0001"
+                                                aria-invalid={Boolean(verifyForm.errors.qr_token)}
+                                                aria-describedby={
+                                                    verifyForm.errors.qr_token
+                                                        ? 'qr_token_error'
+                                                        : undefined
+                                                }
+                                                className="font-semibold placeholder:font-normal"
+                                            />
+                                        </Input>
+                                        <Button
+                                            type="submit"
+                                            disabled={verifyForm.processing}
+                                            className="rounded-xl"
+                                        >
+                                            {verifyForm.processing ? (
+                                                <ButtonSpinner />
+                                            ) : (
+                                                <CheckCircle2
+                                                    className="h-4 w-4"
+                                                    aria-hidden="true"
+                                                />
+                                            )}
+                                            <ButtonText>
+                                                {verifyForm.processing
+                                                    ? 'Memverifikasi...'
+                                                    : 'Verifikasi & Serahkan'}
+                                            </ButtonText>
+                                        </Button>
+                                    </Box>
+
+                                    {verifyForm.errors.qr_token && (
+                                        <FormControlError id="qr_token_error">
+                                            <AlertCircle
+                                                className="h-4 w-4 shrink-0"
+                                                aria-hidden="true"
+                                            />
+                                            <FormControlErrorText>
+                                                {verifyForm.errors.qr_token}
+                                            </FormControlErrorText>
+                                        </FormControlError>
+                                    )}
+                                </FormControl>
+                            </form>
+                        </VStack>
+                    </Card>
+
+                    {/* Recent Orders */}
+                    <Card as="section">
+                        <VStack space="lg">
+                            <HStack className="justify-between">
+                                <VStack>
+                                    <Heading as="h2" size="md">
+                                        Antrean Pesanan Terbaru
+                                    </Heading>
+                                    <Text size="xs" muted>
+                                        Riwayat transaksi tercatat di database
+                                    </Text>
+                                </VStack>
+                                <Link
+                                    href="/analitik"
+                                    className="text-xs font-bold text-primary hover:underline"
+                                >
+                                    Lihat Analitik
+                                </Link>
+                            </HStack>
+
+                            {recentOrders.length === 0 ? (
+                                <Box className="rounded-xl border border-dashed border-outline-variant bg-surface-container-low p-6 text-center">
+                                    <Text size="sm" bold>
+                                        Belum ada transaksi pesanan masuk
+                                    </Text>
+                                    <Text size="xs" muted className="mt-1">
+                                        Pesanan pembeli di aplikasi mobile akan tampil beserta token QR.
+                                    </Text>
+                                </Box>
+                            ) : (
+                                <Box className="overflow-x-auto">
+                                    <Table>
+                                        <TableHeader>
+                                            <TableRow className="bg-transparent">
+                                                <TableHead className="pl-0">Token QR</TableHead>
+                                                <TableHead>Pembeli &amp; Paket</TableHead>
+                                                <TableHead>Total</TableHead>
+                                                <TableHead className="pr-0">Status</TableHead>
+                                            </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                            {recentOrders.map((order) => {
+                                                const badge = getOrderStatusBadge(
+                                                    order.order_status,
+                                                );
+                                                return (
+                                                    <TableRow key={order.id}>
+                                                        <TableData className="pl-0 font-mono text-xs font-semibold">
+                                                            {order.qr_token}
+                                                        </TableData>
+                                                        <TableData>
+                                                            <Text size="sm" bold>
+                                                                {order.box_title}
+                                                            </Text>
+                                                            <Text size="xs" muted>
+                                                                {order.buyer_name}
+                                                            </Text>
+                                                        </TableData>
+                                                        <TableData className="font-semibold">
+                                                            {formatRupiah(order.total_paid)}
+                                                        </TableData>
+                                                        <TableData className="pr-0">
+                                                            <span
+                                                                className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge.className}`}
+                                                            >
+                                                                {badge.label}
+                                                            </span>
+                                                        </TableData>
+                                                    </TableRow>
+                                                );
+                                            })}
+                                        </TableBody>
+                                    </Table>
+                                </Box>
+                            )}
+                        </VStack>
+                    </Card>
+                </VStack>
+            </Box>
+
+            {/* Revenue Chart (Left) & Top Products (Right) */}
+            <Box className="grid gap-6 lg:grid-cols-12">
+                {/* Grafik Pendapatan */}
+                <Card as="section" className="lg:col-span-6">
+                    <VStack space="lg">
+                        <HStack className="flex-wrap items-start justify-between gap-2">
+                            <VStack>
+                                <HStack space="sm">
+                                    <BarChart3
+                                        className="h-4 w-4 text-primary"
+                                        aria-hidden="true"
+                                    />
+                                    <Heading as="h2" size="md">
+                                        Grafik Pendapatan (7 Hari Terakhir)
+                                    </Heading>
+                                </HStack>
+                                <Text size="xs" muted>
+                                    Pendapatan pesanan lunas per hari
+                                </Text>
+                            </VStack>
+                            <VStack className="items-end">
+                                <Text size="xs" className="font-medium text-muted">
+                                    Total 7 Hari
+                                </Text>
+                                <Heading size="md" className="text-primary">
+                                    {formatRupiah(sevenDayRevenue)}
+                                </Heading>
+                            </VStack>
+                        </HStack>
+
+                        {revenueChart.length === 0 ? (
+                            <Box className="rounded-xl border border-dashed border-outline-variant bg-surface-container-low p-6 text-center">
+                                <Text size="sm" bold>
+                                    Data grafik belum tersedia
+                                </Text>
+                            </Box>
+                        ) : (
+                            <VStack space="sm">
+                                <Box
+                                    role="img"
+                                    aria-label={`Grafik pendapatan 7 hari terakhir dengan total ${formatRupiah(sevenDayRevenue)}`}
+                                    className="grid grid-cols-7 items-end gap-2 pt-2 sm:gap-3"
+                                >
+                                    {revenueChart.map((point) => {
+                                        const heightPct =
+                                            point.revenue > 0
+                                                ? Math.max(
+                                                      12,
+                                                      Math.round(
+                                                          (point.revenue / maxDailyRevenue) * 100,
+                                                      ),
+                                                  )
+                                                : 0;
+                                        return (
+                                            <VStack
+                                                key={point.date}
+                                                space="xs"
+                                                className="items-center"
+                                                title={`${point.short_date}: ${formatRupiah(point.revenue)} (${point.orders_count} pesanan)`}
+                                            >
+                                                <Text
+                                                    size="2xs"
+                                                    bold
+                                                    className={
+                                                        point.revenue > 0
+                                                            ? 'text-primary'
+                                                            : 'text-muted'
+                                                    }
+                                                >
+                                                    {point.revenue > 0
+                                                        ? formatCompactRupiah(point.revenue)
+                                                        : '-'}
+                                                </Text>
+                                                <Box className="flex h-36 w-full items-end rounded-xl bg-surface-container-low p-1">
+                                                    <Box
+                                                        className={`w-full rounded-lg transition-all ${
+                                                            point.revenue > 0
+                                                                ? 'bg-primary-container'
+                                                                : 'h-1 bg-outline-variant/60'
+                                                        }`}
+                                                        style={
+                                                            point.revenue > 0
+                                                                ? { height: `${heightPct}%` }
+                                                                : undefined
+                                                        }
+                                                    />
+                                                </Box>
+                                                <VStack className="items-center">
+                                                    <Text size="xs" bold>
+                                                        {point.day_label}
+                                                    </Text>
+                                                    <Text size="2xs" muted>
+                                                        {point.short_date}
+                                                    </Text>
+                                                </VStack>
+                                            </VStack>
+                                        );
+                                    })}
+                                </Box>
+
+                                {sevenDayRevenue === 0 && (
+                                    <Text size="xs" muted className="pt-1 text-center">
+                                        Belum ada transaksi lunas pada 7 hari terakhir.
+                                    </Text>
+                                )}
+                            </VStack>
+                        )}
+                    </VStack>
+                </Card>
+
+                {/* Top Produk */}
+                <Card as="section" className="lg:col-span-6">
+                    <VStack space="lg">
+                        <HStack className="justify-between">
+                            <VStack>
+                                <HStack space="sm">
+                                    <TrendingUp
+                                        className="h-4 w-4 text-secondary"
+                                        aria-hidden="true"
+                                    />
+                                    <Heading as="h2" size="md">
+                                        Top Produk
+                                    </Heading>
+                                </HStack>
+                                <Text size="xs" muted>
+                                    Peringkat penjualan Surprise Box tertinggi
+                                </Text>
+                            </VStack>
+                            <Link
+                                href="/stok"
+                                className="text-xs font-bold text-primary hover:underline"
+                            >
+                                Kelola Produk
+                            </Link>
+                        </HStack>
+
+                        {topProducts.length === 0 ? (
+                            <Box className="rounded-xl border border-dashed border-outline-variant bg-surface-container-low p-6 text-center">
+                                <Text size="sm" bold>
+                                    Belum ada produk terdaftar
+                                </Text>
+                                <Text size="xs" muted className="mt-1">
+                                    Tambahkan produk di menu Kelola Stok Surplus untuk memantau performa penjualan.
+                                </Text>
+                            </Box>
+                        ) : (
+                            <VStack space="md">
+                                {topProducts.map((product, index) => {
+                                    const sharePct =
+                                        product.sold_count > 0
+                                            ? Math.round(
+                                                  (product.sold_count / maxProductSold) * 100,
+                                              )
+                                            : 0;
+                                    return (
+                                        <VStack key={product.id} space="xs">
+                                            {index > 0 && <Divider className="mb-1" />}
+                                            <HStack className="items-center justify-between gap-2">
+                                                <HStack space="sm" className="min-w-0 flex-1">
+                                                    <Box className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-container text-xs font-bold text-primary">
+                                                        {index + 1}
+                                                    </Box>
+                                                    <Text size="sm" bold isTruncated>
+                                                        {product.title}
+                                                    </Text>
+                                                </HStack>
+                                                <Badge
+                                                    variant={
+                                                        product.sold_count > 0 ? 'success' : 'muted'
+                                                    }
+                                                >
+                                                    <BadgeText>
+                                                        {product.sold_count} terjual
+                                                    </BadgeText>
+                                                </Badge>
+                                            </HStack>
+
+                                            <Progress
+                                                value={sharePct}
+                                                size="sm"
+                                                aria-label={`Proporsi penjualan ${product.title}`}
+                                            >
+                                                <ProgressFilledTrack tone="primary" />
+                                            </Progress>
+
+                                            <HStack className="justify-between text-xs">
+                                                <Text size="xs" muted>
+                                                    Pendapatan:{' '}
+                                                    <Text
+                                                        as="span"
+                                                        size="xs"
+                                                        bold
+                                                        className="text-on-surface"
+                                                    >
+                                                        {formatRupiah(product.revenue)}
+                                                    </Text>
+                                                </Text>
+                                                <Text size="xs" muted>
+                                                    Sisa stok: {product.stock_available}
+                                                </Text>
+                                            </HStack>
+                                        </VStack>
+                                    );
+                                })}
+                            </VStack>
+                        )}
+                    </VStack>
+                </Card>
             </Box>
 
             {/* Active Delivery Monitor */}
@@ -535,6 +769,12 @@ export default function Dashboard({
                     />
                 </VStack>
             </Card>
+
+            <QrScannerModal
+                isOpen={scannerOpen}
+                onClose={() => setScannerOpen(false)}
+                onDetected={submitTokenVerification}
+            />
         </PortalLayout>
     );
 }

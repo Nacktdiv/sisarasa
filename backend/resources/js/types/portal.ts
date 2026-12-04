@@ -67,6 +67,24 @@ export interface RecentOrderRow {
     box_title: string;
 }
 
+export interface RevenueChartPoint {
+    date: string;
+    day_label: string;
+    short_date: string;
+    revenue: number;
+    orders_count: number;
+}
+
+export interface TopProductRow {
+    id: number;
+    title: string;
+    sold_count: number;
+    revenue: number;
+    discount_price: number;
+    stock_available: number;
+    is_active: boolean;
+}
+
 export interface StockBoxRow {
     id: number;
     merchant_id: number;

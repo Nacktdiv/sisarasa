@@ -11,6 +11,7 @@
         "@gluestack-ui/core": "^5.0.16",
         "@gluestack-ui/utils": "^5.0.6",
         "@inertiajs/react": "^3.11.0",
+        "jsqr": "^1.4.0",
         "leaflet": "^1.9.4",
         "lucide-react": "^1.85.0",
         "react": "^19.3.1",
