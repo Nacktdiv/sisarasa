@@ -102,6 +102,73 @@ class PortalController extends Controller
 
         $pickedUpMerchantOrders = (clone $orderBaseQuery)->where('order_status', 'picked_up')->count();
 
+        $tz = 'Asia/Jakarta';
+        $todayLocal = now($tz)->startOfDay();
+        $startLocal = $todayLocal->copy()->subDays(6);
+
+        $paidWindowOrders = (clone $orderBaseQuery)
+            ->where('payment_status', 'paid')
+            ->where('created_at', '>=', $startLocal->copy()->utc())
+            ->get(['id', 'total_paid', 'created_at']);
+
+        $revenueByDate = [];
+        $ordersByDate = [];
+        foreach ($paidWindowOrders as $paidOrder) {
+            if (! $paidOrder->created_at) {
+                continue;
+            }
+            $dateKey = $paidOrder->created_at->copy()->timezone($tz)->format('Y-m-d');
+            $revenueByDate[$dateKey] = ($revenueByDate[$dateKey] ?? 0.0) + (float) $paidOrder->total_paid;
+            $ordersByDate[$dateKey] = ($ordersByDate[$dateKey] ?? 0) + 1;
+        }
+
+        $monthShort = [
+            1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'Mei', 6 => 'Jun',
+            7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des',
+        ];
+        $revenueChart = [];
+        for ($offset = 0; $offset < 7; $offset++) {
+            $day = $startLocal->copy()->addDays($offset);
+            $dateKey = $day->format('Y-m-d');
+            $dayLabel = SurpriseBox::ORDER_DAY_LABELS[(int) $day->dayOfWeekIso] ?? $day->format('D');
+            $shortDate = $day->format('d') . ' ' . ($monthShort[(int) $day->month] ?? $day->format('M'));
+            $revenueChart[] = [
+                'date' => $dateKey,
+                'day_label' => $dayLabel,
+                'short_date' => $shortDate,
+                'revenue' => round((float) ($revenueByDate[$dateKey] ?? 0.0), 2),
+                'orders_count' => (int) ($ordersByDate[$dateKey] ?? 0),
+            ];
+        }
+
+        $topProductsQuery = SurpriseBox::query();
+        if (! $isAdmin) {
+            $topProductsQuery->whereIn('merchant_id', $scopedMerchantIds);
+        }
+        $topProducts = $topProductsQuery
+            ->withCount([
+                'orders as sold_count' => fn ($query) => $query->where('payment_status', 'paid'),
+            ])
+            ->withSum(
+                ['orders as total_revenue' => fn ($query) => $query->where('payment_status', 'paid')],
+                'total_paid',
+            )
+            ->orderByDesc('sold_count')
+            ->orderByDesc('total_revenue')
+            ->orderBy('id')
+            ->limit(5)
+            ->get()
+            ->map(fn (SurpriseBox $box) => [
+                'id' => $box->id,
+                'title' => $box->title,
+                'sold_count' => (int) ($box->sold_count ?? 0),
+                'revenue' => (float) ($box->total_revenue ?? 0),
+                'discount_price' => (float) $box->discount_price,
+                'stock_available' => (int) $box->stock_available,
+                'is_active' => (bool) $box->is_active,
+            ])
+            ->values();
+
         return Inertia::render('Dashboard', [
             'stats' => [
                 'merchantsCount' => (clone $merchantScopeQuery)->where('is_active', true)->count(),
@@ -142,6 +209,8 @@ class PortalController extends Controller
             ] : null,
             'recentOrders' => $recentOrders,
             'activeDeliveries' => $activeDeliveries,
+            'revenueChart' => $revenueChart,
+            'topProducts' => $topProducts,
         ]);
     }
 
