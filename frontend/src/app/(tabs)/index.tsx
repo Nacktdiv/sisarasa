@@ -1,12 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import * as Location from 'expo-location';
-import { Link, router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshControl, useColorScheme } from 'react-native';
 
+import { BoxDetailModal } from '@/components/box-detail-modal';
 import { OfflineBanner } from '@/components/offline-banner';
-import { Badge, BadgeText } from '@/components/ui/badge';
 import { Box } from '@/components/ui/box';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -30,10 +30,7 @@ import { Colors } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import {
   formatRupiah,
-  getDiscountPercent,
-  getEdibilityMeta,
   getFirstName,
-  getHalalBadgeLabel,
   getTimeGreeting,
   resolveOrderLifecycleStatus,
 } from '@/lib/format';
@@ -78,6 +75,7 @@ export default function DiscoverScreen() {
   const [debouncedQuery, setDebouncedQuery] = useState('');
 
   const [boxes, setBoxes] = useState<SurpriseBox[]>([]);
+  const [selectedBox, setSelectedBox] = useState<SurpriseBox | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -269,7 +267,7 @@ export default function DiscoverScreen() {
       </HStack>
 
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 20 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 96 }}
         keyboardShouldPersistTaps="handled"
         refreshControl={
           <RefreshControl
@@ -417,137 +415,100 @@ export default function DiscoverScreen() {
               </VStack>
             </Card>
           ) : (
-            <VStack className="gap-3">
+            <Box className="flex-row flex-wrap justify-between gap-y-3">
               {boxes.map((box) => {
-                const merchant = box.merchant;
-                if (!merchant) {
+                if (!box.merchant) {
                   return null;
                 }
-                const discountPercent = getDiscountPercent(box.original_price, box.discount_price);
-                const edibilityMeta = getEdibilityMeta(
-                  box.edibility_status,
-                  box.quality_score,
-                  colors,
-                );
                 const sampleUri = resolveApiMediaUrl(box.sample_photo_url);
                 const isScheduleClosed = box.is_order_open_now === false;
                 const isSoldOut = box.stock_available <= 0;
                 const isDisabledCard = isScheduleClosed || isSoldOut;
-                const metaParts = [
-                  merchant.store_name,
-                  merchant.distance_km !== undefined
-                    ? `${merchant.distance_km.toFixed(1)} km`
-                    : null,
-                  `★ ${merchant.reputation_score.toFixed(1)}`,
-                ]
-                  .filter(Boolean)
-                  .join(' · ');
 
                 return (
-                  <Link
+                  <Pressable
                     key={box.id}
-                    href={{
-                      pathname: '/merchants/[id]',
-                      params: {
-                        id: String(merchant.id),
-                        lat: String(coords.lat),
-                        lng: String(coords.lng),
-                        mode: preferredMode,
-                      },
-                    }}
-                    asChild>
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={`Buka ${box.title} di ${merchant.store_name}`}>
-                      <Card className={isDisabledCard ? 'bg-muted p-4 opacity-70' : 'p-4'}>
-                        <HStack className="items-center gap-3">
-                          <Box className="h-[80px] w-[80px] rounded-xl overflow-hidden bg-muted items-center justify-center">
-                            {sampleUri ? (
-                              <Image
-                                source={{ uri: sampleUri }}
-                                style={{ width: 80, height: 80, opacity: isDisabledCard ? 0.45 : 1 }}
-                                contentFit="cover"
-                                accessibilityLabel={`Sampel ${box.title}`}
-                              />
-                            ) : (
-                              <Image
-                                source={require('../../../assets/images/brand-logo.png')}
-                                style={{ width: 40, height: 40, opacity: isDisabledCard ? 0.45 : 1 }}
-                                contentFit="contain"
-                              />
-                            )}
-                          </Box>
+                    accessibilityRole="button"
+                    accessibilityLabel={`Lihat detail ${box.title}`}
+                    onPress={() => setSelectedBox(box)}
+                    className="w-[48.5%]">
+                    <Card
+                      className={
+                        isDisabledCard
+                          ? 'items-center gap-2 bg-muted p-3 opacity-60'
+                          : 'items-center gap-2 p-3'
+                      }>
+                      <Box className="h-32 w-full items-center justify-center overflow-hidden rounded-xl bg-muted">
+                        {sampleUri ? (
+                          <Image
+                            source={{ uri: sampleUri }}
+                            style={{
+                              width: '100%',
+                              height: 128,
+                              opacity: isDisabledCard ? 0.45 : 1,
+                            }}
+                            contentFit="cover"
+                            accessibilityLabel={`Foto ${box.title}`}
+                          />
+                        ) : (
+                          <Image
+                            source={require('../../../assets/images/brand-logo.png')}
+                            style={{
+                              width: 52,
+                              height: 52,
+                              opacity: isDisabledCard ? 0.45 : 1,
+                            }}
+                            contentFit="contain"
+                          />
+                        )}
+                      </Box>
 
-                          <VStack className="flex-1 min-w-0 gap-1">
-                            <Text
-                              size="md"
-                              bold
-                              className={
-                                isDisabledCard ? 'text-muted-foreground' : 'text-foreground'
-                              }
-                              numberOfLines={1}>
-                              {box.title}
-                            </Text>
+                      <Text
+                        size="sm"
+                        bold
+                        className={
+                          isDisabledCard
+                            ? 'min-h-[38px] text-center text-muted-foreground'
+                            : 'min-h-[38px] text-center text-foreground'
+                        }
+                        numberOfLines={2}>
+                        {box.title}
+                      </Text>
 
-                            <Text size="xs" className="text-muted-foreground" numberOfLines={1}>
-                              {metaParts}
-                            </Text>
-
-                            <Text size="xs" className="text-muted-foreground" numberOfLines={1}>
-                              {getHalalBadgeLabel(merchant.halal_status)}
-                              {edibilityMeta.isInedible ? ` · ${edibilityMeta.shortLabel}` : ''}
-                              {isScheduleClosed && box.order_schedule_label
-                                ? ` · ${box.order_schedule_label}`
-                                : ''}
-                            </Text>
-
-                            <HStack className="items-center justify-between gap-2 pt-1">
-                              <HStack className="items-baseline gap-1.5">
-                                <Text
-                                  size="md"
-                                  bold
-                                  className={
-                                    isDisabledCard
-                                      ? 'text-muted-foreground'
-                                      : 'text-primary dark:text-primary-strong'
-                                  }>
-                                  {formatRupiah(box.discount_price)}
-                                </Text>
-                                <Text size="xs" strikeThrough className="text-muted-foreground">
-                                  {formatRupiah(box.original_price)}
-                                </Text>
-                                {!isDisabledCard && discountPercent > 0 && (
-                                  <Text size="xs" className="text-muted-foreground">
-                                    -{discountPercent}%
-                                  </Text>
-                                )}
-                              </HStack>
-
-                              {isSoldOut ? (
-                                <Badge variant="destructive" className="px-2 py-0.5">
-                                  <BadgeText>Habis</BadgeText>
-                                </Badge>
-                              ) : isScheduleClosed ? (
-                                <Text size="xs" bold className="text-destructive">
-                                  Tutup
-                                </Text>
-                              ) : (
-                                <Text size="xs" bold className="text-secondary">
-                                  Sisa {box.stock_available}
-                                </Text>
-                              )}
-                            </HStack>
-                          </VStack>
-                        </HStack>
-                      </Card>
-                    </Pressable>
-                  </Link>
+                      <VStack className="items-center gap-0.5">
+                        <Text
+                          size="xs"
+                          strikeThrough
+                          className="text-center text-muted-foreground">
+                          {formatRupiah(box.original_price)}
+                        </Text>
+                        <Text
+                          size="sm"
+                          bold
+                          className={
+                            isDisabledCard
+                              ? 'text-center text-muted-foreground'
+                              : 'text-center text-primary dark:text-primary-strong'
+                          }>
+                          {formatRupiah(box.discount_price)}
+                        </Text>
+                      </VStack>
+                    </Card>
+                  </Pressable>
                 );
               })}
-            </VStack>
+            </Box>
           )}
         </VStack>
       </ScrollView>
+
+      <BoxDetailModal
+        box={selectedBox}
+        mode={preferredMode}
+        coords={coords}
+        showVisitStore
+        onClose={() => setSelectedBox(null)}
+      />
     </SafeAreaView>
   );
 }
