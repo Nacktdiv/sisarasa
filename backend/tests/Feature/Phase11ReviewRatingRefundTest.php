@@ -220,6 +220,80 @@ final class Phase11ReviewRatingRefundTest extends TestCase
         $this->assertSame('refunded', $order->fresh()->order_status);
     }
 
+    public function test_nearby_and_merchant_endpoints_return_actual_ratings_and_sold_counts_without_dummy_defaults(): void
+    {
+        $owner = User::factory()->create(['role' => 'merchant']);
+        $buyer = User::factory()->create(['role' => 'buyer']);
+
+        $merchant = Merchant::create([
+            'user_id' => $owner->id,
+            'store_name' => 'Toko Aktual Kediri',
+            'latitude' => -7.817,
+            'longitude' => 112.011,
+            'pickup_start_time' => '17:00',
+            'pickup_end_time' => '21:00',
+            'halal_status' => 'verified_mui',
+            'halal_cert_number' => 'ID35110000123450126',
+            'reputation_score' => 4.95,
+            'rating_count' => 0,
+            'is_active' => true,
+        ]);
+
+        $box = SurpriseBox::create([
+            'merchant_id' => $merchant->id,
+            'title' => 'Paket Aktual Sore',
+            'edibility_status' => 'edible',
+            'original_price' => 30000,
+            'discount_price' => 15000,
+            'stock_available' => 5,
+            'is_active' => true,
+        ]);
+
+        // Unrated + 0 paid orders must return 0 / null even when DB reputation_score column had default/dummy value.
+        $this->getJson('/api/v1/boxes/nearby?lat=-7.817&lng=112.011&radius=3')
+            ->assertStatus(200)
+            ->assertJsonPath('data.0.sold_count', 0)
+            ->assertJsonPath('data.0.rating_avg', null)
+            ->assertJsonPath('data.0.rating_count', 0)
+            ->assertJsonPath('data.0.merchant.rating_count', 0)
+            ->assertJsonPath('data.0.merchant.reputation_score', 0);
+
+        $paidOrder = Order::create([
+            'user_id' => $buyer->id,
+            'box_id' => $box->id,
+            'qr_token' => 'SSR-ACTUAL-01',
+            'fulfillment_type' => 'pickup',
+            'payment_status' => 'paid',
+            'order_status' => 'picked_up',
+            'total_paid' => 15000,
+            'picked_up_at' => now(),
+        ]);
+
+        QualityClaim::create([
+            'order_id' => $paidOrder->id,
+            'rating' => 4,
+            'buyer_notes' => 'Enak dan bersih.',
+            'refund_requested' => false,
+            'photo_url' => '/storage/claims/test.jpg',
+            'claim_status' => 'none',
+        ]);
+
+        $this->getJson('/api/v1/boxes/nearby?lat=-7.817&lng=112.011&radius=3')
+            ->assertStatus(200)
+            ->assertJsonPath('data.0.sold_count', 1)
+            ->assertJsonPath('data.0.rating_avg', 4)
+            ->assertJsonPath('data.0.rating_count', 1)
+            ->assertJsonPath('data.0.merchant.rating_count', 1)
+            ->assertJsonPath('data.0.merchant.reputation_score', 4);
+
+        $this->getJson("/api/v1/merchants/{$merchant->id}?lat=-7.817&lng=112.011")
+            ->assertStatus(200)
+            ->assertJsonPath('data.merchant.rating_count', 1)
+            ->assertJsonPath('data.merchant.reputation_score', 4)
+            ->assertJsonPath('data.boxes.0.sold_count', 1)
+            ->assertJsonPath('data.boxes.0.rating_count', 1);
+    }
+
     private function fakePngUpload(string $filename): UploadedFile
     {
         $tinyPng = base64_decode(
