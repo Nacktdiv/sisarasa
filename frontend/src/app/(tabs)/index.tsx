@@ -3,13 +3,13 @@ import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshControl, useColorScheme } from 'react-native';
+import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 
 import { BoxDetailModal } from '@/components/box-detail-modal';
 import { CatalogBoxCard } from '@/components/catalog-box-card';
 import { OfflineBanner } from '@/components/offline-banner';
 import { Box } from '@/components/ui/box';
 import { Button, ButtonText } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Heading } from '@/components/ui/heading';
 import { HStack } from '@/components/ui/hstack';
 import { Input, InputField, InputSlot } from '@/components/ui/input';
@@ -60,6 +60,7 @@ const HALAL_FILTERS: { id: HalalStatus; label: string }[] = [
 export default function DiscoverScreen() {
   const scheme = useColorScheme();
   const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
+  const reducedMotion = useReducedMotion();
   const { user } = useAuth();
 
   const [coords, setCoords] = useState(DEFAULT_KEDIRI_COORDS);
@@ -229,39 +230,35 @@ export default function DiscoverScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      {/* Personal Greeting Header */}
+      {/* Unboxed Personal Greeting Header */}
       <HStack className="items-center justify-between gap-3 bg-background px-5 pt-3 pb-2">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={user ? `Profil ${user.name}` : 'Masuk atau daftar akun'}
           onPress={() => router.push(user ? '/(tabs)/profile' : '/login')}
-          className="flex-1 min-w-0 py-1">
+          className="min-w-0 flex-1 py-1 active:opacity-75">
           <VStack className="gap-0.5">
-            <Text size="sm" className="text-foreground">
+            <Text size="xs" className="text-muted-foreground">
               {getTimeGreeting()}
             </Text>
-            <Heading
-              size="lg"
-              className="text-primary dark:text-primary-strong"
-              isTruncated
-              numberOfLines={1}>
+            <Heading size="xl" className="text-foreground" isTruncated numberOfLines={1}>
               {getFirstName(user?.name, 'Food Hero')}!
             </Heading>
           </VStack>
         </Pressable>
 
-        <Button
+        <Pressable
+          accessibilityRole="button"
           accessibilityLabel="Status pesanan dan notifikasi"
           onPress={() => router.push(user ? '/(tabs)/orders' : '/login')}
-          size="icon"
-          variant="ghost">
+          className="h-11 w-11 items-center justify-center rounded-full bg-muted active:opacity-75">
           <Box className="relative">
-            <Ionicons name="notifications-outline" size={22} color={colors.text} />
+            <Ionicons name="notifications-outline" size={20} color={colors.text} />
             {hasActiveOrder && (
-              <Box className="absolute right-0 top-0 h-2 w-2 rounded-full bg-primary" />
+              <Box className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-primary" />
             )}
           </Box>
-        </Button>
+        </Pressable>
       </HStack>
 
       <ScrollView
@@ -293,10 +290,10 @@ export default function DiscoverScreen() {
             </TabsList>
           </Tabs>
 
-          {/* Search & Compact Filters */}
+          {/* Soft Pill Search & Tonal Filter Chips */}
           <VStack className="gap-3">
-            <Input className="bg-card rounded-xl">
-              <InputSlot className="pl-4">
+            <Input className="h-12 rounded-full border-0 bg-muted px-1">
+              <InputSlot className="pl-3.5">
                 <Ionicons name="search" size={18} color={colors.muted} />
               </InputSlot>
               <InputField
@@ -320,39 +317,66 @@ export default function DiscoverScreen() {
 
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               <HStack className="gap-2">
-                <Button
+                <Pressable
+                  accessibilityRole="button"
                   accessibilityState={{ selected: !hasActiveFilter }}
                   onPress={resetFilters}
-                  size="sm"
-                  variant={!hasActiveFilter ? 'default' : 'outline'}>
-                  <ButtonText size="sm">Semua</ButtonText>
-                </Button>
+                  className={
+                    !hasActiveFilter
+                      ? 'min-h-[36px] items-center justify-center rounded-full bg-primary px-4 active:opacity-80'
+                      : 'min-h-[36px] items-center justify-center rounded-full bg-muted px-4 active:opacity-80'
+                  }>
+                  <Text
+                    size="xs"
+                    bold
+                    className={!hasActiveFilter ? 'text-primary-foreground' : 'text-foreground'}>
+                    Semua
+                  </Text>
+                </Pressable>
 
                 {EDIBILITY_FILTERS.map((cat) => {
                   const active = edibilityFilter === cat.id;
                   return (
-                    <Button
+                    <Pressable
                       key={cat.id}
+                      accessibilityRole="button"
                       accessibilityState={{ selected: active }}
                       onPress={() => setEdibilityFilter(active ? 'all' : cat.id)}
-                      size="sm"
-                      variant={active ? 'default' : 'outline'}>
-                      <ButtonText size="sm">{cat.label}</ButtonText>
-                    </Button>
+                      className={
+                        active
+                          ? 'min-h-[36px] items-center justify-center rounded-full bg-primary px-4 active:opacity-80'
+                          : 'min-h-[36px] items-center justify-center rounded-full bg-muted px-4 active:opacity-80'
+                      }>
+                      <Text
+                        size="xs"
+                        bold
+                        className={active ? 'text-primary-foreground' : 'text-foreground'}>
+                        {cat.label}
+                      </Text>
+                    </Pressable>
                   );
                 })}
 
                 {HALAL_FILTERS.map((filter) => {
                   const active = halalFilter === filter.id;
                   return (
-                    <Button
+                    <Pressable
                       key={filter.id}
+                      accessibilityRole="button"
                       accessibilityState={{ selected: active }}
                       onPress={() => setHalalFilter(active ? 'all' : filter.id)}
-                      size="sm"
-                      variant={active ? 'secondary' : 'outline'}>
-                      <ButtonText size="sm">{filter.label}</ButtonText>
-                    </Button>
+                      className={
+                        active
+                          ? 'min-h-[36px] items-center justify-center rounded-full bg-secondary px-4 active:opacity-80'
+                          : 'min-h-[36px] items-center justify-center rounded-full bg-muted px-4 active:opacity-80'
+                      }>
+                      <Text
+                        size="xs"
+                        bold
+                        className={active ? 'text-secondary-foreground' : 'text-foreground'}>
+                        {filter.label}
+                      </Text>
+                    </Pressable>
                   );
                 })}
               </HStack>
@@ -360,70 +384,92 @@ export default function DiscoverScreen() {
           </VStack>
 
           {/* Catalog Section Header */}
-          <HStack className="items-center justify-between">
-            <Heading size="md" className="text-foreground">
-              Katalog Terdekat ({boxes.length})
-            </Heading>
-            <Button
-              size="sm"
-              variant="outline"
+          <HStack className="items-center justify-between pt-1">
+            <HStack className="items-baseline gap-2">
+              <Heading size="md" className="text-foreground">
+                Katalog Terdekat
+              </Heading>
+              <Text size="xs" className="text-muted-foreground">
+                {boxes.length} paket
+              </Text>
+            </HStack>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Radius pencarian ${radiusKm} kilometer, ketuk untuk ubah`}
               onPress={cycleRadius}
-              accessibilityLabel={`Radius pencarian ${radiusKm} kilometer, ketuk untuk ubah`}>
-              <ButtonText size="sm">Radius {radiusKm} km</ButtonText>
-            </Button>
+              className="min-h-[36px] flex-row items-center gap-1.5 rounded-full bg-muted px-3.5 active:opacity-75">
+              <Ionicons name="location-outline" size={14} color={colors.primary} />
+              <Text size="xs" bold className="text-foreground">
+                {radiusKm} km
+              </Text>
+            </Pressable>
           </HStack>
 
           {loading ? (
-            <Card className="items-center p-4">
-              <VStack className="items-center gap-3">
-                <Spinner size="small" color={colors.primaryContainer} />
-                <Text size="sm" bold className="text-foreground">
-                  Memuat katalog terdekat...
-                </Text>
-              </VStack>
-            </Card>
+            <VStack className="items-center gap-3 py-12">
+              <Spinner size="small" color={colors.primaryContainer} />
+              <Text size="sm" className="text-muted-foreground">
+                Memuat katalog terdekat...
+              </Text>
+            </VStack>
           ) : errorMessage ? (
-            <Card className="items-center bg-destructive-muted p-4">
-              <VStack className="items-center gap-3">
-                <Text size="sm" bold className="text-foreground">
+            <VStack className="items-center gap-3 py-10">
+              <Box className="h-14 w-14 items-center justify-center rounded-full bg-destructive-muted">
+                <Ionicons name="cloud-offline-outline" size={24} color={colors.danger} />
+              </Box>
+              <VStack className="items-center gap-1">
+                <Text size="md" bold className="text-foreground">
                   Gagal Memuat Katalog
                 </Text>
-                <Text size="xs" className="text-muted-foreground text-center">
+                <Text size="xs" className="px-4 text-center text-muted-foreground">
                   {errorMessage}
                 </Text>
-                <Button onPress={() => void loadBoxes()} variant="default" size="sm">
-                  <ButtonText size="sm">Coba Lagi</ButtonText>
-                </Button>
               </VStack>
-            </Card>
+              <Button
+                onPress={() => void loadBoxes()}
+                variant="default"
+                size="sm"
+                className="rounded-full px-6">
+                <ButtonText size="sm">Coba Lagi</ButtonText>
+              </Button>
+            </VStack>
           ) : boxes.length === 0 ? (
-            <Card className="items-center p-4">
-              <VStack className="items-center gap-3">
-                <Text size="sm" bold className="text-foreground text-center">
+            <VStack className="items-center gap-3 py-10">
+              <Box className="h-14 w-14 items-center justify-center rounded-full bg-muted">
+                <Ionicons name="basket-outline" size={24} color={colors.primary} />
+              </Box>
+              <VStack className="items-center gap-1">
+                <Text size="md" bold className="text-center text-foreground">
                   Belum ada produk di sekitar sini
                 </Text>
-                <Text size="xs" className="text-muted-foreground text-center">
+                <Text size="xs" className="px-4 text-center text-muted-foreground">
                   Perluas radius ke 5 km atau atur ulang filter pencarian.
                 </Text>
-                <Button onPress={resetFilters} variant="outline" size="sm">
-                  <ButtonText size="sm" className="text-primary dark:text-primary-strong">
-                    {hasActiveFilter ? 'Reset Filter' : 'Perluas ke 5 km'}
-                  </ButtonText>
-                </Button>
               </VStack>
-            </Card>
+              <Pressable
+                accessibilityRole="button"
+                onPress={resetFilters}
+                className="min-h-[40px] items-center justify-center rounded-full bg-muted px-6 active:opacity-75">
+                <Text size="xs" bold className="text-primary dark:text-primary-strong">
+                  {hasActiveFilter ? 'Reset Filter' : 'Perluas ke 5 km'}
+                </Text>
+              </Pressable>
+            </VStack>
           ) : (
-            <Box className="flex-row flex-wrap justify-between gap-y-3">
-              {boxes.map((box) =>
-                box.merchant ? (
-                  <CatalogBoxCard
-                    key={box.id}
-                    box={box}
-                    onPress={() => setSelectedBox(box)}
-                  />
-                ) : null,
-              )}
-            </Box>
+            <Animated.View entering={reducedMotion ? undefined : FadeIn.duration(180)}>
+              <Box className="flex-row flex-wrap justify-between gap-y-3">
+                {boxes.map((box) =>
+                  box.merchant ? (
+                    <CatalogBoxCard
+                      key={box.id}
+                      box={box}
+                      onPress={() => setSelectedBox(box)}
+                    />
+                  ) : null,
+                )}
+              </Box>
+            </Animated.View>
           )}
         </VStack>
       </ScrollView>

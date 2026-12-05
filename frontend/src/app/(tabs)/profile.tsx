@@ -1,15 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { RefreshControl, useColorScheme } from 'react-native';
+import Animated, { FadeIn, FadeInDown, useReducedMotion } from 'react-native-reanimated';
 
 import { FeedbackSectionCard } from '@/components/feedback-section-card';
 import { OfflineBanner } from '@/components/offline-banner';
 import { Alert, AlertText } from '@/components/ui/alert';
 import { Box } from '@/components/ui/box';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Divider } from '@/components/ui/divider';
 import {
   FormControl,
   FormControlLabel,
@@ -52,9 +52,63 @@ function resolveAvatarIonicon(key?: string): keyof typeof Ionicons.glyphMap {
   return found ? found.icon : 'person-outline';
 }
 
+interface ProfileActionRowProps {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  subtitle?: string;
+  trailingIcon?: keyof typeof Ionicons.glyphMap;
+  iconColor: string;
+  trailingColor?: string;
+  iconBgClass?: string;
+  labelClass?: string;
+  disabled?: boolean;
+  onPress: () => void;
+}
+
+function ProfileActionRow({
+  icon,
+  label,
+  subtitle,
+  trailingIcon = 'chevron-forward',
+  iconColor,
+  trailingColor,
+  iconBgClass = 'bg-muted',
+  labelClass = 'text-foreground',
+  disabled = false,
+  onPress,
+}: ProfileActionRowProps) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      disabled={disabled}
+      onPress={onPress}
+      className="min-h-[56px] flex-row items-center gap-3.5 rounded-2xl px-2 py-2.5 active:bg-muted/80">
+      <Box className={`h-10 w-10 items-center justify-center rounded-full ${iconBgClass}`}>
+        <Ionicons name={icon} size={19} color={iconColor} />
+      </Box>
+
+      <VStack className="min-w-0 flex-1 gap-0.5">
+        <Text size="sm" bold className={labelClass}>
+          {label}
+        </Text>
+        {subtitle ? (
+          <Text size="xs" className="text-muted-foreground" numberOfLines={1}>
+            {subtitle}
+          </Text>
+        ) : null}
+      </VStack>
+
+      {trailingColor ? (
+        <Ionicons name={trailingIcon} size={17} color={trailingColor} />
+      ) : null}
+    </Pressable>
+  );
+}
+
 export default function ProfileScreen() {
   const scheme = useColorScheme();
   const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
+  const reducedMotion = useReducedMotion();
   const { user, loading, refreshUser, updateProfile, signOut } = useAuth();
 
   const [refreshing, setRefreshing] = useState(false);
@@ -182,7 +236,7 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView className="flex-1 bg-background">
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 20 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 36 }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -190,11 +244,7 @@ export default function ProfileScreen() {
             tintColor={colors.primaryContainer}
           />
         }>
-        <VStack className="gap-6">
-          <Heading size="xl" className="text-foreground">
-            Profil
-          </Heading>
-
+        <VStack className="gap-7">
           <OfflineBanner onRetry={() => void refreshUser()} />
 
           {statusMessage && (
@@ -204,137 +254,200 @@ export default function ProfileScreen() {
           )}
 
           {!loading && !user ? (
-            <Card className="p-4">
-              <VStack className="gap-3">
-                <VStack className="gap-1">
-                  <Heading size="md" className="text-foreground">
-                    Masuk ke Akun SisaRasa
-                  </Heading>
-                  <Text size="xs" className="text-muted-foreground">
-                    Kelola profil, lihat ringkasan penyelamatan pangan, dan simpan pesanan Anda.
-                  </Text>
+            <Animated.View entering={reducedMotion ? undefined : FadeInDown.duration(220)}>
+              <VStack className="gap-6 pt-4">
+                <HStack className="items-center gap-4">
+                  <Image
+                    source={require('../../../assets/images/brand-logo.png')}
+                    style={{ width: 72, height: 72, borderRadius: 14 }}
+                    contentFit="contain"
+                    accessibilityLabel="Logo SisaRasa"
+                  />
+
+                  <VStack className="min-w-0 flex-1 gap-1">
+                    <Heading size="xl" className="text-foreground">
+                      Masuk ke Akun SisaRasa
+                    </Heading>
+                    <Text size="xs" className="text-muted-foreground">
+                      Selamatkan pangan berlebih di sekitar Anda.
+                    </Text>
+                  </VStack>
+                </HStack>
+
+                <VStack className="gap-2.5">
+                  <HStack className="items-center gap-3.5 rounded-2xl bg-secondary-muted/85 px-4 py-3.5">
+                    <Box className="h-10 w-10 items-center justify-center rounded-full bg-card/85">
+                      <Ionicons name="leaf-outline" size={19} color={colors.secondary} />
+                    </Box>
+                    <VStack className="min-w-0 flex-1 gap-0.5">
+                      <Text size="sm" bold className="text-secondary-muted-foreground">
+                        Pantau Dampak Pangan
+                      </Text>
+                      <Text size="xs" className="text-secondary-muted-foreground">
+                        Catat CO2e tercegah, total hemat, dan poin Anda.
+                      </Text>
+                    </VStack>
+                  </HStack>
+
+                  <HStack className="items-center gap-3.5 rounded-2xl bg-muted px-4 py-3.5">
+                    <Box className="h-10 w-10 items-center justify-center rounded-full bg-card">
+                      <Ionicons name="receipt-outline" size={19} color={colors.primary} />
+                    </Box>
+                    <VStack className="min-w-0 flex-1 gap-0.5">
+                      <Text size="sm" bold className="text-foreground">
+                        Pesanan &amp; Tiket QR
+                      </Text>
+                      <Text size="xs" className="text-muted-foreground">
+                        Simpan riwayat pembelian dan lacak pengantaran.
+                      </Text>
+                    </VStack>
+                  </HStack>
                 </VStack>
-                <Button onPress={() => router.push('/login')} variant="default">
+
+                <Button
+                  onPress={() => router.push('/login')}
+                  variant="default"
+                  size="lg"
+                  className="h-12 w-full rounded-full">
                   <ButtonText size="sm">Masuk atau Daftar</ButtonText>
                 </Button>
               </VStack>
-            </Card>
+            </Animated.View>
           ) : (
             user && (
               <>
-                {/* Identity & Minimalist Environmental Impact Card */}
-                <Card className="p-4">
-                  <VStack className="gap-4">
+                {/* Unboxed Editorial Identity Header */}
+                <HStack className="items-center gap-4 pt-2">
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Ubah ikon dan profil"
+                    onPress={openEditProfile}
+                    className="relative h-16 w-16 items-center justify-center rounded-full bg-muted active:opacity-80">
+                    <Ionicons
+                      name={resolveAvatarIonicon(user.avatar_icon)}
+                      size={26}
+                      color={colors.primary}
+                    />
+                    <Box className="absolute -bottom-0.5 -right-0.5 h-6 w-6 items-center justify-center rounded-full border border-border bg-card">
+                      <Ionicons name="pencil" size={11} color={colors.text} />
+                    </Box>
+                  </Pressable>
+
+                  <VStack className="min-w-0 flex-1 gap-0.5">
+                    <Heading size="xl" className="text-foreground" numberOfLines={1}>
+                      {user.name}
+                    </Heading>
+                    <Text size="xs" className="text-muted-foreground" numberOfLines={1}>
+                      {[user.email, user.phone].filter(Boolean).join(' · ') || 'Akun aktif'}
+                    </Text>
+                  </VStack>
+
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Ubah profil"
+                    onPress={openEditProfile}
+                    className="min-h-[38px] items-center justify-center rounded-full bg-muted px-4 active:opacity-75">
+                    <Text size="xs" bold className="text-foreground">
+                      Ubah
+                    </Text>
+                  </Pressable>
+                </HStack>
+
+                {/* Asymmetric Tonal Impact Flow */}
+                <VStack className="gap-2.5">
+                  <HStack className="items-center justify-between rounded-2xl bg-secondary-muted/85 px-4 py-3.5">
                     <HStack className="items-center gap-3">
-                      <Box className="h-12 w-12 items-center justify-center rounded-xl border border-border bg-muted">
-                        <Ionicons
-                          name={resolveAvatarIonicon(user.avatar_icon)}
-                          size={22}
-                          color={colors.primary}
-                        />
+                      <Box className="h-10 w-10 items-center justify-center rounded-full bg-card/80">
+                        <Ionicons name="leaf-outline" size={19} color={colors.secondary} />
                       </Box>
-
-                      <VStack className="min-w-0 flex-1 gap-0.5">
-                        <Heading size="md" className="text-foreground" numberOfLines={1}>
-                          {user.name}
-                        </Heading>
-                        <Text size="xs" className="text-muted-foreground" numberOfLines={1}>
-                          {[user.email, user.phone].filter(Boolean).join(' · ') || 'Akun aktif'}
-                        </Text>
-                      </VStack>
-
-                      <Button onPress={openEditProfile} size="sm" variant="outline">
-                        <ButtonText size="sm">Ubah</ButtonText>
-                      </Button>
-                    </HStack>
-
-                    <Divider />
-
-                    <HStack className="items-start justify-between gap-2">
-                      <VStack className="flex-1 gap-0.5">
-                        <Text size="md" bold className="text-secondary">
-                          {user.total_co2_saved.toFixed(2)} kg
-                        </Text>
-                        <Text size="xs" className="text-muted-foreground">
+                      <VStack className="gap-0.5">
+                        <Text size="xs" className="text-secondary-muted-foreground">
                           CO2e Tercegah
                         </Text>
-                      </VStack>
-
-                      <VStack className="flex-1 gap-0.5">
-                        <Text size="md" bold className="text-foreground">
-                          {formatRupiah(user.total_money_saved)}
-                        </Text>
-                        <Text size="xs" className="text-muted-foreground">
-                          Total Hemat
-                        </Text>
-                      </VStack>
-
-                      <VStack className="items-end gap-0.5">
-                        <Text size="md" bold className="text-primary dark:text-primary-strong">
-                          {user.points_balance}
-                        </Text>
-                        <Text size="xs" className="text-muted-foreground">
-                          Poin
+                        <Text size="lg" bold className="text-secondary-muted-foreground">
+                          {user.total_co2_saved.toFixed(2)} kg
                         </Text>
                       </VStack>
                     </HStack>
-                  </VStack>
-                </Card>
+                    <Text size="xs" className="text-secondary-muted-foreground">
+                      Dampak Pangan
+                    </Text>
+                  </HStack>
 
-                {/* Settings Menu Card */}
-                <Card className="overflow-hidden gap-0 p-0">
-                  <Pressable
-                    accessibilityRole="button"
+                  <HStack className="gap-2.5">
+                    <VStack className="flex-1 gap-0.5 rounded-2xl bg-muted px-4 py-3">
+                      <Text size="xs" className="text-muted-foreground">
+                        Total Hemat
+                      </Text>
+                      <Text size="md" bold className="text-foreground">
+                        {formatRupiah(user.total_money_saved)}
+                      </Text>
+                    </VStack>
+
+                    <VStack className="min-w-[112px] gap-0.5 rounded-2xl bg-accent/85 px-4 py-3">
+                      <Text size="xs" className="text-accent-foreground">
+                        Poin
+                      </Text>
+                      <Text size="md" bold className="text-accent-foreground">
+                        {user.points_balance}
+                      </Text>
+                    </VStack>
+                  </HStack>
+                </VStack>
+
+                {/* Open, Borderless Settings List */}
+                <VStack className="gap-1">
+                  <Text size="xs" bold className="px-2 pb-1 text-muted-foreground">
+                    Pengaturan Akun
+                  </Text>
+
+                  <ProfileActionRow
+                    icon="person-outline"
+                    label="Ubah Nama, Nomor HP & Ikon"
+                    subtitle={user.phone || 'Lengkapi nomor WhatsApp Anda'}
+                    iconColor={colors.primary}
+                    trailingColor={colors.muted}
                     onPress={openEditProfile}
-                    className="min-h-[48px] flex-row items-center justify-between px-4 py-3.5">
-                    <Text size="sm" bold className="text-foreground">
-                      Ubah Nama, Nomor HP &amp; Ikon
-                    </Text>
-                    <Ionicons name="chevron-forward" size={16} color={colors.muted} />
-                  </Pressable>
+                  />
 
-                  <Divider />
-
-                  <Pressable
-                    accessibilityRole="button"
+                  <ProfileActionRow
+                    icon="lock-closed-outline"
+                    label="Ubah Password"
+                    subtitle="Perbarui keamanan kata sandi akun"
+                    iconColor={colors.text}
+                    trailingColor={colors.muted}
                     onPress={openChangePassword}
-                    className="min-h-[48px] flex-row items-center justify-between px-4 py-3.5">
-                    <Text size="sm" bold className="text-foreground">
-                      Ubah Password
-                    </Text>
-                    <Ionicons name="chevron-forward" size={16} color={colors.muted} />
-                  </Pressable>
+                  />
 
-                  <Divider />
-
-                  <Pressable
-                    accessibilityRole="button"
+                  <ProfileActionRow
+                    icon="chatbubble-ellipses-outline"
+                    label="Bantuan & Laporan Admin"
+                    subtitle="Kirim kendala, saran, atau pantau balasan"
+                    trailingIcon={showFeedback ? 'chevron-up' : 'chevron-down'}
+                    iconColor={colors.secondary}
+                    trailingColor={colors.muted}
                     onPress={() => setShowFeedback((prev) => !prev)}
-                    className="min-h-[48px] flex-row items-center justify-between px-4 py-3.5">
-                    <Text size="sm" bold className="text-foreground">
-                      Bantuan &amp; Laporan Admin
-                    </Text>
-                    <Ionicons
-                      name={showFeedback ? 'chevron-up' : 'chevron-down'}
-                      size={16}
-                      color={colors.muted}
-                    />
-                  </Pressable>
+                  />
+                </VStack>
 
-                  <Divider />
+                {showFeedback && (
+                  <Animated.View entering={reducedMotion ? undefined : FadeIn.duration(180)}>
+                    <FeedbackSectionCard authenticated={Boolean(user)} />
+                  </Animated.View>
+                )}
 
-                  <Pressable
-                    accessibilityRole="button"
+                <VStack className="pt-1">
+                  <ProfileActionRow
+                    icon="log-out-outline"
+                    label={signingOut ? 'Keluar...' : 'Keluar dari Akun'}
+                    iconColor={colors.danger}
+                    iconBgClass="bg-destructive-muted"
+                    labelClass="text-destructive"
+                    trailingColor={undefined}
                     disabled={signingOut}
                     onPress={() => void handleSignOut()}
-                    className="min-h-[48px] flex-row items-center justify-between px-4 py-3.5">
-                    <Text size="sm" bold className="text-destructive">
-                      {signingOut ? 'Keluar...' : 'Keluar dari Akun'}
-                    </Text>
-                  </Pressable>
-                </Card>
-
-                {showFeedback && <FeedbackSectionCard authenticated={Boolean(user)} />}
+                  />
+                </VStack>
               </>
             )
           )}
@@ -344,14 +457,14 @@ export default function ProfileScreen() {
       {/* Edit Profile & Icon Modal */}
       <Modal isOpen={editProfileOpen} onClose={() => setEditProfileOpen(false)} size="md">
         <ModalBackdrop />
-        <ModalContent className="p-4">
+        <ModalContent className="rounded-2xl p-4">
           <ModalHeader>
             <Heading size="md" className="text-foreground">
               Ubah Profil
             </Heading>
             <ModalCloseButton
               accessibilityLabel="Tutup"
-              className="min-h-[36px] min-w-[36px] items-center justify-center">
+              className="min-h-[36px] min-w-[36px] items-center justify-center rounded-full">
               <Ionicons name="close" size={20} color={colors.text} />
             </ModalCloseButton>
           </ModalHeader>
@@ -374,8 +487,8 @@ export default function ProfileScreen() {
                         onPress={() => setEditIcon(option.key)}
                         className={
                           selected
-                            ? 'h-11 w-11 items-center justify-center rounded-xl border-2 border-primary bg-muted'
-                            : 'h-11 w-11 items-center justify-center rounded-xl border border-border bg-card'
+                            ? 'h-11 w-11 items-center justify-center rounded-full border-2 border-primary bg-muted'
+                            : 'h-11 w-11 items-center justify-center rounded-full border border-border bg-card'
                         }>
                         <Ionicons
                           name={option.icon}
@@ -427,7 +540,7 @@ export default function ProfileScreen() {
 
           <ModalFooter>
             <Button
-              className="w-full"
+              className="w-full rounded-full"
               disabled={savingProfile}
               onPress={() => void handleSaveProfile()}>
               {savingProfile && <ButtonSpinner color={colors.onPrimary} />}
@@ -440,14 +553,14 @@ export default function ProfileScreen() {
       {/* Change Password Modal */}
       <Modal isOpen={passwordOpen} onClose={() => setPasswordOpen(false)} size="md">
         <ModalBackdrop />
-        <ModalContent className="p-4">
+        <ModalContent className="rounded-2xl p-4">
           <ModalHeader>
             <Heading size="md" className="text-foreground">
               Ubah Password
             </Heading>
             <ModalCloseButton
               accessibilityLabel="Tutup"
-              className="min-h-[36px] min-w-[36px] items-center justify-center">
+              className="min-h-[36px] min-w-[36px] items-center justify-center rounded-full">
               <Ionicons name="close" size={20} color={colors.text} />
             </ModalCloseButton>
           </ModalHeader>
@@ -509,7 +622,7 @@ export default function ProfileScreen() {
 
           <ModalFooter>
             <Button
-              className="w-full"
+              className="w-full rounded-full"
               disabled={savingPassword}
               onPress={() => void handleSavePassword()}>
               {savingPassword && <ButtonSpinner color={colors.onPrimary} />}
