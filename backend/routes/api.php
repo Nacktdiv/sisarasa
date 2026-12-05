@@ -44,6 +44,8 @@ Route::prefix('v1')->group(function (): void {
 
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('/user', [AuthController::class, 'me']);
+        Route::patch('/user/profile', [AuthController::class, 'updateProfile']);
+        Route::patch('/user/password', [AuthController::class, 'updatePassword']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::post('/merchants/{merchant}/bookmark', [SurpriseBoxController::class, 'toggleBookmark']);
 

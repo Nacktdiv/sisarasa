@@ -10,10 +10,20 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    public const AVATAR_ICONS = [
+        'person',
+        'leaf',
+        'cafe',
+        'restaurant',
+        'bag-handle',
+        'bicycle',
+    ];
+
     public function register(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -84,6 +94,60 @@ class AuthController extends Controller
     {
         return response()->json([
             'data' => (new UserResource($request->user()))->resolve(),
+        ]);
+    }
+
+    public function updateProfile(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'phone' => [
+                'nullable',
+                'string',
+                'max:20',
+                Rule::unique('users', 'phone')->ignore($user->id),
+            ],
+            'avatar_icon' => ['nullable', 'string', Rule::in(self::AVATAR_ICONS)],
+        ]);
+
+        $phone = isset($validated['phone']) && trim($validated['phone']) !== ''
+            ? trim($validated['phone'])
+            : null;
+
+        $user->update([
+            'name' => trim($validated['name']),
+            'phone' => $phone,
+            'avatar_icon' => $validated['avatar_icon'] ?? ($user->avatar_icon ?? 'person'),
+        ]);
+
+        return response()->json([
+            'data' => (new UserResource($user->fresh()))->resolve(),
+        ]);
+    }
+
+    public function updatePassword(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        if (! $user->password || ! Hash::check($validated['current_password'], $user->password)) {
+            throw ValidationException::withMessages([
+                'current_password' => ['Password saat ini tidak sesuai.'],
+            ]);
+        }
+
+        $user->update([
+            'password' => $validated['password'],
+        ]);
+
+        return response()->json([
+            'message' => 'Password berhasil diperbarui.',
         ]);
     }
 }

@@ -21,6 +21,7 @@ final class UserResource extends JsonResource
             'phone' => $this->phone,
             'email' => $this->email,
             'role' => $this->role,
+            'avatar_icon' => $this->avatar_icon ?? 'person',
             'points_balance' => (int) $this->points_balance,
             // Cast decimals to float so JSON numbers match TypeScript number contracts.
             'total_co2_saved' => (float) $this->total_co2_saved,

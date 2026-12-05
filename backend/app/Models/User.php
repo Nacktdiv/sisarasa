@@ -23,6 +23,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'avatar_icon',
         'points_balance',
         'total_co2_saved',
         'total_money_saved',
