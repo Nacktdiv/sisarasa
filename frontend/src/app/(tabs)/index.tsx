@@ -233,8 +233,8 @@ export default function DiscoverScreen() {
       <HStack className="items-center justify-between gap-3 bg-background px-5 pt-3 pb-2">
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={user ? `Akun ${user.name}` : 'Masuk atau daftar akun'}
-          onPress={() => router.push('/login')}
+          accessibilityLabel={user ? `Profil ${user.name}` : 'Masuk atau daftar akun'}
+          onPress={() => router.push(user ? '/(tabs)/profile' : '/login')}
           className="flex-1 min-w-0 py-1">
           <VStack className="gap-0.5">
             <Text size="sm" className="text-foreground">

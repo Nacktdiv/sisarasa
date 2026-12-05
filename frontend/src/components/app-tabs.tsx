@@ -54,12 +54,12 @@ export default function AppTabs() {
         }}
       />
       <Tabs.Screen
-        name="impact"
+        name="profile"
         options={{
-          title: 'Dampak',
+          title: 'Profil',
           tabBarIcon: ({ focused, size, color }) => (
             <Ionicons
-              name={focused ? 'leaf' : 'leaf-outline'}
+              name={focused ? 'person' : 'person-outline'}
               size={size}
               color={typeof color === 'string' ? color : undefined}
             />

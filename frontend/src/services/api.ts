@@ -432,6 +432,34 @@ export async function fetchCurrentUser(): Promise<User> {
   return response.data;
 }
 
+export interface UpdateProfilePayload {
+  name: string;
+  phone?: string;
+  avatar_icon?: string;
+}
+
+export async function updateUserProfile(payload: UpdateProfilePayload): Promise<User> {
+  const response = await apiRequest<{ data: User }>('/user/profile', {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+  return response.data;
+}
+
+export interface UpdatePasswordPayload {
+  current_password: string;
+  password: string;
+  password_confirmation: string;
+}
+
+export async function updateUserPassword(payload: UpdatePasswordPayload): Promise<string> {
+  const response = await apiRequest<{ message: string }>('/user/password', {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+  return response.message;
+}
+
 export function fetchNearbyBoxes(params: NearbyBoxesParams): Promise<NearbyBoxesResponse> {
   const query = new URLSearchParams({
     lat: String(params.lat),

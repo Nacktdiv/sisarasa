@@ -6,7 +6,9 @@ import {
   loginBuyer,
   logoutBuyer,
   registerBuyer,
+  updateUserProfile,
   type RegisterPayload,
+  type UpdateProfilePayload,
 } from '@/services/api';
 import type { User } from '@/types/sisarasa';
 
@@ -17,6 +19,7 @@ interface AuthContextValue {
   signUp: (payload: RegisterPayload) => Promise<User>;
   signOut: () => Promise<void>;
   refreshUser: () => Promise<void>;
+  updateProfile: (payload: UpdateProfilePayload) => Promise<User>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -62,8 +65,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
+  const updateProfile = useCallback(async (payload: UpdateProfilePayload) => {
+    const updated = await updateUserProfile(payload);
+    setUser(updated);
+    return updated;
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, loading, signIn, signUp, signOut, refreshUser }}>
+    <AuthContext.Provider
+      value={{ user, loading, signIn, signUp, signOut, refreshUser, updateProfile }}>
       {children}
     </AuthContext.Provider>
   );

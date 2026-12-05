@@ -33,12 +33,21 @@ export type PaymentHelpAction = 'sync_status' | 'retry_snap' | 'sandbox_confirm'
 
 export type ClaimStatus = 'none' | 'pending' | 'approved' | 'rejected';
 
+export type ProfileIconKey =
+  | 'person'
+  | 'leaf'
+  | 'cafe'
+  | 'restaurant'
+  | 'bag-handle'
+  | 'bicycle';
+
 export interface User {
   id: number;
   name: string;
   phone: string | null;
   email: string | null;
   role: UserRole;
+  avatar_icon?: ProfileIconKey | string;
   points_balance: number;
   total_co2_saved: number;
   total_money_saved: number;

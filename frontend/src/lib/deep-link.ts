@@ -45,9 +45,9 @@ export function parseSisarasaDeepLink(rawUrl: string): SisarasaDeepLinkTarget | 
     };
   }
 
-  if (normalized === 'impact') {
+  if (normalized === 'impact' || normalized === 'profile') {
     return {
-      href: '/(tabs)/impact',
+      href: '/(tabs)/profile',
       replace: true,
       isPaymentCallback: false,
     };
