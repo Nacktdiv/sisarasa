@@ -147,4 +147,47 @@ class ApiPhase1Test extends TestCase
         $this->getJson("/api/v1/merchants/{$merchant->id}")
             ->assertStatus(404);
     }
+
+    public function test_authenticated_user_can_update_profile_avatar_icon_and_password(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $token = (string) $this->postJson('/api/v1/auth/login', [
+            'email' => 'buyer@sisarasa.id',
+            'password' => 'password',
+        ])->json('data.token');
+
+        $this->withToken($token)
+            ->patchJson('/api/v1/user/profile', [
+                'name' => 'Food Hero Baru',
+                'phone' => '085600001122',
+                'avatar_icon' => 'leaf',
+            ])
+            ->assertStatus(200)
+            ->assertJsonPath('data.name', 'Food Hero Baru')
+            ->assertJsonPath('data.phone', '085600001122')
+            ->assertJsonPath('data.avatar_icon', 'leaf');
+
+        $this->withToken($token)
+            ->patchJson('/api/v1/user/password', [
+                'current_password' => 'wrong-password',
+                'password' => 'newpassword123',
+                'password_confirmation' => 'newpassword123',
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('current_password');
+
+        $this->withToken($token)
+            ->patchJson('/api/v1/user/password', [
+                'current_password' => 'password',
+                'password' => 'newpassword123',
+                'password_confirmation' => 'newpassword123',
+            ])
+            ->assertStatus(200);
+
+        $this->postJson('/api/v1/auth/login', [
+            'email' => 'buyer@sisarasa.id',
+            'password' => 'newpassword123',
+        ])->assertStatus(200);
+    }
 }
