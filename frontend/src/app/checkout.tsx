@@ -10,7 +10,6 @@ import { openSnapCheckoutUrl } from '@/components/payment-help-card';
 import { Alert, AlertText } from '@/components/ui/alert';
 import { Box } from '@/components/ui/box';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Divider } from '@/components/ui/divider';
 import {
   FormControl,
@@ -22,6 +21,7 @@ import {
 import { Heading } from '@/components/ui/heading';
 import { HStack } from '@/components/ui/hstack';
 import { Input, InputField, InputSlot } from '@/components/ui/input';
+import { Pressable } from '@/components/ui/pressable';
 import { SafeAreaView } from '@/components/ui/safe-area-view';
 import { ScrollView } from '@/components/ui/scroll-view';
 import { Spinner } from '@/components/ui/spinner';
@@ -229,19 +229,18 @@ export default function CheckoutScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      <HStack
-        className="items-center justify-between gap-3 border-b border-border bg-card px-5 py-2">
-        <Button
+      <HStack className="items-center justify-between gap-3 bg-background px-5 py-2.5">
+        <Pressable
+          accessibilityRole="button"
           accessibilityLabel="Kembali"
           onPress={() => router.back()}
-          size="icon"
-          variant="outline">
+          className="h-10 w-10 items-center justify-center rounded-full bg-muted active:opacity-75">
           <Ionicons name="arrow-back" size={20} color={colors.text} />
-        </Button>
+        </Pressable>
         <Heading size="sm" className="text-foreground">
           Konfirmasi Pesanan
         </Heading>
-        <Box className="w-[44px]" />
+        <Box className="w-[40px]" />
       </HStack>
 
       <Box className="px-5 pt-3">
@@ -294,43 +293,49 @@ export default function CheckoutScreen() {
                 </TabsList>
               </Tabs>
 
-              {/* Outlet Card */}
-              <Card className="p-4">
-                <VStack className="gap-1">
+              {/* Outlet Info Strip */}
+              <VStack className="gap-1 rounded-2xl bg-muted px-4 py-3.5">
+                <Text size="xs" className="text-muted-foreground">
+                  {fulfillmentType === 'delivery' ? 'Outlet Asal' : 'Ambil di Outlet'}
+                </Text>
+                <Heading size="md" className="text-foreground">
+                  {merchant.store_name}
+                </Heading>
+                {merchant.address && (
                   <Text size="xs" className="text-muted-foreground">
-                    {fulfillmentType === 'delivery' ? 'Outlet Asal' : 'Ambil di Outlet'}
+                    {merchant.address}
                   </Text>
-                  <Heading size="md" className="text-foreground">
-                    {merchant.store_name}
-                  </Heading>
-                  {merchant.address && (
-                    <Text size="xs" className="text-muted-foreground">
-                      {merchant.address}
-                    </Text>
-                  )}
-                  <Text size="xs" className="text-muted-foreground">
-                    Jadwal: {box.order_schedule_label ?? 'Setiap Hari'}
-                  </Text>
-                </VStack>
-              </Card>
+                )}
+                <Text size="xs" className="text-muted-foreground">
+                  Jadwal: {box.order_schedule_label ?? 'Setiap Hari'}
+                </Text>
+              </VStack>
 
               {/* Delivery Details */}
               {fulfillmentType === 'delivery' && (
-                <Card className="p-4">
+                <Box
+                  className="rounded-2xl border border-border/75 bg-card p-4"
+                  style={{
+                    shadowColor: '#29211C',
+                    shadowOffset: { width: 0, height: 3 },
+                    shadowOpacity: 0.06,
+                    shadowRadius: 10,
+                    elevation: 2,
+                  }}>
                   <VStack className="gap-3">
                     <HStack className="items-center justify-between">
                       <Heading size="sm" className="text-foreground">
                         Lokasi Pengantaran
                       </Heading>
-                      <Button
+                      <Pressable
+                        accessibilityRole="button"
                         disabled={locatingGps}
                         onPress={() => void handleUseCurrentLocation()}
-                        size="sm"
-                        variant="outline">
-                        <ButtonText size="sm" className="text-primary dark:text-primary-strong">
+                        className="min-h-[34px] items-center justify-center rounded-full bg-muted px-3.5 active:opacity-75">
+                        <Text size="xs" bold className="text-primary dark:text-primary-strong">
                           {locatingGps ? 'Mencari...' : 'GPS Saya'}
-                        </ButtonText>
-                      </Button>
+                        </Text>
+                      </Pressable>
                     </HStack>
 
                     <LeafletMap
@@ -392,11 +397,19 @@ export default function CheckoutScreen() {
                       </Input>
                     </FormControl>
                   </VStack>
-                </Card>
+                </Box>
               )}
 
               {/* Item Summary */}
-              <Card className="p-4">
+              <Box
+                className="rounded-2xl border border-border/75 bg-card p-4"
+                style={{
+                  shadowColor: '#29211C',
+                  shadowOffset: { width: 0, height: 3 },
+                  shadowOpacity: 0.06,
+                  shadowRadius: 10,
+                  elevation: 2,
+                }}>
                 <VStack className="gap-3">
                   <Heading size="sm" className="text-foreground">
                     Ringkasan Item
@@ -425,7 +438,7 @@ export default function CheckoutScreen() {
                   {box.edibility_status === 'inedible_compost_feed' && (
                     <Alert variant="warning">
                       <AlertText className="text-xs">
-                        Khusus pakan ternak / kompos — tidak layak konsumsi manusia.
+                        Khusus pakan ternak / kompos (tidak layak konsumsi manusia).
                       </AlertText>
                     </Alert>
                   )}
@@ -461,7 +474,7 @@ export default function CheckoutScreen() {
                     </FormControlHelper>
                   </FormControl>
                 </VStack>
-              </Card>
+              </Box>
 
               {submitError && (
                 <Alert variant="destructive">
@@ -472,7 +485,7 @@ export default function CheckoutScreen() {
           </ScrollView>
 
           {/* Bottom Bar */}
-          <HStack className="items-center justify-between gap-3 border-t border-border bg-card px-5 py-3">
+          <HStack className="items-center justify-between gap-3 border-t border-border/75 bg-card px-5 py-3">
             <VStack>
               <Text size="xs" className="text-muted-foreground">
                 {fulfillmentType === 'delivery'
@@ -492,7 +505,8 @@ export default function CheckoutScreen() {
               disabled={submitting || box.stock_available <= 0 || box.is_order_open_now === false}
               onPress={() => void handleCheckout()}
               size="lg"
-              variant="default">
+              variant="default"
+              className="h-12 rounded-full px-6">
               {submitting && <ButtonSpinner color={colors.onPrimary} />}
               <ButtonText>
                 {box.stock_available <= 0

@@ -11,8 +11,6 @@ import {
 import { Alert, AlertText } from '@/components/ui/alert';
 import { Box } from '@/components/ui/box';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Divider } from '@/components/ui/divider';
 import {
   FormControl,
   FormControlLabel,
@@ -21,6 +19,7 @@ import {
 import { Heading } from '@/components/ui/heading';
 import { HStack } from '@/components/ui/hstack';
 import { Input, InputField } from '@/components/ui/input';
+import { Pressable } from '@/components/ui/pressable';
 import { SafeAreaView } from '@/components/ui/safe-area-view';
 import { ScrollView } from '@/components/ui/scroll-view';
 import { Tabs, TabsIndicator, TabsList, TabsTrigger, TabsTriggerText } from '@/components/ui/tabs';
@@ -103,18 +102,18 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      <HStack className="items-center justify-between border-b border-border px-5 py-2 bg-background">
-        <Button
+      <HStack className="items-center justify-between bg-background px-5 py-2.5">
+        <Pressable
+          accessibilityRole="button"
           accessibilityLabel="Kembali"
           onPress={() => router.back()}
-          size="icon"
-          variant="outline">
+          className="h-10 w-10 items-center justify-center rounded-full bg-muted active:opacity-75">
           <Ionicons name="arrow-back" size={20} color={colors.text} />
-        </Button>
+        </Pressable>
         <Heading size="sm" className="text-foreground">
           {user ? 'Akun Food Hero' : mode === 'login' ? 'Masuk SisaRasa' : 'Daftar Food Hero'}
         </Heading>
-        <Box className="w-[44px]" />
+        <Box className="w-[40px]" />
       </HStack>
 
       <KeyboardAvoidingView
@@ -140,51 +139,56 @@ export default function LoginScreen() {
             </VStack>
 
             {user ? (
-              <Card className="p-4">
-                <VStack className="gap-3">
-                  <VStack className="gap-1">
-                    <Heading size="lg" className="text-foreground">
-                      {user.name}
-                    </Heading>
-                    <Text size="xs" className="text-muted-foreground">
-                      {user.email || user.phone || 'Akun aktif'} · Role {user.role}
+              <VStack className="gap-5">
+                <VStack className="gap-1">
+                  <Heading size="lg" className="text-foreground">
+                    {user.name}
+                  </Heading>
+                  <Text size="xs" className="text-muted-foreground">
+                    {user.email || user.phone || 'Akun aktif'} · Role {user.role}
+                  </Text>
+                </VStack>
+
+                <HStack className="gap-2.5">
+                  <VStack className="flex-1 gap-0.5 rounded-2xl bg-secondary-muted/85 px-4 py-3">
+                    <Text size="xs" className="text-secondary-muted-foreground">
+                      CO2e Tercegah
+                    </Text>
+                    <Text size="md" bold className="text-secondary-muted-foreground">
+                      {user.total_co2_saved.toFixed(2)} kg
                     </Text>
                   </VStack>
+                  <VStack className="flex-1 gap-0.5 rounded-2xl bg-muted px-4 py-3">
+                    <Text size="xs" className="text-muted-foreground">
+                      Hemat {formatRupiah(user.total_money_saved)}
+                    </Text>
+                    <Text size="md" bold className="text-foreground">
+                      {user.points_balance} pts
+                    </Text>
+                  </VStack>
+                </HStack>
 
-                  <Divider />
-
-                  <HStack className="gap-3">
-                    <VStack className="flex-1 gap-1">
-                      <Text size="md" bold className="text-foreground">
-                        {user.total_co2_saved.toFixed(2)} kg
-                      </Text>
-                      <Text size="xs" className="text-muted-foreground">
-                        CO2e Tercegah
-                      </Text>
-                    </VStack>
-                    <VStack className="flex-1 gap-1">
-                      <Text size="md" bold className="text-foreground">
-                        {user.points_balance} pts
-                      </Text>
-                      <Text size="xs" className="text-muted-foreground">
-                        Hemat {formatRupiah(user.total_money_saved)}
-                      </Text>
-                    </VStack>
-                  </HStack>
-
-                  <Button
-                    disabled={submitting}
-                    onPress={() => void handleSignOut()}
-                    size="lg"
-                    variant="destructive">
-                    {submitting && <ButtonSpinner color={colors.onPrimary} />}
-                    <ButtonText>{submitting ? 'Memproses...' : 'Keluar dari Akun'}</ButtonText>
-                  </Button>
-                </VStack>
-              </Card>
+                <Button
+                  disabled={submitting}
+                  onPress={() => void handleSignOut()}
+                  size="lg"
+                  variant="destructive"
+                  className="h-12 rounded-full">
+                  {submitting && <ButtonSpinner color={colors.onPrimary} />}
+                  <ButtonText>{submitting ? 'Memproses...' : 'Keluar dari Akun'}</ButtonText>
+                </Button>
+              </VStack>
             ) : (
-              <Card className="p-4">
-                <VStack className="gap-3">
+              <Box
+                className="rounded-2xl border border-border/75 bg-card p-5"
+                style={{
+                  shadowColor: '#29211C',
+                  shadowOffset: { width: 0, height: 3 },
+                  shadowOpacity: 0.06,
+                  shadowRadius: 10,
+                  elevation: 2,
+                }}>
+                <VStack className="gap-3.5">
                   <Tabs
                     value={mode}
                     onValueChange={(value: string) => {
@@ -300,14 +304,14 @@ export default function LoginScreen() {
                     onPress={() => void handleSubmit()}
                     size="lg"
                     variant="default"
-                    className="mt-1">
+                    className="mt-1 h-12 rounded-full">
                     {submitting && <ButtonSpinner color={colors.onPrimary} />}
                     <ButtonText>
                       {mode === 'login' ? 'Masuk Sekarang' : 'Buat Akun Food Hero'}
                     </ButtonText>
                   </Button>
                 </VStack>
-              </Card>
+              </Box>
             )}
           </VStack>
         </ScrollView>

@@ -10,9 +10,9 @@ import { Alert, AlertText } from '@/components/ui/alert';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Box } from '@/components/ui/box';
 import { Button, ButtonText } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Heading } from '@/components/ui/heading';
 import { HStack } from '@/components/ui/hstack';
+import { Pressable } from '@/components/ui/pressable';
 import { SafeAreaView } from '@/components/ui/safe-area-view';
 import { ScrollView } from '@/components/ui/scroll-view';
 import { Spinner } from '@/components/ui/spinner';
@@ -136,42 +136,45 @@ export default function MerchantDetailScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      {/* Top Bar */}
-      <HStack
-        className="items-center justify-between gap-3 border-b border-border bg-card px-5 py-2">
-        <Button
+      {/* Unboxed Top Bar */}
+      <HStack className="items-center justify-between gap-3 bg-background px-5 py-2.5">
+        <Pressable
+          accessibilityRole="button"
           accessibilityLabel="Kembali"
           onPress={() => router.back()}
-          size="icon"
-          variant="outline">
+          className="h-10 w-10 items-center justify-center rounded-full bg-muted active:opacity-75">
           <Ionicons name="arrow-back" size={20} color={colors.text} />
-        </Button>
+        </Pressable>
 
         <Heading size="sm" className="flex-1 text-center text-foreground" isTruncated numberOfLines={1}>
           {merchant ? merchant.store_name : 'Detail Outlet'}
         </Heading>
 
-        <HStack className="gap-1">
-          <Button
+        <HStack className="gap-2">
+          <Pressable
+            accessibilityRole="button"
             accessibilityLabel="Bagikan outlet"
             onPress={() => void handleShare()}
             disabled={!merchant}
-            size="icon"
-            variant="outline">
+            className="h-10 w-10 items-center justify-center rounded-full bg-muted active:opacity-75">
             <Ionicons name="share-outline" size={18} color={colors.text} />
-          </Button>
-          <Button
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
             accessibilityLabel={merchant?.is_bookmarked ? 'Hapus bookmark' : 'Simpan outlet'}
             onPress={() => void handleToggleBookmark()}
             disabled={!merchant || bookmarkBusy}
-            size="icon"
-            variant={merchant?.is_bookmarked ? 'default' : 'outline'}>
+            className={
+              merchant?.is_bookmarked
+                ? 'h-10 w-10 items-center justify-center rounded-full bg-primary active:opacity-75'
+                : 'h-10 w-10 items-center justify-center rounded-full bg-muted active:opacity-75'
+            }>
             <Ionicons
               name={merchant?.is_bookmarked ? 'heart' : 'heart-outline'}
               size={18}
               color={merchant?.is_bookmarked ? colors.onPrimary : colors.text}
             />
-          </Button>
+          </Pressable>
         </HStack>
       </HStack>
 
@@ -204,75 +207,74 @@ export default function MerchantDetailScreen() {
               </Alert>
             )}
 
-            {/* Outlet Info Card */}
-            <Card className="p-4">
-              <VStack className="gap-1">
-                {(() => {
-                  const halalColors = getHalalBadgeColors(merchant.halal_status, colors);
-                  const certDocumentUrl = resolveApiMediaUrl(merchant.halal_cert_document_url);
-                  const merchantRatingCount = merchant.rating_count ?? 0;
+            {/* Unboxed Outlet Info Header */}
+            <VStack className="gap-2">
+              {(() => {
+                const halalColors = getHalalBadgeColors(merchant.halal_status, colors);
+                const certDocumentUrl = resolveApiMediaUrl(merchant.halal_cert_document_url);
+                const merchantRatingCount = merchant.rating_count ?? 0;
 
-                  return (
-                    <>
-                      <HStack className="items-center justify-between">
-                        <Badge
-                          style={{ backgroundColor: halalColors.backgroundColor }}>
-                          <BadgeText className="text-[11px]" style={{ color: halalColors.textColor }}>
-                            {getHalalBadgeLabel(merchant.halal_status, merchant.halal_cert_number)}
-                          </BadgeText>
-                        </Badge>
+                return (
+                  <>
+                    <HStack className="items-center justify-between">
+                      <Badge
+                        className="rounded-full px-2.5 py-0.5"
+                        style={{ backgroundColor: halalColors.backgroundColor }}>
+                        <BadgeText className="text-[11px]" style={{ color: halalColors.textColor }}>
+                          {getHalalBadgeLabel(merchant.halal_status, merchant.halal_cert_number)}
+                        </BadgeText>
+                      </Badge>
 
-                        <HStack className="items-center gap-1">
-                          <Text
-                            size="xs"
-                            bold={merchantRatingCount > 0}
-                            className={
-                              merchantRatingCount > 0
-                                ? 'text-foreground'
-                                : 'text-muted-foreground'
-                            }>
-                            {merchantRatingCount > 0
-                              ? `★ ${merchant.reputation_score.toFixed(1)} (${merchantRatingCount})`
-                              : 'Belum ada ulasan'}
+                      <HStack className="items-center gap-1">
+                        <Text
+                          size="xs"
+                          bold={merchantRatingCount > 0}
+                          className={
+                            merchantRatingCount > 0
+                              ? 'text-foreground'
+                              : 'text-muted-foreground'
+                          }>
+                          {merchantRatingCount > 0
+                            ? `★ ${merchant.reputation_score.toFixed(1)} (${merchantRatingCount})`
+                            : 'Belum ada ulasan'}
+                        </Text>
+                        {merchant.distance_km !== undefined && (
+                          <Text size="xs" className="text-muted-foreground">
+                            · {merchant.distance_km.toFixed(1)} km
                           </Text>
-                          {merchant.distance_km !== undefined && (
-                            <Text size="xs" className="text-muted-foreground">
-                              · {merchant.distance_km.toFixed(1)} km
-                            </Text>
-                          )}
-                        </HStack>
+                        )}
                       </HStack>
+                    </HStack>
 
-                      <Heading size="lg" className="text-foreground">
-                        {merchant.store_name}
-                      </Heading>
-                      {merchant.address && (
-                        <Text size="xs" className="text-muted-foreground">
-                          {merchant.address}
-                        </Text>
-                      )}
-                      {merchant.halal_cert_number && (
-                        <Text size="xs" className="text-muted-foreground">
-                          Sertifikat Halal: {merchant.halal_cert_number}
-                        </Text>
-                      )}
-                      {certDocumentUrl && (
-                        <Button
-                          size="sm"
-                          variant="link"
-                          className="self-start px-0"
-                          onPress={() => void Linking.openURL(certDocumentUrl).catch(() => {})}>
-                          <ButtonText size="sm">Lihat Dokumen Sertifikat Halal</ButtonText>
-                        </Button>
-                      )}
-                    </>
-                  );
-                })()}
-              </VStack>
-            </Card>
+                    <Heading size="xl" className="text-foreground">
+                      {merchant.store_name}
+                    </Heading>
+                    {merchant.address && (
+                      <Text size="xs" className="text-muted-foreground">
+                        {merchant.address}
+                      </Text>
+                    )}
+                    {merchant.halal_cert_number && (
+                      <Text size="xs" className="text-muted-foreground">
+                        Sertifikat Halal: {merchant.halal_cert_number}
+                      </Text>
+                    )}
+                    {certDocumentUrl && (
+                      <Button
+                        size="sm"
+                        variant="link"
+                        className="self-start px-0"
+                        onPress={() => void Linking.openURL(certDocumentUrl).catch(() => {})}>
+                        <ButtonText size="sm">Lihat Dokumen Sertifikat Halal</ButtonText>
+                      </Button>
+                    )}
+                  </>
+                );
+              })()}
+            </VStack>
 
-            {/* Availability Filter */}
-            <HStack className="gap-3">
+            {/* Availability Filter Pills */}
+            <HStack className="gap-2">
               {(
                 [
                   { id: 'all', label: `Semua (${boxes.length})` },
@@ -281,21 +283,33 @@ export default function MerchantDetailScreen() {
               ).map((tab) => {
                 const active = availabilityFilter === tab.id;
                 return (
-                  <Button
+                  <Pressable
                     key={tab.id}
+                    accessibilityRole="button"
                     accessibilityState={{ selected: active }}
                     onPress={() => setAvailabilityFilter(tab.id)}
-                    size="sm"
-                    variant={active ? 'default' : 'outline'}>
-                    <ButtonText size="sm">{tab.label}</ButtonText>
-                  </Button>
+                    className={
+                      active
+                        ? 'min-h-[36px] items-center justify-center rounded-full bg-primary px-4 active:opacity-80'
+                        : 'min-h-[36px] items-center justify-center rounded-full bg-muted px-4 active:opacity-80'
+                    }>
+                    <Text
+                      size="xs"
+                      bold
+                      className={active ? 'text-primary-foreground' : 'text-foreground'}>
+                      {tab.label}
+                    </Text>
+                  </Pressable>
                 );
               })}
             </HStack>
 
             {/* Surprise Boxes List */}
             {visibleBoxes.length === 0 ? (
-              <Card className="items-center p-4">
+              <VStack className="items-center gap-2 py-8">
+                <Box className="h-12 w-12 items-center justify-center rounded-full bg-muted">
+                  <Ionicons name="basket-outline" size={22} color={colors.muted} />
+                </Box>
                 <VStack className="items-center gap-1">
                   <Text size="sm" bold className="text-foreground">
                     Tidak ada paket pada filter ini
@@ -304,7 +318,7 @@ export default function MerchantDetailScreen() {
                     Stok paket outlet sedang habis atau belum tersedia hari ini.
                   </Text>
                 </VStack>
-              </Card>
+              </VStack>
             ) : (
               <Box className="flex-row flex-wrap justify-between gap-y-3">
                 {visibleBoxes.map((box) => (

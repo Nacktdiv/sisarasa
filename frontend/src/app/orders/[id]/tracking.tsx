@@ -10,10 +10,10 @@ import { PaymentHelpCard } from '@/components/payment-help-card';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Box } from '@/components/ui/box';
 import { Button, ButtonText } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Divider } from '@/components/ui/divider';
 import { Heading } from '@/components/ui/heading';
 import { HStack } from '@/components/ui/hstack';
+import { Pressable } from '@/components/ui/pressable';
 import { SafeAreaView } from '@/components/ui/safe-area-view';
 import { ScrollView } from '@/components/ui/scroll-view';
 import { Spinner } from '@/components/ui/spinner';
@@ -111,25 +111,24 @@ export default function OrderTrackingScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      <HStack
-        className="items-center justify-between gap-3 border-b border-border bg-card px-5 py-2">
-        <Button
+      <HStack className="items-center justify-between gap-3 bg-background px-5 py-2.5">
+        <Pressable
+          accessibilityRole="button"
           accessibilityLabel="Kembali"
           onPress={() => router.back()}
-          size="icon"
-          variant="outline">
+          className="h-10 w-10 items-center justify-center rounded-full bg-muted active:opacity-75">
           <Ionicons name="arrow-back" size={20} color={colors.text} />
-        </Button>
+        </Pressable>
         <Heading size="sm" className="text-foreground">
           Lacak Pesan Antar
         </Heading>
-        <Button
+        <Pressable
+          accessibilityRole="button"
           accessibilityLabel="Muat ulang tracking"
           onPress={() => void loadTracking(false)}
-          size="icon"
-          variant="outline">
+          className="h-10 w-10 items-center justify-center rounded-full bg-muted active:opacity-75">
           <Ionicons name="refresh" size={18} color={colors.primary} />
-        </Button>
+        </Pressable>
       </HStack>
 
       <Box className="px-5 pt-3">
@@ -191,10 +190,19 @@ export default function OrderTrackingScreen() {
             />
 
             {/* Lifecycle Stepper */}
-            <Card className="p-4">
+            <Box
+              className="rounded-2xl border border-border/75 bg-card p-4"
+              style={{
+                shadowColor: '#29211C',
+                shadowOffset: { width: 0, height: 3 },
+                shadowOpacity: 0.06,
+                shadowRadius: 10,
+                elevation: 2,
+              }}>
               <VStack className="gap-3">
                 <HStack className="items-center justify-between">
                   <Badge
+                    className="rounded-full px-2.5 py-0.5"
                     style={{ backgroundColor: statusMeta.backgroundColor }}>
                     <BadgeText className="text-xs" style={{ color: statusMeta.textColor }}>
                       {statusMeta.label}
@@ -235,7 +243,7 @@ export default function OrderTrackingScreen() {
                   })}
                 </HStack>
               </VStack>
-            </Card>
+            </Box>
 
             {lifecycle === 'belum_dibayar' && (
               <PaymentHelpCard
@@ -245,9 +253,8 @@ export default function OrderTrackingScreen() {
               />
             )}
 
-            {/* Condition & Driver Info Card */}
-            <Card className="p-4">
-              <VStack className="gap-3">
+            {/* Condition & Driver Info Strip */}
+            <VStack className="gap-3 rounded-2xl bg-muted p-4">
                 <HStack className="items-center justify-between">
                   <Heading size="sm" className="text-foreground">
                     Kondisi Paket
@@ -281,7 +288,8 @@ export default function OrderTrackingScreen() {
                       <Button
                         onPress={() => void Linking.openURL(`tel:${tracking.driver?.phone}`)}
                         size="sm"
-                        variant="secondary">
+                        variant="secondary"
+                        className="rounded-full px-4">
                         <ButtonText size="sm">Hubungi</ButtonText>
                       </Button>
                     )}
@@ -304,8 +312,7 @@ export default function OrderTrackingScreen() {
                     Ongkos Kirim: {formatRupiah(tracking.delivery_fee)}
                   </Text>
                 </VStack>
-              </VStack>
-            </Card>
+            </VStack>
 
             {lifecycle === 'diterima' && (
               <Button
@@ -316,7 +323,8 @@ export default function OrderTrackingScreen() {
                   })
                 }
                 size="lg"
-                variant="outline">
+                variant="outline"
+                className="h-12 rounded-full">
                 <ButtonText size="sm" className="text-primary dark:text-primary-strong">
                   Beri Rating &amp; Verifikasi Foto
                 </ButtonText>

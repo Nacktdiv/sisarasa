@@ -10,7 +10,6 @@ import { Alert, AlertText } from '@/components/ui/alert';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Box } from '@/components/ui/box';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Divider } from '@/components/ui/divider';
 import {
   FormControl,
@@ -21,6 +20,7 @@ import {
 } from '@/components/ui/form-control';
 import { Heading } from '@/components/ui/heading';
 import { HStack } from '@/components/ui/hstack';
+import { Pressable } from '@/components/ui/pressable';
 import { SafeAreaView } from '@/components/ui/safe-area-view';
 import { ScrollView } from '@/components/ui/scroll-view';
 import { Spinner } from '@/components/ui/spinner';
@@ -245,7 +245,15 @@ export default function QualityClaimScreen() {
           </Alert>
         )}
 
-        <Card>
+        <Box
+          className="rounded-2xl border border-border/75 bg-card p-4"
+          style={{
+            shadowColor: '#29211C',
+            shadowOffset: { width: 0, height: 3 },
+            shadowOpacity: 0.06,
+            shadowRadius: 10,
+            elevation: 2,
+          }}>
           <VStack space="sm">
             <HStack className="items-center justify-between">
               <Heading size="md" className="text-foreground">
@@ -338,27 +346,25 @@ export default function QualityClaimScreen() {
               </Button>
             </HStack>
           </VStack>
-        </Card>
+        </Box>
       </VStack>
     );
   };
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      <HStack
-        space="sm"
-        className="items-center justify-between border-b border-border bg-card px-5 py-3">
-        <Button
+      <HStack className="items-center justify-between bg-background px-5 py-2.5">
+        <Pressable
+          accessibilityRole="button"
           accessibilityLabel="Kembali"
           onPress={() => router.back()}
-          size="icon"
-          variant="outline">
+          className="h-10 w-10 items-center justify-center rounded-full bg-muted active:opacity-75">
           <Ionicons name="arrow-back" size={20} color={colors.text} />
-        </Button>
+        </Pressable>
         <Heading size="sm" className="text-foreground">
           Penilaian &amp; Verifikasi
         </Heading>
-        <Box className="w-[44px]" />
+        <Box className="w-[40px]" />
       </HStack>
 
       <KeyboardAvoidingView
@@ -367,87 +373,102 @@ export default function QualityClaimScreen() {
         <ScrollView contentContainerStyle={{ padding: 20 }} keyboardShouldPersistTaps="handled">
           <VStack space="lg">
             {!authLoading && !user ? (
-              <Card className="items-center p-4">
-                <VStack space="sm" className="items-center">
-                  <Text size="md" bold className="text-foreground text-center">
-                    Masuk untuk mengirim verifikasi
-                  </Text>
-                  <Text size="xs" className="text-muted-foreground text-center">
-                    Hanya pemilik pesanan Food Hero yang dapat mengirim ulasan &amp; foto.
-                  </Text>
-                  <Link href="/login" asChild>
-                    <Button variant="default" size="default">
-                      <ButtonText size="sm">Masuk Akun Food Hero</ButtonText>
-                    </Button>
-                  </Link>
-                </VStack>
-              </Card>
-            ) : loadingOrder ? (
-              <Card className="items-center p-4">
-                <VStack space="sm" className="items-center">
-                  <Spinner size="small" color={colors.primaryContainer} />
-                  <Text size="xs" className="text-muted-foreground">
-                    Memuat detail pesanan...
-                  </Text>
-                </VStack>
-              </Card>
-            ) : loadError || !order ? (
-              <Card className="items-center bg-destructive-muted p-6">
-                <VStack space="sm" className="items-center">
-                  <Text size="md" bold className="text-foreground">
-                    Pesanan Tidak Dapat Dimuat
-                  </Text>
-                  <Text size="xs" className="text-muted-foreground text-center">
-                    {loadError ?? 'Detail pesanan tidak ditemukan.'}
-                  </Text>
-                  <Button onPress={() => void loadOrder()} variant="default" size="sm">
-                    <ButtonText size="sm">Coba Lagi</ButtonText>
+              <VStack className="items-center gap-3 py-10">
+                <Box className="h-14 w-14 items-center justify-center rounded-full bg-muted">
+                  <Ionicons name="person-outline" size={24} color={colors.primary} />
+                </Box>
+                <Text size="md" bold className="text-center text-foreground">
+                  Masuk untuk mengirim verifikasi
+                </Text>
+                <Text size="xs" className="px-4 text-center text-muted-foreground">
+                  Hanya pemilik pesanan Food Hero yang dapat mengirim ulasan &amp; foto.
+                </Text>
+                <Link href="/login" asChild>
+                  <Button variant="default" size="default" className="h-11 rounded-full px-6">
+                    <ButtonText size="sm">Masuk Akun Food Hero</ButtonText>
                   </Button>
-                </VStack>
-              </Card>
+                </Link>
+              </VStack>
+            ) : loadingOrder ? (
+              <VStack className="items-center gap-3 py-12">
+                <Spinner size="small" color={colors.primaryContainer} />
+                <Text size="xs" className="text-muted-foreground">
+                  Memuat detail pesanan...
+                </Text>
+              </VStack>
+            ) : loadError || !order ? (
+              <VStack className="items-center gap-3 py-10">
+                <Box className="h-14 w-14 items-center justify-center rounded-full bg-destructive-muted">
+                  <Ionicons name="alert-circle-outline" size={24} color={colors.danger} />
+                </Box>
+                <Text size="md" bold className="text-foreground">
+                  Pesanan Tidak Dapat Dimuat
+                </Text>
+                <Text size="xs" className="px-4 text-center text-muted-foreground">
+                  {loadError ?? 'Detail pesanan tidak ditemukan.'}
+                </Text>
+                <Button
+                  onPress={() => void loadOrder()}
+                  variant="default"
+                  size="sm"
+                  className="rounded-full px-6">
+                  <ButtonText size="sm">Coba Lagi</ButtonText>
+                </Button>
+              </VStack>
             ) : (
               <>
-                <Card>
-                  <VStack space="xs">
-                    <HStack className="items-center justify-between">
-                      <VStack className="flex-1">
-                        <Text size="xs" bold className="text-secondary">
-                          {order.box?.merchant?.store_name ?? 'Mitra SisaRasa'}
-                        </Text>
-                        <Heading size="md" className="text-foreground">
-                          {order.box?.title ?? 'Surprise Box'}
-                        </Heading>
-                      </VStack>
-                      <Text size="md" bold className="text-primary dark:text-primary-strong">
-                        {formatRupiah(order.total_paid)}
+                <VStack className="gap-1.5 rounded-2xl bg-muted px-4 py-3.5">
+                  <HStack className="items-center justify-between">
+                    <VStack className="flex-1">
+                      <Text size="xs" bold className="text-secondary">
+                        {order.box?.merchant?.store_name ?? 'Mitra SisaRasa'}
                       </Text>
-                    </HStack>
-                    <Text size="xs" className="text-muted-foreground">
-                      Token {order.qr_token} · Diambil {formatDateTimeId(order.picked_up_at)}
+                      <Heading size="md" className="text-foreground">
+                        {order.box?.title ?? 'Surprise Box'}
+                      </Heading>
+                    </VStack>
+                    <Text size="md" bold className="text-primary dark:text-primary-strong">
+                      {formatRupiah(order.total_paid)}
                     </Text>
-                  </VStack>
-                </Card>
+                  </HStack>
+                  <Text size="xs" className="text-muted-foreground">
+                    Token {order.qr_token} · Diambil {formatDateTimeId(order.picked_up_at)}
+                  </Text>
+                </VStack>
 
                 {order.quality_claim ? (
                   renderExistingClaim(order)
                 ) : resolveOrderLifecycleStatus(order) !== 'diterima' ? (
-                  <Card className="items-center p-4">
-                    <VStack space="sm" className="items-center">
-                      <Text size="md" bold className="text-foreground">
-                        Pesanan Belum Diterima
-                      </Text>
-                      <Text size="xs" className="text-muted-foreground text-center leading-4">
-                        Penilaian bintang, verifikasi foto AI, dan opsi refund terbuka setelah pesanan diterima.
-                      </Text>
-                      <Button onPress={() => router.back()} size="sm" variant="default">
-                        <ButtonText size="sm">Kembali ke Tiket</ButtonText>
-                      </Button>
-                    </VStack>
-                  </Card>
+                  <VStack className="items-center gap-3 py-8">
+                    <Box className="h-14 w-14 items-center justify-center rounded-full bg-muted">
+                      <Ionicons name="time-outline" size={24} color={colors.primary} />
+                    </Box>
+                    <Text size="md" bold className="text-foreground">
+                      Pesanan Belum Diterima
+                    </Text>
+                    <Text size="xs" className="px-4 text-center leading-4 text-muted-foreground">
+                      Penilaian bintang, verifikasi foto AI, dan opsi refund terbuka setelah pesanan diterima.
+                    </Text>
+                    <Button
+                      onPress={() => router.back()}
+                      size="sm"
+                      variant="default"
+                      className="rounded-full px-6">
+                      <ButtonText size="sm">Kembali ke Tiket</ButtonText>
+                    </Button>
+                  </VStack>
                 ) : (
                   <VStack space="md">
                     {/* Direct Camera Section */}
-                    <Card>
+                    <Box
+                      className="rounded-2xl border border-border/75 bg-card p-4"
+                      style={{
+                        shadowColor: '#29211C',
+                        shadowOffset: { width: 0, height: 3 },
+                        shadowOpacity: 0.06,
+                        shadowRadius: 10,
+                        elevation: 2,
+                      }}>
                       <VStack space="sm">
                         <HStack className="items-center justify-between">
                           <Heading size="sm" className="text-foreground">
@@ -545,11 +566,10 @@ export default function QualityClaimScreen() {
                           </VStack>
                         )}
                       </VStack>
-                    </Card>
+                    </Box>
 
                     {/* GPS Strip */}
-                    <Card>
-                      <VStack space="xs">
+                    <VStack space="xs" className="rounded-2xl bg-muted p-4">
                         <HStack className="items-center justify-between">
                           <HStack space="xs" className="items-center">
                             <Text size="xs" bold className="text-foreground">
@@ -573,11 +593,18 @@ export default function QualityClaimScreen() {
                               }`
                             : gpsStatus}
                         </Text>
-                      </VStack>
-                    </Card>
+                    </VStack>
 
                     {/* Rating & Refund Card */}
-                    <Card>
+                    <Box
+                      className="rounded-2xl border border-border/75 bg-card p-4"
+                      style={{
+                        shadowColor: '#29211C',
+                        shadowOffset: { width: 0, height: 3 },
+                        shadowOpacity: 0.06,
+                        shadowRadius: 10,
+                        elevation: 2,
+                      }}>
                       <VStack space="md">
                         <VStack space="xs">
                           <Heading size="sm" className="text-foreground">
@@ -678,7 +705,7 @@ export default function QualityClaimScreen() {
                           </FormControlHelper>
                         </FormControl>
                       </VStack>
-                    </Card>
+                    </Box>
 
                     {submitError && (
                       <Alert variant="destructive">
@@ -690,7 +717,8 @@ export default function QualityClaimScreen() {
                       disabled={!capturedUri || submitting}
                       onPress={() => void handleSubmitClaim()}
                       size="lg"
-                      variant="default">
+                      variant="default"
+                      className="h-12 rounded-full">
                       {submitting && <ButtonSpinner color={colors.onPrimary} />}
                       <ButtonText>
                         {submitting

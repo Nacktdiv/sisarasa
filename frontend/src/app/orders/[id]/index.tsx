@@ -9,10 +9,10 @@ import { PaymentHelpCard } from '@/components/payment-help-card';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Box } from '@/components/ui/box';
 import { Button, ButtonText } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Divider } from '@/components/ui/divider';
 import { Heading } from '@/components/ui/heading';
 import { HStack } from '@/components/ui/hstack';
+import { Pressable } from '@/components/ui/pressable';
 import { SafeAreaView } from '@/components/ui/safe-area-view';
 import { ScrollView } from '@/components/ui/scroll-view';
 import { Spinner } from '@/components/ui/spinner';
@@ -116,24 +116,24 @@ export default function OrderDetailScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      <HStack className="items-center justify-between border-b border-border bg-background px-5 py-2.5">
-        <Button
+      <HStack className="items-center justify-between bg-background px-5 py-2.5">
+        <Pressable
+          accessibilityRole="button"
           accessibilityLabel="Kembali"
           onPress={handleBack}
-          size="icon"
-          variant="outline">
+          className="h-10 w-10 items-center justify-center rounded-full bg-muted active:opacity-75">
           <Ionicons name="arrow-back" size={20} color={colors.text} />
-        </Button>
+        </Pressable>
         <Heading size="sm" className="text-foreground">
           Detail Pesanan
         </Heading>
-        <Button
+        <Pressable
+          accessibilityRole="button"
           accessibilityLabel="Segarkan detail pesanan"
           onPress={() => void onRefresh()}
-          size="icon"
-          variant="ghost">
+          className="h-10 w-10 items-center justify-center rounded-full bg-muted active:opacity-75">
           <Ionicons name="refresh" size={18} color={colors.text} />
-        </Button>
+        </Pressable>
       </HStack>
 
       <ScrollView
@@ -149,36 +149,41 @@ export default function OrderDetailScreen() {
           <OfflineBanner onRetry={() => void loadDetail()} />
 
           {loading && !order ? (
-            <Card className="items-center p-4">
-              <VStack className="items-center gap-3">
-                <Spinner size="small" color={colors.primaryContainer} />
-                <Text size="xs" className="text-muted-foreground">
-                  Memuat detail pesanan...
-                </Text>
-              </VStack>
-            </Card>
+            <VStack className="items-center gap-3 py-12">
+              <Spinner size="small" color={colors.primaryContainer} />
+              <Text size="xs" className="text-muted-foreground">
+                Memuat detail pesanan...
+              </Text>
+            </VStack>
           ) : errorMessage || !order || !statusMeta ? (
-            <Card className="items-center bg-destructive-muted p-4">
-              <VStack className="items-center gap-3">
+            <VStack className="items-center gap-3 py-10">
+              <Box className="h-14 w-14 items-center justify-center rounded-full bg-destructive-muted">
+                <Ionicons name="alert-circle-outline" size={24} color={colors.danger} />
+              </Box>
+              <VStack className="items-center gap-1">
                 <Text size="md" bold className="text-foreground">
                   Gagal Memuat Detail
                 </Text>
-                <Text size="xs" className="text-muted-foreground text-center">
+                <Text size="xs" className="px-4 text-center text-muted-foreground">
                   {errorMessage ?? 'Data pesanan tidak ditemukan.'}
                 </Text>
-                <Button onPress={() => void loadDetail()} variant="default" size="sm">
-                  <ButtonText size="sm">Coba Lagi</ButtonText>
-                </Button>
               </VStack>
-            </Card>
+              <Button
+                onPress={() => void loadDetail()}
+                variant="default"
+                size="sm"
+                className="rounded-full px-6">
+                <ButtonText size="sm">Coba Lagi</ButtonText>
+              </Button>
+            </VStack>
           ) : (
             <>
-              {/* Ringkasan Utama */}
-              <Card className="p-4">
-                <VStack className="gap-3">
+              {/* Unboxed Header + Tonal Summary */}
+              <VStack className="gap-3.5">
+                <VStack className="gap-1.5">
                   <HStack className="items-center justify-between gap-3">
                     <Badge
-                      className="px-2.5 py-1"
+                      className="rounded-full px-3 py-1"
                       style={{ backgroundColor: statusMeta.backgroundColor }}>
                       <BadgeText className="text-xs" style={{ color: statusMeta.textColor }}>
                         {statusMeta.label}
@@ -189,18 +194,15 @@ export default function OrderDetailScreen() {
                     </Text>
                   </HStack>
 
-                  <VStack className="gap-1">
-                    <Heading size="lg" className="text-foreground">
-                      {order.box?.title ?? 'Surprise Box'}
-                    </Heading>
-                    <Text size="sm" className="text-muted-foreground">
-                      {merchant?.store_name ?? 'Mitra SisaRasa'}
-                    </Text>
-                  </VStack>
+                  <Heading size="xl" className="text-foreground">
+                    {order.box?.title ?? 'Surprise Box'}
+                  </Heading>
+                  <Text size="sm" className="text-muted-foreground">
+                    {merchant?.store_name ?? 'Mitra SisaRasa'}
+                  </Text>
+                </VStack>
 
-                  <Divider />
-
-                  <VStack className="gap-2">
+                <VStack className="gap-2 rounded-2xl bg-muted px-4 py-3.5">
                     <HStack className="items-center justify-between">
                       <Text size="xs" className="text-muted-foreground">
                         Kode Pesanan
@@ -251,9 +253,8 @@ export default function OrderDetailScreen() {
                         {formatRupiah(order.total_paid)}
                       </Text>
                     </HStack>
-                  </VStack>
                 </VStack>
-              </Card>
+              </VStack>
 
               {/* Bantuan Pembayaran bila Belum Dibayar */}
               {isUnpaid && (
@@ -267,7 +268,15 @@ export default function OrderDetailScreen() {
 
               {/* Tiket QR & PIN untuk Self-Pickup yang Sedang Berlangsung */}
               {showQr && (
-                <Card className="p-4">
+                <Box
+                  className="rounded-2xl border border-border/75 bg-card p-4"
+                  style={{
+                    shadowColor: '#29211C',
+                    shadowOffset: { width: 0, height: 3 },
+                    shadowOpacity: 0.06,
+                    shadowRadius: 10,
+                    elevation: 2,
+                  }}>
                   <VStack className="gap-3">
                     <VStack className="gap-0.5">
                       <Heading size="sm" className="text-foreground">
@@ -278,11 +287,11 @@ export default function OrderDetailScreen() {
                       </Text>
                     </VStack>
 
-                    <Box className="items-center rounded-xl border border-border bg-white p-4">
+                    <Box className="items-center rounded-2xl border border-border/70 bg-white p-4">
                       <QRCode value={order.qr_token} size={172} />
                     </Box>
 
-                    <HStack className="items-center justify-between gap-3 rounded-xl bg-muted p-4">
+                    <HStack className="items-center justify-between gap-3 rounded-2xl bg-muted p-4">
                       <VStack className="flex-1 gap-0.5">
                         <Text size="xs" className="text-muted-foreground">
                           Kode PIN
@@ -291,22 +300,30 @@ export default function OrderDetailScreen() {
                           {order.qr_token}
                         </Text>
                       </VStack>
-                      <Button
+                      <Pressable
+                        accessibilityRole="button"
                         onPress={() => void handleCopyOrShareToken(order.qr_token)}
-                        size="sm"
-                        variant="outline">
-                        <ButtonText size="sm" className="text-primary dark:text-primary-strong">
+                        className="min-h-[36px] items-center justify-center rounded-full bg-card px-4 active:opacity-75">
+                        <Text size="xs" bold className="text-primary dark:text-primary-strong">
                           {copiedToken ? 'Tersalin' : 'Salin'}
-                        </ButtonText>
-                      </Button>
+                        </Text>
+                      </Pressable>
                     </HStack>
                   </VStack>
-                </Card>
+                </Box>
               )}
 
               {/* Status & Peta Pengantaran bila Delivery */}
               {isDelivery && (
-                <Card className="p-4">
+                <Box
+                  className="rounded-2xl border border-border/75 bg-card p-4"
+                  style={{
+                    shadowColor: '#29211C',
+                    shadowOffset: { width: 0, height: 3 },
+                    shadowOpacity: 0.06,
+                    shadowRadius: 10,
+                    elevation: 2,
+                  }}>
                   <VStack className="gap-3">
                     <Heading size="sm" className="text-foreground">
                       Informasi Pengantaran
@@ -359,17 +376,26 @@ export default function OrderDetailScreen() {
                             params: { id: String(order.id) },
                           })
                         }
-                        variant="default">
+                        variant="default"
+                        className="h-11 rounded-full">
                         <ButtonText size="sm">Pantau Live di Peta</ButtonText>
                       </Button>
                     )}
                   </VStack>
-                </Card>
+                </Box>
               )}
 
               {/* Verifikasi Foto & Ulasan */}
               {(order.quality_claim || lifecycle === 'diterima') && (
-                <Card className="p-4">
+                <Box
+                  className="rounded-2xl border border-border/75 bg-card p-4"
+                  style={{
+                    shadowColor: '#29211C',
+                    shadowOffset: { width: 0, height: 3 },
+                    shadowOpacity: 0.06,
+                    shadowRadius: 10,
+                    elevation: 2,
+                  }}>
                   <VStack className="gap-3">
                     {order.quality_claim ? (
                       (() => {
@@ -407,7 +433,8 @@ export default function OrderDetailScreen() {
                                 })
                               }
                               size="sm"
-                              variant="outline">
+                              variant="outline"
+                              className="rounded-full">
                               <ButtonText
                                 size="sm"
                                 className="text-primary dark:text-primary-strong">
@@ -435,13 +462,14 @@ export default function OrderDetailScreen() {
                             })
                           }
                           size="sm"
-                          variant="default">
+                          variant="default"
+                          className="h-11 rounded-full">
                           <ButtonText size="sm">Beri Rating &amp; Verifikasi Foto</ButtonText>
                         </Button>
                       </>
                     )}
                   </VStack>
-                </Card>
+                </Box>
               )}
 
               {/* Informasi Kesegaran & Outlet */}
@@ -450,8 +478,7 @@ export default function OrderDetailScreen() {
                 order.box?.storage_condition_label ||
                 order.box?.packed_at ||
                 order.box?.best_before) && (
-                <Card className="p-4">
-                  <VStack className="gap-3">
+                <VStack className="gap-3 rounded-2xl bg-muted px-4 py-4">
                     <Heading size="sm" className="text-foreground">
                       Info Produk &amp; Outlet
                     </Heading>
@@ -491,21 +518,20 @@ export default function OrderDetailScreen() {
                               </Text>
                             )}
                           </VStack>
-                          <Button
+                          <Pressable
+                            accessibilityRole="button"
                             onPress={() =>
                               handleOpenDirections(merchant.latitude, merchant.longitude)
                             }
-                            size="sm"
-                            variant="outline">
-                            <ButtonText size="sm" className="text-primary dark:text-primary-strong">
+                            className="min-h-[36px] items-center justify-center rounded-full bg-card px-4 active:opacity-75">
+                            <Text size="xs" bold className="text-primary dark:text-primary-strong">
                               Rute Peta
-                            </ButtonText>
-                          </Button>
+                            </Text>
+                          </Pressable>
                         </HStack>
                       </>
                     )}
-                  </VStack>
-                </Card>
+                </VStack>
               )}
             </>
           )}
