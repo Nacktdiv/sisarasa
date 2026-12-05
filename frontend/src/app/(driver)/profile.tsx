@@ -49,7 +49,7 @@ export default function DriverProfileScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 96 }}>
+      <ScrollView contentContainerStyle={{ padding: 20 }}>
         <VStack space="lg">
           <Heading size="xl" className="text-foreground">
             Akun Kurir

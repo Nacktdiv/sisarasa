@@ -1,22 +1,39 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
+import { useColorScheme } from 'react-native';
 
-import { FloatingTabBar } from '@/components/floating-tab-bar';
+import { Colors, FontFamily } from '@/constants/theme';
 
 export default function AppTabs() {
+  const scheme = useColorScheme();
+  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
+
   return (
     <Tabs
-      tabBar={(props) => <FloatingTabBar {...props} />}
       screenOptions={{
         headerShown: false,
+        tabBarActiveTintColor: colors.primaryContainer,
+        tabBarInactiveTintColor: colors.textSecondary,
+        tabBarStyle: {
+          backgroundColor: colors.backgroundElement,
+          borderTopColor: colors.border,
+          borderTopWidth: 1,
+          minHeight: 62,
+          paddingBottom: 8,
+          paddingTop: 6,
+        },
+        tabBarLabelStyle: {
+          fontFamily: FontFamily.semibold,
+          fontSize: 11,
+        },
       }}>
       <Tabs.Screen
         name="index"
         options={{
           title: 'Beranda',
-          tabBarIcon: ({ size, color }) => (
+          tabBarIcon: ({ focused, size, color }) => (
             <Ionicons
-              name="home-outline"
+              name={focused ? 'storefront' : 'storefront-outline'}
               size={size}
               color={typeof color === 'string' ? color : undefined}
             />
@@ -27,9 +44,9 @@ export default function AppTabs() {
         name="orders"
         options={{
           title: 'Pesanan',
-          tabBarIcon: ({ size, color }) => (
+          tabBarIcon: ({ focused, size, color }) => (
             <Ionicons
-              name="cart-outline"
+              name={focused ? 'receipt' : 'receipt-outline'}
               size={size}
               color={typeof color === 'string' ? color : undefined}
             />
@@ -40,9 +57,9 @@ export default function AppTabs() {
         name="impact"
         options={{
           title: 'Dampak',
-          tabBarIcon: ({ size, color }) => (
+          tabBarIcon: ({ focused, size, color }) => (
             <Ionicons
-              name="leaf-outline"
+              name={focused ? 'leaf' : 'leaf-outline'}
               size={size}
               color={typeof color === 'string' ? color : undefined}
             />

@@ -97,7 +97,7 @@ export default function DriverIncomingOrdersScreen() {
   return (
     <SafeAreaView className="flex-1 bg-background">
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 96 }}
+        contentContainerStyle={{ padding: 20 }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
