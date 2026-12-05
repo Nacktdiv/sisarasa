@@ -54,6 +54,7 @@ export interface Merchant {
   distance_km?: number;
   halal_status: HalalStatus;
   halal_cert_number: string | null;
+  halal_cert_document_url?: string | null;
   pickup_start_time: string;
   pickup_end_time: string;
   reputation_score: number;
@@ -76,6 +77,7 @@ export interface SurpriseBox {
   original_price: number;
   discount_price: number;
   stock_available: number;
+  sold_count?: number;
   packed_at: string | null;
   best_before: string | null;
   order_start_time?: string | null;

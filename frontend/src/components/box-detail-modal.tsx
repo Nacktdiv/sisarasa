@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useColorScheme } from 'react-native';
+import { Linking, useColorScheme } from 'react-native';
 
 import { Alert, AlertText } from '@/components/ui/alert';
 import { Box } from '@/components/ui/box';
@@ -65,6 +65,16 @@ export function BoxDetailModal({
   const edibilityMeta = box
     ? getEdibilityMeta(box.edibility_status, box.quality_score, colors)
     : null;
+  const certDocumentUrl = resolveApiMediaUrl(resolvedMerchant?.halal_cert_document_url);
+
+  const boxRatingCount = box?.rating_count ?? 0;
+  const merchantRatingCount = resolvedMerchant?.rating_count ?? 0;
+  const actualRatingLabel =
+    boxRatingCount > 0 && typeof box?.rating_avg === 'number'
+      ? `★ ${box.rating_avg.toFixed(1)} (${boxRatingCount} ulasan)`
+      : merchantRatingCount > 0 && resolvedMerchant
+        ? `★ ${resolvedMerchant.reputation_score.toFixed(1)} (${merchantRatingCount} ulasan outlet)`
+        : 'Belum ada ulasan';
 
   const handleOrder = () => {
     if (!box || !resolvedMerchant || cannotOrder) {
@@ -163,11 +173,14 @@ export function BoxDetailModal({
                       </Text>
                       <Text size="xs" className="text-muted-foreground" numberOfLines={1}>
                         {[
-                          `★ ${resolvedMerchant.reputation_score.toFixed(1)}`,
+                          actualRatingLabel,
                           resolvedMerchant.distance_km !== undefined
                             ? `${resolvedMerchant.distance_km.toFixed(1)} km`
                             : null,
-                          getHalalBadgeLabel(resolvedMerchant.halal_status),
+                          getHalalBadgeLabel(
+                            resolvedMerchant.halal_status,
+                            resolvedMerchant.halal_cert_number,
+                          ),
                         ]
                           .filter(Boolean)
                           .join(' · ')}
@@ -202,6 +215,40 @@ export function BoxDetailModal({
                       {soldOut ? 'Stok Habis' : `Tersisa ${box.stock_available} paket`}
                     </Text>
                   </HStack>
+
+                  <HStack className="items-center justify-between">
+                    <Text size="xs" className="text-muted-foreground">
+                      Total Terjual
+                    </Text>
+                    <Text size="xs" bold className="text-foreground">
+                      {box.sold_count ?? 0} paket
+                    </Text>
+                  </HStack>
+
+                  {resolvedMerchant?.halal_cert_number && (
+                    <HStack className="items-center justify-between gap-2">
+                      <Text size="xs" className="text-muted-foreground">
+                        Nomor Sertifikat Halal
+                      </Text>
+                      <Text size="xs" bold className="text-foreground" numberOfLines={1}>
+                        {resolvedMerchant.halal_cert_number}
+                      </Text>
+                    </HStack>
+                  )}
+
+                  {certDocumentUrl && (
+                    <HStack className="items-center justify-between">
+                      <Text size="xs" className="text-muted-foreground">
+                        Dokumen Sertifikat
+                      </Text>
+                      <Button
+                        size="sm"
+                        variant="link"
+                        onPress={() => void Linking.openURL(certDocumentUrl).catch(() => {})}>
+                        <ButtonText size="sm">Lihat Dokumen</ButtonText>
+                      </Button>
+                    </HStack>
+                  )}
 
                   {edibilityMeta && (
                     <HStack className="items-center justify-between">

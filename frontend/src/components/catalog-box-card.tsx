@@ -6,7 +6,7 @@ import { HStack } from '@/components/ui/hstack';
 import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { VStack } from '@/components/ui/vstack';
-import { formatRupiah, getDiscountPercent } from '@/lib/format';
+import { formatRupiah, getDiscountPercent, getHalalBadgeLabel } from '@/lib/format';
 import { resolveApiMediaUrl } from '@/services/api';
 import type { Merchant, SurpriseBox } from '@/types/sisarasa';
 
@@ -39,17 +39,25 @@ export function CatalogBoxCard({ box, merchant, onPress }: CatalogBoxCardProps) 
         ? 'text-primary dark:text-primary-strong'
         : 'text-secondary';
 
-  const ratingValue =
-    (box.rating_count ?? 0) > 0 && typeof box.rating_avg === 'number'
-      ? box.rating_avg
-      : resolvedMerchant?.reputation_score;
+  const boxRatingCount = box.rating_count ?? 0;
+  const merchantRatingCount = resolvedMerchant?.rating_count ?? 0;
 
-  const metaLine = [
-    typeof ratingValue === 'number' ? `★ ${ratingValue.toFixed(1)}` : null,
-    resolvedMerchant?.store_name ?? null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  let ratingText = 'Belum ada ulasan';
+  if (boxRatingCount > 0 && typeof box.rating_avg === 'number') {
+    ratingText = `★ ${box.rating_avg.toFixed(1)} (${boxRatingCount})`;
+  } else if (merchantRatingCount > 0 && resolvedMerchant) {
+    ratingText = `★ ${resolvedMerchant.reputation_score.toFixed(1)} (${merchantRatingCount})`;
+  }
+
+  const soldCount = box.sold_count ?? 0;
+  const halalText = resolvedMerchant
+    ? getHalalBadgeLabel(resolvedMerchant.halal_status, resolvedMerchant.halal_cert_number)
+    : null;
+
+  const bottomParts = [
+    ratingText,
+    soldCount > 0 ? `${soldCount} terjual` : halalText,
+  ].filter(Boolean);
 
   return (
     <Pressable
@@ -140,11 +148,9 @@ export function CatalogBoxCard({ box, merchant, onPress }: CatalogBoxCardProps) 
             </Text>
           </HStack>
 
-          {metaLine !== '' && (
-            <Text size="xs" className="text-[11px] text-muted-foreground" numberOfLines={1}>
-              {metaLine}
-            </Text>
-          )}
+          <Text size="xs" className="text-[11px] text-muted-foreground" numberOfLines={1}>
+            {bottomParts.join(' · ')}
+          </Text>
         </VStack>
       </Card>
     </Pressable>

@@ -43,9 +43,15 @@ export function getDiscountPercent(originalPrice: number, discountPrice: number)
   return Math.max(0, Math.round(((originalPrice - discountPrice) / originalPrice) * 100));
 }
 
-export function getHalalBadgeLabel(status: HalalStatus): string {
+export function getHalalBadgeLabel(
+  status: HalalStatus,
+  certNumber?: string | null,
+): string {
   switch (status) {
     case 'verified_mui':
+      if (certNumber !== undefined && (!certNumber || certNumber.trim() === '')) {
+        return 'Menunggu Sertifikat Halal';
+      }
       return 'Verified Halal';
     case 'self_declare':
       return 'Muslim-Friendly';

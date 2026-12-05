@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { Share, useColorScheme } from 'react-native';
+import { Linking, Share, useColorScheme } from 'react-native';
 
 import { BoxDetailModal } from '@/components/box-detail-modal';
 import { CatalogBoxCard } from '@/components/catalog-box-card';
@@ -27,6 +27,7 @@ import {
 import {
   extractApiErrorMessage,
   fetchMerchantDetail,
+  resolveApiMediaUrl,
   toggleMerchantBookmark,
 } from '@/services/api';
 import type { Merchant, SurpriseBox } from '@/types/sisarasa';
@@ -208,43 +209,65 @@ export default function MerchantDetailScreen() {
               <VStack className="gap-1">
                 {(() => {
                   const halalColors = getHalalBadgeColors(merchant.halal_status, colors);
-                  return (
-                    <HStack className="items-center justify-between">
-                      <Badge
-                        style={{ backgroundColor: halalColors.backgroundColor }}>
-                        <BadgeText className="text-[11px]" style={{ color: halalColors.textColor }}>
-                          {getHalalBadgeLabel(merchant.halal_status)}
-                        </BadgeText>
-                      </Badge>
+                  const certDocumentUrl = resolveApiMediaUrl(merchant.halal_cert_document_url);
+                  const merchantRatingCount = merchant.rating_count ?? 0;
 
-                      <HStack className="items-center gap-1">
-                        <Text size="xs" bold className="text-foreground">
-                          ★ {merchant.reputation_score.toFixed(1)}
-                          {(merchant.rating_count ?? 0) > 0 ? ` (${merchant.rating_count})` : ''}
-                        </Text>
-                        {merchant.distance_km !== undefined && (
-                          <Text size="xs" className="text-muted-foreground">
-                            · {merchant.distance_km.toFixed(1)} km
+                  return (
+                    <>
+                      <HStack className="items-center justify-between">
+                        <Badge
+                          style={{ backgroundColor: halalColors.backgroundColor }}>
+                          <BadgeText className="text-[11px]" style={{ color: halalColors.textColor }}>
+                            {getHalalBadgeLabel(merchant.halal_status, merchant.halal_cert_number)}
+                          </BadgeText>
+                        </Badge>
+
+                        <HStack className="items-center gap-1">
+                          <Text
+                            size="xs"
+                            bold={merchantRatingCount > 0}
+                            className={
+                              merchantRatingCount > 0
+                                ? 'text-foreground'
+                                : 'text-muted-foreground'
+                            }>
+                            {merchantRatingCount > 0
+                              ? `★ ${merchant.reputation_score.toFixed(1)} (${merchantRatingCount})`
+                              : 'Belum ada ulasan'}
                           </Text>
-                        )}
+                          {merchant.distance_km !== undefined && (
+                            <Text size="xs" className="text-muted-foreground">
+                              · {merchant.distance_km.toFixed(1)} km
+                            </Text>
+                          )}
+                        </HStack>
                       </HStack>
-                    </HStack>
+
+                      <Heading size="lg" className="text-foreground">
+                        {merchant.store_name}
+                      </Heading>
+                      {merchant.address && (
+                        <Text size="xs" className="text-muted-foreground">
+                          {merchant.address}
+                        </Text>
+                      )}
+                      {merchant.halal_cert_number && (
+                        <Text size="xs" className="text-muted-foreground">
+                          Sertifikat Halal: {merchant.halal_cert_number}
+                        </Text>
+                      )}
+                      {certDocumentUrl && (
+                        <Button
+                          size="sm"
+                          variant="link"
+                          className="self-start px-0"
+                          onPress={() => void Linking.openURL(certDocumentUrl).catch(() => {})}>
+                          <ButtonText size="sm">Lihat Dokumen Sertifikat Halal</ButtonText>
+                        </Button>
+                      )}
+                    </>
                   );
                 })()}
-
-                <Heading size="lg" className="text-foreground">
-                  {merchant.store_name}
-                </Heading>
-                {merchant.address && (
-                  <Text size="xs" className="text-muted-foreground">
-                    {merchant.address}
-                  </Text>
-                )}
-                {merchant.halal_cert_number && (
-                  <Text size="xs" className="text-muted-foreground">
-                    Sertifikat Halal: {merchant.halal_cert_number}
-                  </Text>
-                )}
               </VStack>
             </Card>
 
