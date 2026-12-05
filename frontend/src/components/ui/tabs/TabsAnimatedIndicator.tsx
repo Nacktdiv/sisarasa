@@ -9,7 +9,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import type { LayoutData } from '@gluestack-ui/core/tabs/creator';
 import { tabsAnimationConfig } from './animation-config';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
+import { styled } from 'nativewind';
 
 interface TabsAnimatedIndicatorProps {
   selectedKey: any;
@@ -21,6 +22,10 @@ interface TabsAnimatedIndicatorProps {
   style?: any;
 }
 const isWeb = Platform.OS === 'web';
+const StyledAnimatedView = styled(
+  Animated.createAnimatedComponent(View) as never,
+  { className: 'style' } as never,
+) as typeof Animated.View;
 
 export const TabsAnimatedIndicator = React.forwardRef<
   any,
@@ -139,7 +144,7 @@ export const TabsAnimatedIndicator = React.forwardRef<
     }
 
     return (
-      <Animated.View
+      <StyledAnimatedView
         ref={ref}
         className={className}
         style={[
@@ -147,7 +152,7 @@ export const TabsAnimatedIndicator = React.forwardRef<
           style,
           {
             position: 'absolute',
-            zIndex: 1,
+            zIndex: 20,
           },
         ]}
       />

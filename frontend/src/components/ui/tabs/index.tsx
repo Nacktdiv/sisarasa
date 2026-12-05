@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useRef, useMemo } from 'react';
-import { createTabs, TabsContext } from '@gluestack-ui/core/tabs/creator';
+import { createTabs, TabsContext, TabsTriggerContext } from '@gluestack-ui/core/tabs/creator';
 import { UIIcon } from '@gluestack-ui/core/icon/creator';
 import {
   tva,
@@ -39,23 +39,87 @@ const tabsListStyle = tva({
 });
 
 const tabsTriggerStyle = tva({
-  base: 'justify-center relative z-30 items-center web:outline-none data-[disabled=true]:opacity-40 data-[focus-visible=true]:web:ring-2 data-[focus-visible=true]:web:ring-primary/20  px-3 py-1.5 flex-row gap-1',
+  base: 'justify-center relative z-30 items-center web:outline-none data-[disabled=true]:opacity-40 data-[focus-visible=true]:web:ring-2 data-[focus-visible=true]:web:ring-primary/20 px-3 py-1.5 flex-row gap-1',
   parentVariants: {
     variant: {
       underlined: '',
       filled: 'rounded-xl',
     },
   },
+  variants: {
+    selected: {
+      true: '',
+      false: '',
+    },
+  },
+  compoundVariants: [
+    {
+      variant: 'filled',
+      selected: true,
+      class: 'bg-primary',
+    },
+    {
+      variant: 'underlined',
+      selected: true,
+      class: 'border-b-2 border-primary',
+    },
+  ],
 });
 
 const tabsTriggerTextStyle = tva({
-  base: 'text-foreground/70 data-[selected=true]:text-foreground font-medium data-[hover=true]:text-foreground/90 ',
- 
+  base: 'text-sm font-semibold text-muted-foreground',
+  parentVariants: {
+    variant: {
+      underlined: '',
+      filled: '',
+    },
+  },
+  variants: {
+    selected: {
+      true: 'font-bold',
+      false: '',
+    },
+  },
+  compoundVariants: [
+    {
+      variant: 'filled',
+      selected: true,
+      class: 'text-primary-foreground',
+    },
+    {
+      variant: 'underlined',
+      selected: true,
+      class: 'text-primary dark:text-primary-strong',
+    },
+  ],
 });
 
 const tabsTriggerIconStyle = tva({
-  base: 'h-4 w-4 fill-none pointer-events-none shrink-0 text-foreground/70 data-[selected=true]:text-foreground',
-
+  base: 'h-4 w-4 fill-none pointer-events-none shrink-0 text-muted-foreground',
+  parentVariants: {
+    variant: {
+      underlined: '',
+      filled: '',
+    },
+  },
+  variants: {
+    selected: {
+      true: '',
+      false: '',
+    },
+  },
+  compoundVariants: [
+    {
+      variant: 'filled',
+      selected: true,
+      class: 'text-primary-foreground',
+    },
+    {
+      variant: 'underlined',
+      selected: true,
+      class: 'text-primary dark:text-primary-strong',
+    },
+  ],
 });
 
 const tabsContentStyle = tva({
@@ -70,8 +134,8 @@ const tabsIndicatorStyle = tva({
   base: 'pointer-events-none',
   parentVariants: {
     variant: {
-      underlined: 'border-b  border-primary',
-      filled: 'bg-background z-20  rounded-xl',
+      underlined: 'border-b-2 border-primary',
+      filled: 'bg-primary z-20 rounded-xl',
     },
   },
 });
@@ -288,7 +352,16 @@ const TabsList = React.forwardRef<
    */
   return (
     <UITabs.List
-      ref={ref}
+      ref={(node: any) => {
+        if (listRef) {
+          listRef.current = node;
+        }
+        if (typeof ref === 'function') {
+          ref(node);
+        } else if (ref) {
+          (ref as React.MutableRefObject<any>).current = node;
+        }
+      }}
       {...props}
       className={tabsListStyle({
         orientation,
@@ -306,13 +379,16 @@ const TabsTrigger = React.forwardRef<
   ITabsTriggerProps
 >(({ className, ...props }, ref) => {
   const { variant } = useStyleContext(SCOPE);
+  const context = React.useContext(TabsContext);
+  const isSelected = Boolean(context && context.selectedKey === (props as any).value);
 
   return (
     <UITabs.Trigger
       ref={ref}
       {...props}
       className={tabsTriggerStyle({
-        parentVariants: { variant  },
+        parentVariants: { variant },
+        selected: isSelected,
         class: className,
       })}
     />
@@ -383,14 +459,17 @@ const TabsTriggerText = React.forwardRef<
   React.ComponentRef<typeof UITabs.TriggerText>,
   ITabsTriggerTextProps
 >(({ className, ...props }, ref) => {
-  
+  const { variant } = useStyleContext(SCOPE);
+  const triggerContext = React.useContext(TabsTriggerContext);
+  const isSelected = Boolean(triggerContext?.isSelected);
 
   return (
     <UITabs.TriggerText
       ref={ref}
       {...props}
       className={tabsTriggerTextStyle({
-       
+        parentVariants: { variant },
+        selected: isSelected,
         class: className,
       })}
     />
@@ -402,6 +481,8 @@ const TabsTriggerIcon = React.forwardRef<
   ITabsTriggerIconProps
 >(({ className, ...props }, ref) => {
   const { variant } = useStyleContext(SCOPE);
+  const triggerContext = React.useContext(TabsTriggerContext);
+  const isSelected = Boolean(triggerContext?.isSelected);
 
   // Remove `dataSet` ONLY on web to avoid React DOM warning
   const safeProps =
@@ -418,6 +499,7 @@ const TabsTriggerIcon = React.forwardRef<
       {...safeProps}
       className={tabsTriggerIconStyle({
         parentVariants: { variant },
+        selected: isSelected,
         class: className,
       })}
     />
