@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { Platform, useColorScheme } from 'react-native';
 
 import { Alert, AlertText } from '@/components/ui/alert';
+import { Box } from '@/components/ui/box';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { HStack } from '@/components/ui/hstack';
 import { Text } from '@/components/ui/text';
 import { VStack } from '@/components/ui/vstack';
@@ -89,7 +89,15 @@ export function PaymentHelpCard({
   };
 
   return (
-    <Card size="sm" className="w-full p-4">
+    <Box
+      className="w-full rounded-2xl border border-border/75 bg-card p-4"
+      style={{
+        shadowColor: '#29211C',
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: 0.06,
+        shadowRadius: 10,
+        elevation: 2,
+      }}>
       <VStack className="gap-3">
           <Text size="sm" bold className="text-foreground">
             Bantuan Pembayaran (Belum Dibayar)
@@ -116,7 +124,8 @@ export function PaymentHelpCard({
           disabled={busyAction !== null}
           onPress={() => void runAction('retry_snap')}
           variant="default"
-          size="default">
+          size="default"
+          className="h-11 rounded-full">
           {busyAction === 'retry_snap' ? (
             <ButtonSpinner color={colors.onPrimary} />
           ) : null}
@@ -133,7 +142,7 @@ export function PaymentHelpCard({
             onPress={() => void runAction('sync_status')}
             variant="outline"
             size="default"
-            className="flex-1">
+            className="flex-1 rounded-full">
             {busyAction === 'sync_status' ? (
               <ButtonSpinner color={colors.primary} />
             ) : null}
@@ -148,7 +157,7 @@ export function PaymentHelpCard({
               onPress={() => void runAction('sandbox_confirm')}
               variant="secondary"
               size="default"
-              className="flex-1">
+              className="flex-1 rounded-full">
               {busyAction === 'sandbox_confirm' ? (
                 <ButtonSpinner color={colors.onPrimary} />
               ) : null}
@@ -159,6 +168,6 @@ export function PaymentHelpCard({
           )}
         </HStack>
       </VStack>
-    </Card>
+    </Box>
   );
 }

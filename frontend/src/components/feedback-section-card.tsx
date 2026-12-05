@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { Alert, AlertText } from '@/components/ui/alert';
+import { Box } from '@/components/ui/box';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Divider } from '@/components/ui/divider';
 import {
   FormControl,
@@ -13,6 +13,7 @@ import {
 import { Heading } from '@/components/ui/heading';
 import { HStack } from '@/components/ui/hstack';
 import { Input, InputField } from '@/components/ui/input';
+import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { Textarea, TextareaInput } from '@/components/ui/textarea';
 import { VStack } from '@/components/ui/vstack';
@@ -105,23 +106,41 @@ export function FeedbackSectionCard({ authenticated }: FeedbackSectionCardProps)
   }
 
   return (
-    <Card className="p-4">
-      <VStack className="gap-3">
+    <Box
+      className="rounded-2xl border border-border/75 bg-card p-4"
+      style={{
+        shadowColor: '#29211C',
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: 0.05,
+        shadowRadius: 10,
+        elevation: 2,
+      }}>
+      <VStack className="gap-3.5">
         <Heading size="md" className="text-foreground">
           Feedback &amp; Laporan ke Admin
         </Heading>
 
-        <HStack className="flex-wrap gap-1">
+        <HStack className="flex-wrap gap-2">
           {CATEGORY_OPTIONS.map((item) => {
             const active = category === item.id;
             return (
-              <Button
+              <Pressable
                 key={item.id}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
                 onPress={() => setCategory(item.id)}
-                size="sm"
-                variant={active ? 'default' : 'outline'}>
-                <ButtonText size="sm">{item.label}</ButtonText>
-              </Button>
+                className={
+                  active
+                    ? 'min-h-[36px] items-center justify-center rounded-full bg-primary px-4 active:opacity-80'
+                    : 'min-h-[36px] items-center justify-center rounded-full bg-muted px-4 active:opacity-80'
+                }>
+                <Text
+                  size="xs"
+                  bold
+                  className={active ? 'text-primary-foreground' : 'text-foreground'}>
+                  {item.label}
+                </Text>
+              </Pressable>
             );
           })}
         </HStack>
@@ -170,7 +189,11 @@ export function FeedbackSectionCard({ authenticated }: FeedbackSectionCardProps)
           </Alert>
         )}
 
-        <Button disabled={submitting} onPress={() => void handleSubmit()} variant="default">
+        <Button
+          disabled={submitting}
+          onPress={() => void handleSubmit()}
+          variant="default"
+          className="h-11 rounded-full">
           {submitting && <ButtonSpinner color={colors.onPrimary} />}
           <ButtonText size="sm">
             {submitting ? 'Mengirim...' : 'Kirim ke Admin'}
@@ -204,6 +227,6 @@ export function FeedbackSectionCard({ authenticated }: FeedbackSectionCardProps)
           </VStack>
         )}
       </VStack>
-    </Card>
+    </Box>
   );
 }

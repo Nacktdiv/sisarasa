@@ -18,6 +18,7 @@ import {
   ModalFooter,
   ModalHeader,
 } from '@/components/ui/modal';
+import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { VStack } from '@/components/ui/vstack';
 import { Colors } from '@/constants/theme';
@@ -113,23 +114,23 @@ export function BoxDetailModal({
   return (
     <Modal isOpen={Boolean(box)} onClose={onClose} size="lg">
       <ModalBackdrop />
-      <ModalContent className="p-4">
+      <ModalContent className="rounded-2xl bg-card p-5">
         <ModalHeader>
-          <Heading size="md" className="text-foreground flex-1" numberOfLines={1}>
+          <Heading size="md" className="flex-1 text-foreground" numberOfLines={1}>
             Detail Produk
           </Heading>
           <ModalCloseButton
             accessibilityLabel="Tutup detail produk"
-            className="min-h-[36px] min-w-[36px] items-center justify-center">
-            <Ionicons name="close" size={20} color={colors.text} />
+            className="h-9 w-9 items-center justify-center rounded-full bg-muted">
+            <Ionicons name="close" size={18} color={colors.text} />
           </ModalCloseButton>
         </ModalHeader>
 
         {box && (
           <>
             <ModalBody scrollEnabled showsVerticalScrollIndicator={false} className="mt-3 mb-4">
-              <VStack className="gap-3">
-                <Box className="h-44 w-full rounded-xl overflow-hidden bg-muted items-center justify-center">
+              <VStack className="gap-3.5">
+                <Box className="h-44 w-full items-center justify-center overflow-hidden rounded-2xl bg-muted">
                   {sampleUri ? (
                     <Image
                       source={{ uri: sampleUri }}
@@ -188,9 +189,14 @@ export function BoxDetailModal({
                     </VStack>
 
                     {showVisitStore && (
-                      <Button onPress={handleVisitStore} size="sm" variant="outline">
-                        <ButtonText size="sm">Lihat Toko</ButtonText>
-                      </Button>
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={handleVisitStore}
+                        className="min-h-[36px] items-center justify-center rounded-full bg-muted px-4 active:opacity-75">
+                        <Text size="xs" bold className="text-foreground">
+                          Lihat Toko
+                        </Text>
+                      </Pressable>
                     )}
                   </HStack>
                 )}
@@ -201,9 +207,7 @@ export function BoxDetailModal({
                   </Text>
                 )}
 
-                <Divider />
-
-                <VStack className="gap-2">
+                <VStack className="gap-2 rounded-2xl bg-muted/75 p-3.5">
                   <HStack className="items-center justify-between">
                     <Text size="xs" className="text-muted-foreground">
                       Ketersediaan Stok
@@ -312,7 +316,7 @@ export function BoxDetailModal({
                 {edibilityMeta?.isInedible && (
                   <Alert variant="warning">
                     <AlertText className="text-xs">
-                      Khusus pakan ternak / kompos — tidak layak konsumsi manusia.
+                      Khusus pakan ternak / kompos (tidak layak konsumsi manusia).
                     </AlertText>
                   </Alert>
                 )}
@@ -321,7 +325,7 @@ export function BoxDetailModal({
 
             <ModalFooter>
               <Button
-                className="w-full"
+                className="h-12 w-full rounded-full"
                 disabled={cannotOrder}
                 onPress={handleOrder}
                 variant={cannotOrder ? 'outline' : 'default'}>

@@ -53,7 +53,7 @@ const modalBackdropStyle = tva({
 });
 
 const modalContentStyle = tva({
-  base: 'bg-background rounded-xl overflow-hidden border border-border/80 p-6 max-h-[85vh]',
+  base: 'bg-card rounded-2xl overflow-hidden border border-border/80 p-5 max-h-[85vh]',
   parentVariants: {
     size: {
       xs: 'w-[60%] max-w-[360px]',
