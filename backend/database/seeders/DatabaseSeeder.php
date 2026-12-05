@@ -43,7 +43,8 @@ class DatabaseSeeder extends Seeder
                 'whatsapp_number' => '6281234567890',
                 'pickup_start_time' => '20:00:00',
                 'pickup_end_time' => '21:30:00',
-                'reputation_score' => 4.95,
+                'reputation_score' => 0.00,
+                'rating_count' => 0,
                 'is_active' => true,
             ],
         );

@@ -138,14 +138,14 @@ final class QualityClaimService
             ->first();
 
         $merchantCount = (int) ($merchantStats?->rating_count ?? 0);
-        if ($merchantCount > 0) {
-            Merchant::query()
-                ->whereKey($merchantId)
-                ->update([
-                    'rating_count' => $merchantCount,
-                    'reputation_score' => round((float) $merchantStats->rating_avg, 2),
-                ]);
-        }
+        Merchant::query()
+            ->whereKey($merchantId)
+            ->update([
+                'rating_count' => $merchantCount,
+                'reputation_score' => $merchantCount > 0
+                    ? round((float) $merchantStats->rating_avg, 2)
+                    : 0.00,
+            ]);
     }
 
     /**

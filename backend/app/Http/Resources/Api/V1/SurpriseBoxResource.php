@@ -15,6 +15,8 @@ final class SurpriseBoxResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $ratingCount = (int) ($this->rating_count ?? 0);
+
         return [
             'id' => $this->id,
             'merchant_id' => $this->merchant_id,
@@ -29,6 +31,7 @@ final class SurpriseBoxResource extends JsonResource
             'original_price' => (float) $this->original_price,
             'discount_price' => (float) $this->discount_price,
             'stock_available' => (int) $this->stock_available,
+            'sold_count' => (int) ($this->sold_count ?? 0),
             'packed_at' => $this->packed_at?->toIso8601String(),
             'best_before' => $this->best_before?->toIso8601String(),
             'order_start_time' => $this->orderStartHm(),
@@ -41,8 +44,8 @@ final class SurpriseBoxResource extends JsonResource
             'storage_condition' => $this->storage_condition,
             'storage_condition_label' => $this->storageConditionLabel(),
             'storage_detail' => $this->storage_detail,
-            'rating_avg' => $this->rating_avg !== null ? round((float) $this->rating_avg, 2) : null,
-            'rating_count' => (int) ($this->rating_count ?? 0),
+            'rating_avg' => $ratingCount > 0 && $this->rating_avg !== null ? round((float) $this->rating_avg, 2) : null,
+            'rating_count' => $ratingCount,
             'merchant' => new MerchantResource($this->whenLoaded('merchant')),
         ];
     }

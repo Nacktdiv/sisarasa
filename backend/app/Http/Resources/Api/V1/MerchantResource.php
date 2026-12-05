@@ -20,6 +20,8 @@ final class MerchantResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $ratingCount = (int) ($this->rating_count ?? 0);
+
         return [
             'id' => $this->id,
             'user_id' => $this->user_id,
@@ -33,10 +35,11 @@ final class MerchantResource extends JsonResource
             ),
             'halal_status' => $this->halal_status,
             'halal_cert_number' => $this->halal_cert_number,
+            'halal_cert_document_url' => $this->halal_cert_document_path,
             'pickup_start_time' => $this->pickup_start_time,
             'pickup_end_time' => $this->pickup_end_time,
-            'reputation_score' => (float) $this->reputation_score,
-            'rating_count' => (int) ($this->rating_count ?? 0),
+            'reputation_score' => $ratingCount > 0 ? round((float) $this->reputation_score, 2) : 0.0,
+            'rating_count' => $ratingCount,
             'is_bookmarked' => (bool) ($this->is_bookmarked ?? false),
         ];
     }

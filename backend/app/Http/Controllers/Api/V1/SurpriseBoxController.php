@@ -9,11 +9,14 @@ use App\Http\Resources\Api\V1\MerchantResource;
 use App\Http\Resources\Api\V1\SurpriseBoxResource;
 use App\Models\Bookmark;
 use App\Models\Merchant;
+use App\Models\Order;
+use App\Models\QualityClaim;
 use App\Models\SurpriseBox;
 use App\Services\BoxSampleVerificationService;
 use App\Support\Geo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class SurpriseBoxController extends Controller
@@ -99,6 +102,8 @@ class SurpriseBoxController extends Controller
             )
             ->values();
 
+        $this->attachLiveMetrics($boxes);
+
         return response()->json([
             'data' => SurpriseBoxResource::collection($boxes)->resolve(),
             'meta' => [
@@ -138,6 +143,8 @@ class SurpriseBoxController extends Controller
             ->orderByRaw('CASE WHEN stock_available > 0 THEN 0 ELSE 1 END')
             ->orderBy('title')
             ->get();
+
+        $this->attachLiveMetrics($boxes, $merchant);
 
         return response()->json([
             'data' => [
@@ -218,6 +225,82 @@ class SurpriseBoxController extends Controller
         return response()->json([
             'data' => $quote,
         ]);
+    }
+
+    /**
+     * Hydrate boxes and merchants with actual sold counts and review ratings from orders/claims.
+     *
+     * @param  Collection<int, SurpriseBox>  $boxes
+     */
+    private function attachLiveMetrics(Collection $boxes, ?Merchant $explicitMerchant = null): void
+    {
+        $boxIds = $boxes->pluck('id')->filter()->unique()->values()->all();
+
+        $merchantMap = [];
+        if ($explicitMerchant !== null) {
+            $merchantMap[$explicitMerchant->id] = $explicitMerchant;
+        }
+        foreach ($boxes as $box) {
+            if ($box->relationLoaded('merchant') && $box->merchant) {
+                $merchantMap[$box->merchant->id] = $box->merchant;
+            }
+        }
+        $merchantIds = array_keys($merchantMap);
+
+        $soldByBox = $boxIds === []
+            ? collect()
+            : Order::query()
+                ->whereIn('box_id', $boxIds)
+                ->where('payment_status', 'paid')
+                ->selectRaw('box_id, COUNT(*) as sold_count')
+                ->groupBy('box_id')
+                ->pluck('sold_count', 'box_id');
+
+        $ratingsByBox = $boxIds === []
+            ? collect()
+            : QualityClaim::query()
+                ->join('orders', 'quality_claims.order_id', '=', 'orders.id')
+                ->whereIn('orders.box_id', $boxIds)
+                ->whereNotNull('quality_claims.rating')
+                ->selectRaw('orders.box_id as box_id, COUNT(*) as rating_count, AVG(quality_claims.rating) as rating_avg')
+                ->groupBy('orders.box_id')
+                ->get()
+                ->keyBy('box_id');
+
+        $ratingsByMerchant = $merchantIds === []
+            ? collect()
+            : QualityClaim::query()
+                ->join('orders', 'quality_claims.order_id', '=', 'orders.id')
+                ->join('surprise_boxes', 'orders.box_id', '=', 'surprise_boxes.id')
+                ->whereIn('surprise_boxes.merchant_id', $merchantIds)
+                ->whereNotNull('quality_claims.rating')
+                ->selectRaw('surprise_boxes.merchant_id as merchant_id, COUNT(*) as rating_count, AVG(quality_claims.rating) as rating_avg')
+                ->groupBy('surprise_boxes.merchant_id')
+                ->get()
+                ->keyBy('merchant_id');
+
+        foreach ($boxes as $box) {
+            $boxRating = $ratingsByBox->get($box->id);
+            $boxRatingCount = (int) ($boxRating?->rating_count ?? 0);
+
+            $box->setAttribute('sold_count', (int) ($soldByBox->get($box->id) ?? 0));
+            $box->setAttribute('rating_count', $boxRatingCount);
+            $box->setAttribute(
+                'rating_avg',
+                $boxRatingCount > 0 ? round((float) $boxRating->rating_avg, 2) : null,
+            );
+        }
+
+        foreach ($merchantMap as $merchantId => $merchant) {
+            $merchantRating = $ratingsByMerchant->get($merchantId);
+            $merchantRatingCount = (int) ($merchantRating?->rating_count ?? 0);
+
+            $merchant->setAttribute('rating_count', $merchantRatingCount);
+            $merchant->setAttribute(
+                'reputation_score',
+                $merchantRatingCount > 0 ? round((float) $merchantRating->rating_avg, 2) : 0.0,
+            );
+        }
     }
 
     /**
