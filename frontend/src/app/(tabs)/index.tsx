@@ -1,11 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Image } from 'expo-image';
 import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshControl, useColorScheme } from 'react-native';
 
 import { BoxDetailModal } from '@/components/box-detail-modal';
+import { CatalogBoxCard } from '@/components/catalog-box-card';
 import { OfflineBanner } from '@/components/offline-banner';
 import { Box } from '@/components/ui/box';
 import { Button, ButtonText } from '@/components/ui/button';
@@ -29,7 +29,6 @@ import { VStack } from '@/components/ui/vstack';
 import { Colors } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import {
-  formatRupiah,
   getFirstName,
   getTimeGreeting,
   resolveOrderLifecycleStatus,
@@ -38,7 +37,6 @@ import {
   extractApiErrorMessage,
   fetchNearbyBoxes,
   fetchOrders,
-  resolveApiMediaUrl,
 } from '@/services/api';
 import type { EdibilityStatus, FulfillmentType, HalalStatus, SurpriseBox } from '@/types/sisarasa';
 
@@ -416,87 +414,15 @@ export default function DiscoverScreen() {
             </Card>
           ) : (
             <Box className="flex-row flex-wrap justify-between gap-y-3">
-              {boxes.map((box) => {
-                if (!box.merchant) {
-                  return null;
-                }
-                const sampleUri = resolveApiMediaUrl(box.sample_photo_url);
-                const isScheduleClosed = box.is_order_open_now === false;
-                const isSoldOut = box.stock_available <= 0;
-                const isDisabledCard = isScheduleClosed || isSoldOut;
-
-                return (
-                  <Pressable
+              {boxes.map((box) =>
+                box.merchant ? (
+                  <CatalogBoxCard
                     key={box.id}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Lihat detail ${box.title}`}
+                    box={box}
                     onPress={() => setSelectedBox(box)}
-                    className="w-[48.5%]">
-                    <Card
-                      className={
-                        isDisabledCard
-                          ? 'items-center gap-2 bg-muted p-3 opacity-60'
-                          : 'items-center gap-2 p-3'
-                      }>
-                      <Box className="h-32 w-full items-center justify-center overflow-hidden rounded-xl bg-muted">
-                        {sampleUri ? (
-                          <Image
-                            source={{ uri: sampleUri }}
-                            style={{
-                              width: '100%',
-                              height: 128,
-                              opacity: isDisabledCard ? 0.45 : 1,
-                            }}
-                            contentFit="cover"
-                            accessibilityLabel={`Foto ${box.title}`}
-                          />
-                        ) : (
-                          <Image
-                            source={require('../../../assets/images/brand-logo.png')}
-                            style={{
-                              width: 52,
-                              height: 52,
-                              opacity: isDisabledCard ? 0.45 : 1,
-                            }}
-                            contentFit="contain"
-                          />
-                        )}
-                      </Box>
-
-                      <Text
-                        size="sm"
-                        bold
-                        className={
-                          isDisabledCard
-                            ? 'min-h-[38px] text-center text-muted-foreground'
-                            : 'min-h-[38px] text-center text-foreground'
-                        }
-                        numberOfLines={2}>
-                        {box.title}
-                      </Text>
-
-                      <VStack className="items-center gap-0.5">
-                        <Text
-                          size="xs"
-                          strikeThrough
-                          className="text-center text-muted-foreground">
-                          {formatRupiah(box.original_price)}
-                        </Text>
-                        <Text
-                          size="sm"
-                          bold
-                          className={
-                            isDisabledCard
-                              ? 'text-center text-muted-foreground'
-                              : 'text-center text-primary dark:text-primary-strong'
-                          }>
-                          {formatRupiah(box.discount_price)}
-                        </Text>
-                      </VStack>
-                    </Card>
-                  </Pressable>
-                );
-              })}
+                  />
+                ) : null,
+              )}
             </Box>
           )}
         </VStack>

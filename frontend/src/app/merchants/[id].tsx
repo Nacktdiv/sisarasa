@@ -1,10 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Image } from 'expo-image';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Share, useColorScheme } from 'react-native';
 
 import { BoxDetailModal } from '@/components/box-detail-modal';
+import { CatalogBoxCard } from '@/components/catalog-box-card';
 import { OfflineBanner } from '@/components/offline-banner';
 import { Alert, AlertText } from '@/components/ui/alert';
 import { Badge, BadgeText } from '@/components/ui/badge';
@@ -13,7 +13,6 @@ import { Button, ButtonText } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Heading } from '@/components/ui/heading';
 import { HStack } from '@/components/ui/hstack';
-import { Pressable } from '@/components/ui/pressable';
 import { SafeAreaView } from '@/components/ui/safe-area-view';
 import { ScrollView } from '@/components/ui/scroll-view';
 import { Spinner } from '@/components/ui/spinner';
@@ -22,14 +21,12 @@ import { VStack } from '@/components/ui/vstack';
 import { Colors } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import {
-  formatRupiah,
   getHalalBadgeColors,
   getHalalBadgeLabel,
 } from '@/lib/format';
 import {
   extractApiErrorMessage,
   fetchMerchantDetail,
-  resolveApiMediaUrl,
   toggleMerchantBookmark,
 } from '@/services/api';
 import type { Merchant, SurpriseBox } from '@/types/sisarasa';
@@ -287,85 +284,14 @@ export default function MerchantDetailScreen() {
               </Card>
             ) : (
               <Box className="flex-row flex-wrap justify-between gap-y-3">
-                {visibleBoxes.map((box) => {
-                  const soldOut = box.stock_available <= 0;
-                  const isScheduleClosed = box.is_order_open_now === false;
-                  const cannotOrder = soldOut || isScheduleClosed;
-                  const sampleUri = resolveApiMediaUrl(box.sample_photo_url);
-
-                  return (
-                    <Pressable
-                      key={box.id}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Lihat detail ${box.title}`}
-                      onPress={() => setSelectedBox(box)}
-                      className="w-[48.5%]">
-                      <Card
-                        size="sm"
-                        className={
-                          cannotOrder
-                            ? 'items-center gap-2 bg-muted p-3 opacity-60'
-                            : 'items-center gap-2 p-3'
-                        }>
-                        <Box className="h-32 w-full items-center justify-center overflow-hidden rounded-xl bg-muted">
-                          {sampleUri ? (
-                            <Image
-                              source={{ uri: sampleUri }}
-                              style={{
-                                width: '100%',
-                                height: 128,
-                                opacity: cannotOrder ? 0.45 : 1,
-                              }}
-                              contentFit="cover"
-                              accessibilityLabel={`Foto sampel ${box.title}`}
-                            />
-                          ) : (
-                            <Image
-                              source={require('../../../assets/images/brand-logo.png')}
-                              style={{
-                                width: 52,
-                                height: 52,
-                                opacity: cannotOrder ? 0.45 : 1,
-                              }}
-                              contentFit="contain"
-                            />
-                          )}
-                        </Box>
-
-                        <Text
-                          size="sm"
-                          bold
-                          className={
-                            cannotOrder
-                              ? 'min-h-[38px] text-center text-muted-foreground'
-                              : 'min-h-[38px] text-center text-foreground'
-                          }
-                          numberOfLines={2}>
-                          {box.title}
-                        </Text>
-
-                        <VStack className="items-center gap-0.5">
-                          <Text
-                            size="xs"
-                            strikeThrough
-                            className="text-center text-muted-foreground">
-                            {formatRupiah(box.original_price)}
-                          </Text>
-                          <Text
-                            size="sm"
-                            bold
-                            className={
-                              cannotOrder
-                                ? 'text-center text-muted-foreground'
-                                : 'text-center text-primary dark:text-primary-strong'
-                            }>
-                            {formatRupiah(box.discount_price)}
-                          </Text>
-                        </VStack>
-                      </Card>
-                    </Pressable>
-                  );
-                })}
+                {visibleBoxes.map((box) => (
+                  <CatalogBoxCard
+                    key={box.id}
+                    box={box}
+                    merchant={merchant}
+                    onPress={() => setSelectedBox(box)}
+                  />
+                ))}
               </Box>
             )}
           </VStack>
