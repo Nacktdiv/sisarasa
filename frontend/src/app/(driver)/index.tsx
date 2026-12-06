@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -5,8 +6,8 @@ import { RefreshControl, useColorScheme } from 'react-native';
 
 import { OfflineBanner } from '@/components/offline-banner';
 import { Alert, AlertText } from '@/components/ui/alert';
+import { Box } from '@/components/ui/box';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Divider } from '@/components/ui/divider';
 import { Heading } from '@/components/ui/heading';
 import { HStack } from '@/components/ui/hstack';
@@ -141,36 +142,36 @@ export default function DriverIncomingOrdersScreen() {
           )}
 
           {!online ? (
-            <Card className="items-center p-4">
-              <VStack space="xs" className="items-center">
-                <Text size="md" bold className="text-foreground">
-                  Status Sedang Istirahat
-                </Text>
-                <Text size="xs" className="text-muted-foreground text-center">
-                  Aktifkan On Bid untuk menerima tugas pengantaran baru.
-                </Text>
-              </VStack>
-            </Card>
+            <VStack space="sm" className="items-center py-10">
+              <Box className="h-14 w-14 items-center justify-center rounded-full bg-muted">
+                <Ionicons name="pause-circle-outline" size={26} color={colors.muted} />
+              </Box>
+              <Text size="md" bold className="text-foreground">
+                Status Sedang Istirahat
+              </Text>
+              <Text size="xs" className="px-4 text-center text-muted-foreground">
+                Aktifkan On Bid untuk menerima tugas pengantaran baru.
+              </Text>
+            </VStack>
           ) : loading ? (
-            <Card className="items-center p-4">
-              <VStack space="sm" className="items-center">
-                <Spinner size="small" color={colors.primaryContainer} />
-                <Text size="xs" className="text-muted-foreground">
-                  Mencari tugas pengantaran di sekitar Anda...
-                </Text>
-              </VStack>
-            </Card>
+            <VStack space="sm" className="items-center py-12">
+              <Spinner size="small" color={colors.primaryContainer} />
+              <Text size="xs" className="text-muted-foreground">
+                Mencari tugas pengantaran di sekitar Anda...
+              </Text>
+            </VStack>
           ) : orders.length === 0 ? (
-            <Card className="items-center p-4">
-              <VStack space="xs" className="items-center">
-                <Text size="md" bold className="text-foreground">
-                  Belum ada order delivery masuk
-                </Text>
-                <Text size="xs" className="text-muted-foreground text-center">
-                  Tarik layar ke bawah untuk menyegarkan antrean pesanan.
-                </Text>
-              </VStack>
-            </Card>
+            <VStack space="sm" className="items-center py-10">
+              <Box className="h-14 w-14 items-center justify-center rounded-full bg-muted">
+                <Ionicons name="bicycle-outline" size={26} color={colors.primary} />
+              </Box>
+              <Text size="md" bold className="text-foreground">
+                Belum ada order delivery masuk
+              </Text>
+              <Text size="xs" className="px-4 text-center text-muted-foreground">
+                Tarik layar ke bawah untuk menyegarkan antrean pesanan.
+              </Text>
+            </VStack>
           ) : (
             <VStack space="md">
               {orders.map((order) => {
@@ -183,13 +184,22 @@ export default function DriverIncomingOrdersScreen() {
                 const busy = acceptingId === order.id;
 
                 return (
-                  <Card key={order.id}>
+                  <Box
+                    key={order.id}
+                    className="rounded-2xl border border-border/75 bg-card p-4"
+                    style={{
+                      shadowColor: '#29211C',
+                      shadowOffset: { width: 0, height: 3 },
+                      shadowOpacity: 0.06,
+                      shadowRadius: 10,
+                      elevation: 2,
+                    }}>
                     <VStack space="sm">
                       <HStack className="items-center justify-between">
                         <Text size="xs" className="text-muted-foreground">
                           {edibility.shortLabel}
                         </Text>
-                        <Text size="sm" bold className="text-foreground">
+                        <Text size="sm" bold className="text-primary dark:text-primary-strong">
                           Ongkir +{formatRupiah(order.delivery_fee)}
                         </Text>
                       </HStack>
@@ -202,7 +212,7 @@ export default function DriverIncomingOrdersScreen() {
 
                       <VStack space="xs">
                         <Text size="sm" className="text-foreground">
-                          Ambil: {merchant?.store_name} — {merchant?.address ?? 'Outlet Kediri'}
+                          Ambil: {merchant?.store_name} ({merchant?.address ?? 'Outlet Kediri'})
                         </Text>
                         <Text size="sm" className="text-foreground">
                           Antar: {order.delivery_address ?? 'Alamat Pembeli'}
@@ -218,14 +228,15 @@ export default function DriverIncomingOrdersScreen() {
                         disabled={busy}
                         onPress={() => void handleAcceptOrder(order.id)}
                         size="default"
-                        variant="default">
+                        variant="default"
+                        className="h-11 rounded-full">
                         {busy && <ButtonSpinner color={colors.onPrimary} />}
                         <ButtonText size="sm">
                           {busy ? 'Mengambil...' : 'Ambil Tugas Pengantaran'}
                         </ButtonText>
                       </Button>
                     </VStack>
-                  </Card>
+                  </Box>
                 );
               })}
             </VStack>

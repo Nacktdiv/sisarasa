@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
 import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
@@ -8,8 +9,8 @@ import { LeafletMap } from '@/components/leaflet-map';
 import { OfflineBanner } from '@/components/offline-banner';
 import { Alert, AlertText } from '@/components/ui/alert';
 import { Badge, BadgeText } from '@/components/ui/badge';
+import { Box } from '@/components/ui/box';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Divider } from '@/components/ui/divider';
 import {
   FormControl,
@@ -19,6 +20,7 @@ import {
 import { Heading } from '@/components/ui/heading';
 import { HStack } from '@/components/ui/hstack';
 import { Input, InputField } from '@/components/ui/input';
+import { Pressable } from '@/components/ui/pressable';
 import { SafeAreaView } from '@/components/ui/safe-area-view';
 import { ScrollView } from '@/components/ui/scroll-view';
 import { Spinner } from '@/components/ui/spinner';
@@ -206,11 +208,14 @@ export default function DriverActiveDeliveryScreen() {
               Pengantaran Aktif
             </Heading>
             {activeOrder && (
-              <Button onPress={() => void handleSyncGpsNow()} size="sm" variant="outline">
-                <ButtonText size="sm" className="text-primary dark:text-primary-strong">
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => void handleSyncGpsNow()}
+                className="min-h-[36px] items-center justify-center rounded-full bg-muted px-4 active:opacity-75">
+                <Text size="xs" bold className="text-primary dark:text-primary-strong">
                   Sync GPS
-                </ButtonText>
-              </Button>
+                </Text>
+              </Pressable>
             )}
           </HStack>
 
@@ -229,31 +234,31 @@ export default function DriverActiveDeliveryScreen() {
           )}
 
           {loading ? (
-            <Card className="items-center p-4">
-              <VStack space="sm" className="items-center">
-                <Spinner size="small" color={colors.primaryContainer} />
-                <Text size="xs" className="text-muted-foreground">
-                  Memuat peta navigasi kurir...
-                </Text>
-              </VStack>
-            </Card>
+            <VStack space="sm" className="items-center py-12">
+              <Spinner size="small" color={colors.primaryContainer} />
+              <Text size="xs" className="text-muted-foreground">
+                Memuat peta navigasi kurir...
+              </Text>
+            </VStack>
           ) : !activeOrder ? (
-            <Card className="items-center p-4">
-              <VStack space="sm" className="items-center">
-                <Text size="md" bold className="text-foreground">
-                  Belum ada pengantaran aktif
-                </Text>
-                <Text size="xs" className="text-muted-foreground text-center">
-                  Ambil order baru di tab Order Masuk untuk mulai mengantar.
-                </Text>
-                <Button
-                  onPress={() => router.replace('/(driver)')}
-                  size="default"
-                  variant="default">
-                  <ButtonText size="sm">Lihat Order Masuk</ButtonText>
-                </Button>
-              </VStack>
-            </Card>
+            <VStack space="sm" className="items-center py-10">
+              <Box className="h-14 w-14 items-center justify-center rounded-full bg-muted">
+                <Ionicons name="navigate-outline" size={24} color={colors.primary} />
+              </Box>
+              <Text size="md" bold className="text-foreground">
+                Belum ada pengantaran aktif
+              </Text>
+              <Text size="xs" className="px-4 text-center text-muted-foreground">
+                Ambil order baru di tab Order Masuk untuk mulai mengantar.
+              </Text>
+              <Button
+                onPress={() => router.replace('/(driver)')}
+                size="default"
+                variant="default"
+                className="h-11 rounded-full px-6">
+                <ButtonText size="sm">Lihat Order Masuk</ButtonText>
+              </Button>
+            </VStack>
           ) : (
             <VStack space="lg">
               <LeafletMap
@@ -282,70 +287,88 @@ export default function DriverActiveDeliveryScreen() {
                 }
               />
 
-              {/* Order Summary */}
-              <Card>
-                <VStack space="sm">
-                  <HStack className="items-center justify-between">
-                    <Badge
-                                            style={{ backgroundColor: statusMeta.backgroundColor }}>
-                      <BadgeText className="text-xs" style={{ color: statusMeta.textColor }}>
-                        {statusMeta.label}
-                      </BadgeText>
-                    </Badge>
-                    <Text size="sm" bold className="text-foreground">
-                      Ongkir {formatRupiah(activeOrder.delivery_fee)}
-                    </Text>
-                  </HStack>
-
-                  <Heading size="md" className="text-foreground">
-                    {activeOrder.box?.title ?? 'Surprise Box'} · {activeOrder.qr_token}
-                  </Heading>
-                  <Text size="xs" className="text-muted-foreground leading-4">
-                    Toko: {merchant?.store_name} ({merchant?.address ?? '-'})
+              {/* Order Summary Strip */}
+              <VStack space="sm" className="rounded-2xl bg-muted p-4">
+                <HStack className="items-center justify-between">
+                  <Badge
+                    className="rounded-full px-2.5 py-0.5"
+                    style={{ backgroundColor: statusMeta.backgroundColor }}>
+                    <BadgeText className="text-xs" style={{ color: statusMeta.textColor }}>
+                      {statusMeta.label}
+                    </BadgeText>
+                  </Badge>
+                  <Text size="sm" bold className="text-foreground">
+                    Ongkir {formatRupiah(activeOrder.delivery_fee)}
                   </Text>
-                  <Text size="xs" className="text-foreground leading-4">
-                    Tujuan: {activeOrder.delivery_address ?? '-'}
-                  </Text>
+                </HStack>
 
-                  {activeOrder.buyer && (
-                    <>
-                      <Divider />
-                      <HStack className="items-center justify-between">
-                        <Text size="xs" className="text-muted-foreground">
-                          Pembeli: {activeOrder.buyer.name}
-                        </Text>
-                        {activeOrder.buyer.phone && (
-                          <Button
-                            onPress={() => void Linking.openURL(`tel:${activeOrder.buyer?.phone}`)}
-                            size="sm"
-                            variant="secondary">
-                            <ButtonText size="sm">Telepon</ButtonText>
-                          </Button>
-                        )}
-                      </HStack>
-                    </>
-                  )}
-                </VStack>
-              </Card>
+                <Heading size="md" className="text-foreground">
+                  {activeOrder.box?.title ?? 'Surprise Box'} · {activeOrder.qr_token}
+                </Heading>
+                <Text size="xs" className="leading-4 text-muted-foreground">
+                  Toko: {merchant?.store_name} ({merchant?.address ?? '-'})
+                </Text>
+                <Text size="xs" className="leading-4 text-foreground">
+                  Tujuan: {activeOrder.delivery_address ?? '-'}
+                </Text>
+
+                {activeOrder.buyer && (
+                  <>
+                    <Divider />
+                    <HStack className="items-center justify-between">
+                      <Text size="xs" className="text-muted-foreground">
+                        Pembeli: {activeOrder.buyer.name}
+                      </Text>
+                      {activeOrder.buyer.phone && (
+                        <Button
+                          onPress={() => void Linking.openURL(`tel:${activeOrder.buyer?.phone}`)}
+                          size="sm"
+                          variant="secondary"
+                          className="rounded-full px-4">
+                          <ButtonText size="sm">Telepon</ButtonText>
+                        </Button>
+                      )}
+                    </HStack>
+                  </>
+                )}
+              </VStack>
 
               {/* Food Condition Form */}
-              <Card>
+              <Box
+                className="rounded-2xl border border-border/75 bg-card p-4"
+                style={{
+                  shadowColor: '#29211C',
+                  shadowOffset: { width: 0, height: 3 },
+                  shadowOpacity: 0.06,
+                  shadowRadius: 10,
+                  elevation: 2,
+                }}>
                 <VStack space="sm">
                   <Heading size="sm" className="text-foreground">
                     Kondisi Paket Saat Diantar
                   </Heading>
 
-                  <HStack space="xs" className="flex-wrap">
+                  <HStack space="xs" className="flex-wrap gap-y-2">
                     {CONDITION_OPTIONS.map((opt) => {
                       const active = conditionStatus === opt.id;
                       return (
-                        <Button
+                        <Pressable
                           key={opt.id}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: active }}
                           onPress={() => setConditionStatus(opt.id)}
-                          size="sm"
-                          variant={active ? 'default' : 'outline'}>
-                          <ButtonText size="sm">{opt.label}</ButtonText>
-                        </Button>
+                          className={
+                            active
+                              ? 'min-h-[36px] items-center justify-center rounded-full bg-primary px-4 active:opacity-80'
+                              : 'min-h-[36px] items-center justify-center rounded-full bg-muted px-4 active:opacity-80'
+                          }>
+                          <Text
+                            size="xs"
+                            bold
+                            className={active ? 'text-primary-foreground' : 'text-foreground'}>
+                            {opt.label}
+                          </Text>
+                        </Pressable>
                       );
                     })}
                   </HStack>
@@ -364,24 +387,25 @@ export default function DriverActiveDeliveryScreen() {
                     </Input>
                   </FormControl>
 
-                  <Button
+                  <Pressable
+                    accessibilityRole="button"
                     disabled={submitting}
                     onPress={() => void handleAdvanceStatus(undefined)}
-                    size="sm"
-                    variant="outline">
-                    <ButtonText size="sm" className="text-primary dark:text-primary-strong">
+                    className="min-h-[40px] items-center justify-center rounded-full bg-muted px-4 active:opacity-75">
+                    <Text size="xs" bold className="text-primary dark:text-primary-strong">
                       Simpan Info Kondisi
-                    </ButtonText>
-                  </Button>
+                    </Text>
+                  </Pressable>
                 </VStack>
-              </Card>
+              </Box>
 
               {nextAction && (
                 <Button
                   disabled={submitting}
                   onPress={() => void handleAdvanceStatus(nextAction.status)}
                   size="lg"
-                  variant="default">
+                  variant="default"
+                  className="h-12 rounded-full">
                   {submitting && <ButtonSpinner color={colors.onPrimary} />}
                   <ButtonText>{nextAction.label}</ButtonText>
                 </Button>
