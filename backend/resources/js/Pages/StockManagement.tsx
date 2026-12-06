@@ -230,44 +230,89 @@ function defaultProducedAtInput(): string {
 const MAX_SAMPLE_DIMENSION = 1600;
 const TARGET_SAMPLE_MAX_BYTES = 900 * 1024;
 
+async function loadImageSource(
+    file: File,
+): Promise<{ source: CanvasImageSource; width: number; height: number; cleanup: () => void }> {
+    if (typeof createImageBitmap === 'function') {
+        try {
+            const bitmap = await createImageBitmap(file);
+            return {
+                source: bitmap,
+                width: bitmap.width,
+                height: bitmap.height,
+                cleanup: () => bitmap.close(),
+            };
+        } catch {
+            // Fall back to <img> element decoding when createImageBitmap rejects mobile camera files.
+        }
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    try {
+        const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+            const el = new Image();
+            el.onload = () => resolve(el);
+            el.onerror = () => reject(new Error('Failed to decode image'));
+            el.src = objectUrl;
+        });
+        return {
+            source: img,
+            width: img.naturalWidth,
+            height: img.naturalHeight,
+            cleanup: () => URL.revokeObjectURL(objectUrl),
+        };
+    } catch (error) {
+        URL.revokeObjectURL(objectUrl);
+        throw error;
+    }
+}
+
 /**
  * Downscales and JPEG-compresses oversized mobile camera photos before upload
  * so PHP/proxy body limits and slow cellular connections don't drop the request.
  */
 async function compressSampleImage(file: File): Promise<File> {
-    if (!file.type.startsWith('image/') || file.size <= TARGET_SAMPLE_MAX_BYTES) {
+    const looksLikeImage =
+        file.type.startsWith('image/') ||
+        /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(file.name);
+    if (!looksLikeImage || file.size <= TARGET_SAMPLE_MAX_BYTES) {
         return file;
     }
 
     try {
-        const bitmap = await createImageBitmap(file);
-        const scale = Math.min(1, MAX_SAMPLE_DIMENSION / Math.max(bitmap.width, bitmap.height));
-        const width = Math.max(1, Math.round(bitmap.width * scale));
-        const height = Math.max(1, Math.round(bitmap.height * scale));
+        const decoded = await loadImageSource(file);
+        try {
+            const scale = Math.min(
+                1,
+                MAX_SAMPLE_DIMENSION / Math.max(decoded.width, decoded.height),
+            );
+            const width = Math.max(1, Math.round(decoded.width * scale));
+            const height = Math.max(1, Math.round(decoded.height * scale));
 
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-            bitmap.close();
-            return file;
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+                return file;
+            }
+            ctx.drawImage(decoded.source, 0, 0, width, height);
+
+            const blob = await new Promise<Blob | null>((resolve) =>
+                canvas.toBlob(resolve, 'image/jpeg', 0.8),
+            );
+            if (!blob || blob.size >= file.size) {
+                return file;
+            }
+
+            const baseName = file.name.replace(/\.[^.]+$/, '') || 'sample';
+            return new File([blob], `${baseName}.jpg`, {
+                type: 'image/jpeg',
+                lastModified: Date.now(),
+            });
+        } finally {
+            decoded.cleanup();
         }
-        ctx.drawImage(bitmap, 0, 0, width, height);
-        bitmap.close();
-
-        const blob = await new Promise<Blob | null>((resolve) =>
-            canvas.toBlob(resolve, 'image/jpeg', 0.82),
-        );
-        if (!blob || blob.size >= file.size) {
-            return file;
-        }
-
-        const baseName = file.name.replace(/\.[^.]+$/, '') || 'sample';
-        return new File([blob], `${baseName}.jpg`, {
-            type: 'image/jpeg',
-            lastModified: Date.now(),
-        });
     } catch {
         return file;
     }
