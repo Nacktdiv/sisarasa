@@ -331,6 +331,10 @@ class PortalController extends Controller
             'original_price' => ['required', 'numeric', 'min:1000', 'max:10000000'],
             'title' => ['nullable', 'string', 'max:100'],
         ], BoxSampleVerificationService::freshnessValidationRules(true)), [
+            'photo.required' => 'Foto sampel makanan wajib diunggah.',
+            'photo.image' => 'File sampel harus berupa gambar (JPG, PNG, atau WebP).',
+            'photo.max' => 'Ukuran foto sampel maksimal 5 MB.',
+            'photo.uploaded' => 'Foto gagal diunggah ke server. Perkecil ukuran foto atau periksa koneksi internet Anda.',
             'produced_at.required' => 'Tanggal dan jam pembuatan makanan wajib diisi sebelum analisis AI.',
             'produced_at.before_or_equal' => 'Tanggal pembuatan makanan tidak boleh melebihi waktu saat ini.',
             'storage_condition.required' => 'Kondisi tempat penyimpanan makanan wajib dipilih.',
