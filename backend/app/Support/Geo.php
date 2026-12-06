@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Models\Merchant;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -15,6 +16,36 @@ final class Geo
     public const MAX_DELIVERY_RADIUS_KM = 15.0;
     private const BASE_DELIVERY_FEE_IDR = 5000.0;
     private const PER_KM_DELIVERY_FEE_IDR = 2000.0;
+
+    /** @var array<string, bool> */
+    private static array $postGisCache = [];
+
+    /**
+     * Checks whether the active database connection is PostgreSQL with PostGIS installed.
+     */
+    public static function hasPostGis(): bool
+    {
+        $connection = DB::connection();
+        if ($connection->getDriverName() !== 'pgsql') {
+            return false;
+        }
+
+        $key = $connection->getName() . ':' . (string) $connection->getDatabaseName();
+        if (array_key_exists($key, self::$postGisCache)) {
+            return self::$postGisCache[$key];
+        }
+
+        try {
+            $row = $connection->selectOne(
+                "SELECT 1 AS ok FROM pg_extension WHERE extname = 'postgis' LIMIT 1",
+            );
+            $result = $row !== null;
+        } catch (\Throwable) {
+            $result = false;
+        }
+
+        return self::$postGisCache[$key] = $result;
+    }
 
     public static function distanceKm(float $lat1, float $lng1, float $lat2, float $lng2): float
     {
