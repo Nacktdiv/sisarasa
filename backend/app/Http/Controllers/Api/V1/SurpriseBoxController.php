@@ -41,9 +41,9 @@ class SurpriseBoxController extends Controller
         $search = isset($validated['q']) ? mb_strtolower(trim($validated['q'])) : '';
 
         $bookmarkedIds = $this->bookmarkedMerchantIds($request);
-        $usePostGis = DB::connection()->getDriverName() === 'pgsql';
+        $usePostGis = Geo::hasPostGis();
 
-        // Use PostGIS ST_DWithin with geography cast on PostgreSQL; fall back to Haversine for SQLite tests.
+        // Use PostGIS ST_DWithin when PostGIS is installed; fall back to Haversine otherwise.
         $boxes = SurpriseBox::query()
             ->with('merchant')
             ->where('is_active', true)
