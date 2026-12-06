@@ -123,7 +123,7 @@ export const tabsListStyle = tva({
     base: 'flex gap-1',
     variants: {
         orientation: {
-            horizontal: 'flex-row rounded-xl bg-surface-container p-1',
+            horizontal: 'flex-row rounded-lg bg-surface-container p-1',
             vertical: 'flex-col',
         },
     },
@@ -136,7 +136,7 @@ export const tabsTriggerStyle = tva({
     base: 'flex min-h-[44px] w-full cursor-pointer items-center gap-3 px-3 py-2.5 text-left text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-40',
     parentVariants: {
         variant: {
-            filled: 'rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface data-[selected=true]:bg-primary-container data-[selected=true]:text-on-primary',
+            filled: 'rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface data-[selected=true]:bg-primary-container data-[selected=true]:text-on-primary',
             underlined:
                 'rounded-r-xl border-l-2 border-transparent text-on-surface-variant hover:border-outline-variant hover:bg-surface-container-high hover:text-on-surface data-[selected=true]:border-primary data-[selected=true]:bg-primary-container data-[selected=true]:text-on-primary',
         },
@@ -159,7 +159,7 @@ const tabsContentStyle = tva({
 });
 
 const tabsContentWrapperStyle = tva({
-    base: 'overflow-hidden rounded-xl',
+    base: 'overflow-hidden rounded-lg',
 });
 
 const tabsIndicatorStyle = tva({

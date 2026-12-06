@@ -17,7 +17,7 @@ const AlertRoot = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivE
 const StyledAlertRoot = withStyleContext(AlertRoot, SCOPE);
 
 export const alertStyle = tva({
-    base: 'flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-sm font-medium',
+    base: 'flex items-start gap-2.5 rounded-lg border px-4 py-3 text-sm font-medium',
     variants: {
         variant: {
             default: 'border-outline-variant bg-surface-container-lowest text-on-surface',

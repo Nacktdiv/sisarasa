@@ -147,6 +147,7 @@ export default function Dashboard({
             sectionLabel="SisaRasa Portal"
             merchantActive={merchant?.is_active}
         >
+            <Box className="flex flex-col gap-6 lg:h-[calc(100dvh-1rem)]">
             {/* Outlet Header */}
             <Card as="section" className='bg-transparent border-none sm:p-0'>
                 <Box className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
@@ -190,9 +191,9 @@ export default function Dashboard({
             </Card>
 
             {/* Primary Operational Workspace: Left (Metrics + Market Stock) & Right (Verify + Recent Orders) */}
-            <Box className="grid gap-6 lg:grid-cols-12">
+            <Box className="grid gap-6 lg:min-h-0 lg:flex-[3] lg:grid-cols-12 lg:grid-rows-1">
                 {/* Left Column */}
-                <VStack space="2xl" className="lg:col-span-6">
+                <VStack space="2xl" className="h-full lg:col-span-6 lg:min-h-0">
                     <section
                         aria-label="Ringkasan metrik operasional"
                         className="grid gap-4 sm:grid-cols-2"
@@ -232,8 +233,8 @@ export default function Dashboard({
                     </section>
 
                     {/* Stok Surplus Market */}
-                    <Card as="section">
-                        <VStack space="lg">
+                    <Card as="section" className="lg:min-h-0 lg:flex-1 lg:overflow-hidden">
+                        <VStack space="lg" className="lg:h-full lg:min-h-0">
                             <HStack className="justify-between">
                                 <VStack>
                                     <Heading as="h2" size="md">
@@ -267,7 +268,7 @@ export default function Dashboard({
                                     </Link>
                                 </Box>
                             ) : (
-                                <VStack space="md">
+                                <VStack space="md" className="lg:min-h-0 lg:flex-1 scroll-thin lg:overflow-y-auto lg:pr-1">
                                     {merchant.boxes.map((box, idx) => {
                                         const discountPercent = Math.round(
                                             ((box.original_price - box.discount_price) /
@@ -329,7 +330,7 @@ export default function Dashboard({
                 </VStack>
 
                 {/* Right Column */}
-                <VStack space="2xl" className="lg:col-span-6">
+                <VStack space="2xl" className="h-full lg:col-span-6 lg:min-h-0">
                     {/* QR Verify */}
                     <Card as="section">
                         <VStack space="lg">
@@ -436,8 +437,8 @@ export default function Dashboard({
                     </Card>
 
                     {/* Recent Orders */}
-                    <Card as="section">
-                        <VStack space="lg">
+                    <Card as="section" className="lg:min-h-0 lg:flex-1 lg:overflow-hidden">
+                        <VStack space="lg" className="lg:h-full lg:min-h-0">
                             <HStack className="justify-between">
                                 <VStack>
                                     <Heading as="h2" size="md">
@@ -465,7 +466,7 @@ export default function Dashboard({
                                     </Text>
                                 </Box>
                             ) : (
-                                <Box className="overflow-x-auto">
+                                <Box className="overflow-x-auto lg:min-h-0 lg:flex-1 scroll-thin lg:overflow-y-auto">
                                     <Table>
                                         <TableHeader>
                                             <TableRow className="bg-transparent">
@@ -516,10 +517,10 @@ export default function Dashboard({
             </Box>
 
             {/* Revenue Chart (Left) & Top Products (Right) */}
-            <Box className="grid gap-6 lg:grid-cols-12">
+            <Box className="grid gap-6 lg:min-h-0 lg:flex-[2] lg:grid-cols-12 lg:grid-rows-1">
                 {/* Grafik Pendapatan */}
-                <Card as="section" className="lg:col-span-6">
-                    <VStack space="lg">
+                <Card as="section" className="lg:min-h-0 lg:overflow-hidden lg:col-span-8">
+                    <VStack space="lg" className="lg:h-full lg:min-h-0">
                         <HStack className="flex-wrap items-start justify-between gap-2">
                             <VStack>
                                 <HStack space="sm">
@@ -552,7 +553,7 @@ export default function Dashboard({
                                 </Text>
                             </Box>
                         ) : (
-                            <VStack space="sm">
+                            <VStack space="sm" className="lg:min-h-0 lg:flex-1 scroll-thin lg:overflow-y-auto">
                                 <Box
                                     role="img"
                                     aria-label={`Grafik pendapatan 7 hari terakhir dengan total ${formatRupiah(sevenDayRevenue)}`}
@@ -626,8 +627,8 @@ export default function Dashboard({
                 </Card>
 
                 {/* Top Produk */}
-                <Card as="section" className="lg:col-span-6">
-                    <VStack space="lg">
+                <Card as="section" className="lg:min-h-0 lg:overflow-hidden lg:col-span-4">
+                    <VStack space="lg" className="lg:h-full lg:min-h-0">
                         <HStack className="justify-between">
                             <VStack>
                                 <HStack space="sm">
@@ -661,7 +662,7 @@ export default function Dashboard({
                                 </Text>
                             </Box>
                         ) : (
-                            <VStack space="md">
+                            <VStack space="md" className="lg:min-h-0 lg:flex-1 scroll-thin lg:overflow-y-auto lg:pr-1">
                                 {topProducts.map((product, index) => {
                                     const sharePct =
                                         product.sold_count > 0
@@ -723,6 +724,7 @@ export default function Dashboard({
                         )}
                     </VStack>
                 </Card>
+            </Box>
             </Box>
 
             {/* Active Delivery Monitor */}

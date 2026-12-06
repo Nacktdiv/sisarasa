@@ -31,7 +31,7 @@ interface PortalLayoutProps {
 
 export default function PortalLayout({
     title,
-    sectionLabel = 'Portal Mitra & Admin',
+    sectionLabel: _sectionLabel = 'Portal Mitra & Admin',
     children,
     merchantActive: _merchantActive,
 }: PortalLayoutProps) {
@@ -75,9 +75,9 @@ export default function PortalLayout({
                     />
                     <div className="min-w-0">
                         <p className="text-base font-bold tracking-tight text-primary">SisaRasa</p>
-                        <p className="truncate text-xs font-medium text-on-surface-variant">
+                        {/* <p className="truncate text-xs font-medium text-on-surface-variant">
                             {isAdmin ? 'Portal Pengawas Admin' : 'Portal Mitra UMKM'}
-                        </p>
+                        </p> */}
                     </div>
                 </div>
 
@@ -87,7 +87,7 @@ export default function PortalLayout({
                             value={currentPath}
                             orientation="vertical"
                             activationMode="manual"
-                            variant="underlined"
+                            variant="filled"
                             onValueChange={(nextPath) => {
                                 onNavigate?.();
                                 router.visit(nextPath);
@@ -95,7 +95,7 @@ export default function PortalLayout({
                         >
                             <TabsList
                                 aria-label="Navigasi Portal Mitra"
-                                className="border-l border-outline-variant/60 pl-1"
+                                className=""
                             >
                                 <TabsTrigger value="/">
                                     <TabsTriggerIcon as={LayoutDashboard} />
@@ -124,7 +124,7 @@ export default function PortalLayout({
                             value={currentPath}
                             orientation="vertical"
                             activationMode="manual"
-                            variant="underlined"
+                            variant="filled"
                             onValueChange={(nextPath) => {
                                 onNavigate?.();
                                 router.visit(nextPath);
@@ -132,7 +132,7 @@ export default function PortalLayout({
                         >
                             <TabsList
                                 aria-label="Navigasi Super Admin"
-                                className="border-l border-outline-variant/60 pl-1"
+                                className=""
                             >
                                 <TabsTrigger value="/kemitraan">
                                     <TabsTriggerIcon as={ShieldCheck} />
@@ -160,7 +160,7 @@ export default function PortalLayout({
                         onNavigate?.();
                         router.post('/logout');
                     }}
-                    className="mt-2.5 w-full rounded-xl bg-surface-container-low text-xs hover:bg-surface-container-high"
+                    className="mt-2.5 w-full rounded-lg bg-surface-container-low text-xs hover:bg-surface-container-high"
                 >
                     <LogOut className="h-4 w-4 text-primary" aria-hidden="true" />
                     <span>Keluar Portal</span>
@@ -174,7 +174,7 @@ export default function PortalLayout({
             <Head title={title} />
             <div className="min-h-screen bg-surface text-on-surface">
                 {/* Desktop sidebar */}
-                <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-outline-variant/70 lg:block">
+                <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 shadow-lg lg:block">
                     {renderNavContent()}
                 </aside>
 
@@ -196,7 +196,7 @@ export default function PortalLayout({
                                 type="button"
                                 onClick={() => setMobileMenuOpen(false)}
                                 aria-label="Tutup menu navigasi"
-                                className="absolute top-3 right-3 flex h-11 w-11 items-center justify-center rounded-xl text-on-surface-variant hover:bg-surface-container-high"
+                                className="absolute top-3 right-3 flex h-11 w-11 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high"
                             >
                                 <X className="h-5 w-5" aria-hidden="true" />
                             </button>
@@ -206,32 +206,26 @@ export default function PortalLayout({
                 )}
 
                 <div className="flex min-h-screen flex-col lg:pl-64">
-                    <header className="sticky top-0 z-20 border-b border-outline-variant/70 bg-surface/95 backdrop-blur-sm">
+                    <header className="lg:hidden sticky top-0 z-20 border-b border-outline-variant/70 bg-surface/95 backdrop-blur-sm">
                         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-                            <div className="flex min-w-0 items-center gap-3">
+                            <div className="flex min-w-0 items-center gap-6">
                                 <button
                                     type="button"
                                     onClick={() => setMobileMenuOpen(true)}
                                     aria-label="Buka menu navigasi"
                                     aria-expanded={mobileMenuOpen}
-                                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-high lg:hidden"
+                                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-high "
                                 >
                                     <Menu className="h-5 w-5" aria-hidden="true" />
                                 </button>
-                                <div className="flex min-w-0 items-center gap-2 text-sm">
-                                    <span className="hidden text-xs font-medium text-muted sm:inline">
-                                        {sectionLabel}
-                                    </span>
-                                    <span className="hidden text-outline-variant sm:inline" aria-hidden="true">
-                                        /
-                                    </span>
+                                <div className="flex min-w-0 items-center text-lg">
                                     <span className="truncate font-bold text-on-surface">{title}</span>
                                 </div>
                             </div>
                         </div>
                     </header>
 
-                    <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+                    <main className="mx-auto w-full flex-1 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
                         {showFlash && flashMessage && (
                             <Alert
                                 variant={isErrorFlash ? 'destructive' : 'success'}

@@ -9,6 +9,7 @@ export const cardStyle = tva({
             subtle: 'border-outline-variant bg-surface-container-low',
             danger: 'border-error/30 bg-error-container',
             success: 'border-secondary/30 bg-secondary-container',
+            
         },
         size: {
             default: 'p-5 sm:p-6',
