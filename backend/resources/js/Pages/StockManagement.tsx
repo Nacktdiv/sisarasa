@@ -227,6 +227,52 @@ function defaultProducedAtInput(): string {
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+const MAX_SAMPLE_DIMENSION = 1600;
+const TARGET_SAMPLE_MAX_BYTES = 900 * 1024;
+
+/**
+ * Downscales and JPEG-compresses oversized mobile camera photos before upload
+ * so PHP/proxy body limits and slow cellular connections don't drop the request.
+ */
+async function compressSampleImage(file: File): Promise<File> {
+    if (!file.type.startsWith('image/') || file.size <= TARGET_SAMPLE_MAX_BYTES) {
+        return file;
+    }
+
+    try {
+        const bitmap = await createImageBitmap(file);
+        const scale = Math.min(1, MAX_SAMPLE_DIMENSION / Math.max(bitmap.width, bitmap.height));
+        const width = Math.max(1, Math.round(bitmap.width * scale));
+        const height = Math.max(1, Math.round(bitmap.height * scale));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+            bitmap.close();
+            return file;
+        }
+        ctx.drawImage(bitmap, 0, 0, width, height);
+        bitmap.close();
+
+        const blob = await new Promise<Blob | null>((resolve) =>
+            canvas.toBlob(resolve, 'image/jpeg', 0.82),
+        );
+        if (!blob || blob.size >= file.size) {
+            return file;
+        }
+
+        const baseName = file.name.replace(/\.[^.]+$/, '') || 'sample';
+        return new File([blob], `${baseName}.jpg`, {
+            type: 'image/jpeg',
+            lastModified: Date.now(),
+        });
+    } catch {
+        return file;
+    }
+}
+
 export default function StockManagement({
     boxes,
     merchants,
@@ -397,17 +443,28 @@ export default function StockManagement({
             if (createForm.data.title.trim()) {
                 payload.append('title', createForm.data.title.trim());
             }
-            payload.append('photo', sampleFile);
+            const uploadFile = await compressSampleImage(sampleFile);
+            payload.append('photo', uploadFile);
 
             const res = await fetch('/stok/analyze-sample', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: {
                     Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
                     'X-CSRF-TOKEN': csrfToken,
                 },
                 body: payload,
             });
-            const body = (await res.json()) as {
+            if (res.status === 401 || res.status === 419) {
+                setSampleError('Sesi login Anda telah berakhir. Mengarahkan ke halaman login...');
+                window.location.href = '/login';
+                return;
+            }
+            if (res.status === 413) {
+                throw new Error('Ukuran foto terlalu besar untuk server. Silakan pilih foto yang lebih kecil.');
+            }
+            const body = (await res.json().catch(() => ({}))) as {
                 data?: SampleAnalysisResult;
                 message?: string;
             };
